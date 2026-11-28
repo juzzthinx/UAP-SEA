@@ -526,6 +526,28 @@ body.lite .xsw{display:none}
 #xr.m3 #xVid{opacity:0}
 #xr.m3 .xvg{background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 50%,rgba(10,0,20,.6) 100%)}
 #xr.m3 #xE{opacity:1}
+.pry{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin:1px 16px 2px;cursor:pointer;font-family:"Michroma","Eurostile",sans-serif;font-size:7.5px;letter-spacing:.16em;color:var(--dim);-webkit-tap-highlight-color:transparent;min-height:16px}
+.pry .v{font-size:12px;color:var(--t);letter-spacing:.05em}
+.pry .k{color:var(--c)}
+.pry .s{font-size:6.5px;opacity:.85}
+.pryp{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,7,10,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pryp.on{display:flex}
+.pryc{width:100%;max-width:380px;max-height:92vh;overflow:auto;border:1px solid var(--cardb);border-radius:22px;background:rgba(8,14,16,.92);padding:22px 20px 16px;color:var(--t)}
+.pryh{text-align:center;font-family:"Michroma","Eurostile",sans-serif;font-size:9px;letter-spacing:.34em;color:var(--c);margin-bottom:12px}
+.prd{text-align:center;font-size:12px;color:var(--dim);letter-spacing:.04em;line-height:1.6;margin-bottom:8px}
+.prd span{color:var(--t)}
+.pr{display:flex;justify-content:space-between;align-items:center;padding:12px 6px;border-bottom:1px solid rgba(255,255,255,.07)}
+.pr b{display:block;font-family:"Michroma","Eurostile",sans-serif;font-size:9px;letter-spacing:.2em;font-weight:400}
+.pr small{display:block;margin-top:4px;font-size:10px;letter-spacing:.08em;color:var(--dim)}
+.pr span{font-family:"Barlow","Avenir Next",Arial,sans-serif;font-weight:200;font-size:28px;letter-spacing:.02em}
+.pr.pa{opacity:.42}
+.pr.sy{opacity:.7}
+.pr.nx{color:var(--c);border-bottom-color:var(--c)}
+.pr.nx span{text-shadow:0 0 18px rgba(46,230,214,.5)}
+.prm{text-align:center;font-size:11px;color:var(--dim);margin:12px 0 2px;letter-spacing:.04em;line-height:1.5}
+.pryr{display:flex;gap:6px;margin-top:12px}
+.pryr button{flex:1;background:none;border:1px solid var(--cardb);color:var(--dim);border-radius:999px;padding:11px 0;font-family:"Michroma","Eurostile",sans-serif;font-size:6.5px;letter-spacing:.1em}
+.pryr button.on{border-color:var(--c);color:var(--c)}
 </style>
 </head>
 <body>
@@ -551,6 +573,7 @@ body.lite .xsw{display:none}
   <div class="wxt"><span class="big" id="wxT">--&deg;</span><span class="d" id="wxD">weather</span><small id="wxS">TAP TO LOAD</small></div>
 </div>
 <div class="mkt" id="mkt" role="button" title="Tap to refresh the KLCI"><span class="k">KLCI</span><span class="v" id="mkV">--</span><span class="c" id="mkC"></span><span class="s" id="mkS"></span></div>
+<div class="pry" id="pry" role="button" title="Prayer times"><span class="k">SOLAT</span><span class="v">--</span></div>
 <div class="chips">
   <div class="seg" id="langs"><button data-l="en-US">EN</button><button data-l="ms-MY">BM</button><button data-l="zh-CN">&#20013;&#25991;</button><button data-l="ru-RU">RU</button><button data-l="ja-JP">JP</button></div>
   <div class="acts"><button type="button" class="pill" id="gestBtn">HANDS</button><button type="button" class="pill" id="wazeBtn">WAZE</button><button type="button" class="pill" id="talkBtn">TALK</button><button type="button" class="pill" id="stbyBtn">STANDBY</button></div>
@@ -1434,7 +1457,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.78";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.79";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -6258,6 +6281,7 @@ function labDo(a,btn){
   else if(a==="undo"){if(m==="draw"){labEnd(D);D.strokes.pop();labInkRedraw()}}
   else if(a==="clear"){if(m==="draw"){D.cur=null;D.strokes=[];labInkRedraw();labToast("CLEARED")}}
   else if(a==="ink"){if(m==="draw"){D.ci=(D.ci+1)%LAB.inks.length;labDrawBar()}}
+  else if(a==="stab"){if(m==="draw"){LAB.stab=((LAB.stab==null?1:LAB.stab)+1)%3;sv("jv_stab",""+LAB.stab);labDrawBar();labToast("STEADY "+["LOW","MED","MAX"][LAB.stab])}}
   else if(a==="save"){if(m==="draw")labSave()}
   else if(a==="pal"){if(m==="color")labPalette(false)}
   else if(a==="copy"){if(m==="color"){if(K.pal)labCopy(K.pal.map(function(q){return q.h+" "+q.n.toUpperCase()}).join("\n"),"PALETTE COPIED");else if(K.cur)labCopy(K.cur.h,"COPIED "+K.cur.h)}}
@@ -6409,13 +6433,13 @@ function labCityFrame(g,W,H,ts,dt){
 /* ----- AIR DRAW ----- */
 function labDrawInit(){
   var D=LAB.d=LAB.d||{strokes:[],cur:null,ci:0,hs:null,lastDet:0,lastT:-1,pc:0,np:0,lp:0,p:null,pose:0,ptrOn:false};
-  D.cur=null;D.p=null;D.pc=0;D.np=0;D.lp=0;D.hs=null;D.pose=0;LAB.lmErr=false;
+  D.cur=null;D.p=null;D.pc=0;D.np=0;D.lp=0;D.hs=null;D.pose=0;LAB.lmErr=false;D.fx={};D.fy={};D.pend=[];D.outN=0;D.fT=0;D.tL1=0;LAB.stab=Math.max(0,Math.min(2,parseInt(ld("jv_stab","1"),10)||0));
   gLoad().catch(function(){LAB.lmErr=true});
   labInkRedraw();labDrawBar()
 }
 function labDrawBar(){
   var D=LAB.d,ink=LAB.inks[D.ci%LAB.inks.length];
-  $("lbBar").innerHTML='<div class="lbrow"><button type="button" class="lbc" data-a="undo">UNDO</button><button type="button" class="lbc" data-a="clear">CLEAR</button><button type="button" class="lbc" data-a="ink">INK<i style="background:'+ink+';color:'+ink+'"></i></button><button type="button" class="lbc" data-a="save">SAVE</button></div>'
+  $("lbBar").innerHTML='<div class="lbrow"><button type="button" class="lbc" data-a="undo">UNDO</button><button type="button" class="lbc" data-a="clear">CLEAR</button><button type="button" class="lbc" data-a="ink">INK<i style="background:'+ink+';color:'+ink+'"></i></button><button type="button" class="lbc" data-a="save">SAVE</button><button type="button" class="lbc" data-a="stab">STEADY '+["LOW","MED","MAX"][LAB.stab==null?1:LAB.stab]+'</button></div>'
 }
 function labStroke(g,s){
   var p=s.p;if(!p.length)return;
@@ -6430,9 +6454,64 @@ function labInkRedraw(){
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(LAB.dpr,0,0,LAB.dpr,0,0);
   D.strokes.forEach(function(s){if(s!==D.cur)labStroke(g,s)})
 }
-function labEnd(D){
-  if(D.cur){var s=D.cur,c=$("lbC").getContext("2d");D.cur=null;c.setTransform(LAB.dpr,0,0,LAB.dpr,0,0);labStroke(c,s)}
-  D.lp=0;D.tUp=0;D.tAmb=0;D.pc=0
+function labOE(f,x,dt,mc,be){
+  if(!f.ok){f.ok=1;f.x=x;f.d=0;return x}
+  var r=6.2832*1.2*dt,a=r/(r+1),dx=(x-f.x)/dt;f.d+=(dx-f.d)*a;
+  r=6.2832*(mc+be*Math.abs(f.d))*dt;a=r/(r+1);f.x+=(x-f.x)*a;return f.x
+}
+var LAB_ST=[[1.7,.013],[.85,.008],[.45,.005]];
+function labTipXY(h,W,H){
+  var cv=labCover(W,H),t=h[8],t2=h[7];
+  return{x:W-((t.x*.7+t2.x*.3)*cv.vw*cv.sc+cv.ox),y:(t.y*.7+t2.y*.3)*cv.vh*cv.sc+cv.oy}
+}
+function labPick(res,D,W,H){
+  var L=res&&res.landmarks;if(!L||!L.length)return null;
+  if(L.length===1||!D.p)return L[0];
+  var best=L[0],bd=1e9,i,p,d;
+  for(i=0;i<L.length;i++){p=labTipXY(L[i],W,H);d=Math.hypot(p.x-D.p.x,p.y-D.p.y);if(d<bd){bd=d;best=L[i]}}
+  return best
+}
+function labEnd(D,trim){
+  if(D.cur){
+    var s=D.cur,c=$("lbC").getContext("2d");
+    if(trim&&D.tL1){var tt=D.tL1-110,p=s.p;while(p.length>2&&p[p.length-1][2]>tt)p.pop()}
+    D.cur=null;c.setTransform(LAB.dpr,0,0,LAB.dpr,0,0);labStroke(c,s)
+  }
+  D.lp=0;D.tUp=0;D.tAmb=0;D.pc=0;D.pend=[]
+}
+function labPen(D,W,H,ink){
+  var hs=D.hs,now=performance.now(),pt,pose,L,hold=!!D.cur,dt,st,mc,be,x,y;
+  if(!hs){
+    D.pose=0;if(!D.tNo)D.tNo=now;
+    if(now-D.tNo>250){D.fx.ok=0;D.fy.ok=0}
+    if(now-D.tNo>900)labEnd(D,1);
+    return
+  }
+  D.tNo=0;
+  pt=labTipXY(hs,W,H);
+  pose=labPose(hs,hold);D.pose=pose;
+  dt=Math.max(.01,Math.min(.25,(now-(D.fT||now-40))/1000));D.fT=now;
+  if(D.p&&hold&&D.fx.ok&&Math.hypot(pt.x-D.p.x,pt.y-D.p.y)>130&&(D.outN||0)<2){D.outN=(D.outN||0)+1;return}
+  D.outN=0;
+  st=LAB_ST[LAB.stab==null?1:LAB.stab];
+  if(pose===1){mc=st[0];be=st[1]}else{mc=4.5;be=.03}
+  x=labOE(D.fx,pt.x,dt,mc,be);y=labOE(D.fy,pt.y,dt,mc,be);
+  if(!D.p)D.p={x:x,y:y};else{D.p.x=x;D.p.y=y}
+  if(pose===1){
+    D.tUp=0;D.tAmb=0;D.pc++;D.tL1=now;
+    if(D.pc>=3||D.cur){
+      L=D.cur&&D.cur.p[D.cur.p.length-1];
+      if(D.cur&&L&&now-D.tAdd>180&&Math.hypot(D.p.x-L[0],D.p.y-L[1])>60)labEnd(D);
+      if(!D.cur){D.cur={c:ink,p:(D.pend||[]).slice()};D.strokes.push(D.cur);D.pend=[];L=D.cur.p[D.cur.p.length-1]||null}
+      if(!L||Math.hypot(D.p.x-L[0],D.p.y-L[1])>2.6){D.cur.p.push([D.p.x,D.p.y,now]);D.tAdd=now}
+    }else{
+      if(!D.pend)D.pend=[];D.pend.push([D.p.x,D.p.y,now]);if(D.pend.length>4)D.pend.shift()
+    }
+  }else if(pose===2){
+    D.pc=0;D.pend=[];D.tAmb=0;if(!D.tUp)D.tUp=now;if(now-D.tUp>380)labEnd(D,1)
+  }else{
+    D.tUp=0;if(!D.cur){D.pc=0;D.pend=[]}else{if(!D.tAmb)D.tAmb=now;if(now-D.tAmb>800)labEnd(D,1)}
+  }
 }
 function labPose(l,hold){
   var w=l[0],d=function(a,b){return Math.hypot(a.x-b.x,a.y-b.y)},sc=d(w,l[9]);if(sc<.04)return 0;
@@ -6441,37 +6520,12 @@ function labPose(l,hold){
   if(ix&&d(l[12],w)>d(l[10],w)*1.15&&d(l[16],w)>d(l[14],w)*1.15&&d(l[20],w)>d(l[18],w)*1.15)return 2;
   return 0
 }
-function labPen(D,W,H,ink){
-  var hs=D.hs,now=performance.now(),cv,t,t2,rx,ry,pose,dd,a,L,hold=!!D.cur;
-  if(!hs){D.pose=0;if(!D.tNo)D.tNo=now;if(now-D.tNo>900)labEnd(D);return}
-  D.tNo=0;
-  cv=labCover(W,H);t=hs[8];t2=hs[7];
-  rx=W-((t.x*.7+t2.x*.3)*cv.vw*cv.sc+cv.ox);ry=(t.y*.7+t2.y*.3)*cv.vh*cv.sc+cv.oy;
-  pose=labPose(hs,hold);D.pose=pose;
-  if(!D.p)D.p={x:rx,y:ry};
-  else{dd=Math.hypot(rx-D.p.x,ry-D.p.y);
-    if(hold){if(dd>1.4){a=Math.max(.14,Math.min(.62,.14+dd/130));D.p.x+=(rx-D.p.x)*a;D.p.y+=(ry-D.p.y)*a}}
-    else{a=Math.min(.85,.38+dd/90);D.p.x+=(rx-D.p.x)*a;D.p.y+=(ry-D.p.y)*a}}
-  if(pose===1){
-    D.tUp=0;D.tAmb=0;D.pc++;
-    if(D.pc>=3||D.cur){
-      L=D.cur&&D.cur.p[D.cur.p.length-1];
-      if(D.cur&&L&&now-D.tAdd>180&&Math.hypot(D.p.x-L[0],D.p.y-L[1])>60)labEnd(D);
-      if(!D.cur){D.cur={c:ink,p:[]};D.strokes.push(D.cur);L=null}
-      if(!L||Math.hypot(D.p.x-L[0],D.p.y-L[1])>2.2){D.cur.p.push([D.p.x,D.p.y]);D.tAdd=now}
-    }
-  }else if(pose===2){
-    D.pc=0;D.tAmb=0;if(!D.tUp)D.tUp=now;if(now-D.tUp>380)labEnd(D)
-  }else{
-    D.tUp=0;if(!D.cur){D.pc=0}else{if(!D.tAmb)D.tAmb=now;if(now-D.tAmb>800)labEnd(D)}
-  }
-}
 function labDrawFrame(g,W,H,ts,dt){
   var D=LAB.d,v=$("lbV"),ink=LAB.inks[D.ci%LAB.inks.length],msg="";
   if(!gest.lm){msg=LAB.lmErr?"HAND TRACKER OFFLINE · DRAW WITH YOUR FINGER ON THE SCREEN":"LOADING HAND TRACKER… YOU CAN ALSO DRAW ON THE SCREEN"}
   else if(v.readyState>=2&&v.videoWidth&&ts-D.lastDet>(LITE?70:42)&&v.currentTime!==D.lastT){
     D.lastDet=ts;D.lastT=v.currentTime;var res=null;try{res=gest.lm.detectForVideo(v,ts)}catch(e){}
-    D.hs=res&&res.landmarks&&res.landmarks[0]?res.landmarks[0]:null;labPen(D,W,H,ink)
+    D.hs=labPick(res,D,W,H);labPen(D,W,H,ink)
   }
   if(D.cur)labStroke(g,D.cur);
   if(D.hs&&D.p){
@@ -7049,7 +7103,7 @@ function gdFrame(ts){
     y+=.365;var x1=x*ca+z*sa,z1=-x*sa+z*ca,y2=y*ct-z1*st,z2=y*st+z1*ct,k=f/(D-z2);
     px=cx+x1*k;py=cy-y2*k;pz=z2;return k
   }
-  /* v9.78 live pose: power-up build, idle servo motion, head tracking, finger twitch */
+  /* v9.79 live pose: power-up build, idle servo motion, head tracking, finger twitch */
   var pu=Math.max(0,(t-(GD.pu||0))/2.4),yb=pu>=1?9:-3.5+(pu*pu*(3-2*pu))*6.4,ign=Math.max(0,Math.min(1,(pu-1)/.3)),h5,wyv=0;
   if(pu>=1&&!GD.puD){GD.puD=1;GD.surge=1}
   if(!GD.wr){GD.wr=[gdXf(.8,.0738,.12),gdXf(-.8,.0738,.12)];GD.twn=[0,0];GD.twt=[-9,-9];GD.gn=0;GD.gt=0;GD.gv=0}
@@ -7256,8 +7310,194 @@ function gdIntent(n){
   return null
 }
 
+/* ===== v9.79: Waktu Solat (JAKIM) on the home screen ===== */
+var PR={days:{},zone:"",place:"",src:"",c:null,busy:null,al:ld("jv_pry_al","0")==="1",h24:ld("jv_pry_24","0")==="1",fired:{},tomTry:0,err:0};
+var PR_N=["SUBUH","SYURUK","ZOHOR","ASAR","MAGHRIB","ISYAK"],PR_E=["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"],PR_K=["fajr","syuruk","dhuhr","asr","maghrib","isha"];
+var PR_HM=["Muharram","Safar","Rabiulawal","Rabiulakhir","Jamadilawal","Jamadilakhir","Rejab","Syaaban","Ramadan","Syawal","Zulkaedah","Zulhijjah"];
+function prKL(ms){
+  var s="";try{s=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kuala_Lumpur",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(ms))}catch(e){}
+  var p=s.split("-");return{y:+p[0],m:+p[1],d:+p[2],s:s}
+}
+function prF(ms){
+  try{return new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Kuala_Lumpur",hour:PR.h24?"2-digit":"numeric",minute:"2-digit",hour12:!PR.h24}).format(new Date(ms)).replace(/\s?(AM|PM)$/i,function(a,b){return" "+b.toUpperCase()})}catch(e){return"--"}
+}
+function prCd(ms){
+  if(ms<60000)return"NOW";var m=Math.round(ms/60000),h=Math.floor(m/60);m%=60;return h?(h+"H "+(m<10?"0":"")+m+"M"):(m+"M")
+}
+function prCdW(ms){
+  var m=Math.round(ms/60000),h=Math.floor(m/60);m%=60;
+  if(m<1&&!h)return"less than a minute";
+  return(h?h+(h===1?" hour":" hours"):"")+(h&&m?" and ":"")+(m?m+(m===1?" minute":" minutes"):"")
+}
+function prTm(v,ds){
+  var n=null,t,q;
+  if(typeof v==="number")n=v;else if(typeof v==="string"&&/^\d+(\.\d+)?$/.test(v))n=+v;
+  if(n!==null)return n>1e12?n:n*1000;
+  if(typeof v==="string"){
+    if(/^\d{1,2}:\d{2}(:\d{2})?$/.test(v)){t=v.split(":");return Date.parse(ds+"T"+("0"+t[0]).slice(-2)+":"+t[1]+":"+(t[2]||"00")+"+08:00")}
+    q=Date.parse(v);return isFinite(q)?q:NaN
+  }
+  return NaN
+}
+function prHij(h){
+  if(!h)return"";var s=String(h),m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(m&&PR_HM[+m[2]-1])return(+m[3])+" "+PR_HM[+m[2]-1]+" "+m[1];
+  return s.length<24?s:""
+}
+function prJ(u,ms){return withTO(fetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}),ms||8000)}
+function prZone(c){
+  var key="jv_pz_"+c.lat.toFixed(2)+"_"+c.lon.toFixed(2),z=ld(key,"");
+  if(z)return Promise.resolve(z);
+  return prJ("https://api.waktusolat.app/zones/"+c.lat+"/"+c.lon,6000).then(function(j){
+    var zz=j&&(j.zone||j.code);if(!zz)throw new Error("no zone");sv(key,zz);return zz
+  })
+}
+function prMonth(zone,y,m){
+  var key="jv_pm_"+zone+"_"+y+"-"+m,c=null;
+  try{c=JSON.parse(ld(key,"null"))}catch(e){}
+  if(c&&c.ts&&Date.now()-c.ts<24*3600000&&c.d)return Promise.resolve(c.d);
+  return prJ("https://api.waktusolat.app/v2/solat/"+zone+"?year="+y+"&month="+m).then(function(j){
+    if(!j||!j.prayers||!j.prayers.length)throw new Error("empty");
+    try{sv(key,JSON.stringify({ts:Date.now(),d:j}))}catch(e){}
+    return j
+  }).catch(function(e){if(c&&c.d)return c.d;throw e})
+}
+function prCheck(t){
+  var i;for(i=0;i<6;i++){if(!isFinite(t[i]))return false;if(i&&t[i]<=t[i-1])return false}
+  return t[5]-t[0]<20*3600000&&t[5]-t[0]>6*3600000
+}
+function prOfficial(zone,k){
+  var dt=prKL(Date.now()+k*86400000);
+  return prMonth(zone,dt.y,dt.m).then(function(j){
+    var L=j.prayers,e=null,i,dv;
+    for(i=0;i<L.length;i++){dv=L[i].day;if((typeof dv==="number"||/^\d{1,2}$/.test(String(dv)))&&+dv===dt.d){e=L[i];break}}
+    if(!e)e=L[dt.d-1];if(!e)throw new Error("no day");
+    var t=PR_K.map(function(x){return prTm(e[x],dt.s)});
+    if(!prCheck(t))throw new Error("bad times");
+    PR.days[dt.s]={t:t,hij:prHij(e.hijri),src:"JAKIM · "+zone};
+    PR.src="official";PR.zone=zone
+  })
+}
+function prEstimate(c,k){
+  var dt=prKL(Date.now()+k*86400000),dd=("0"+dt.d).slice(-2)+"-"+("0"+dt.m).slice(-2)+"-"+dt.y;
+  return prJ("https://api.aladhan.com/v1/timings/"+dd+"?latitude="+c.lat+"&longitude="+c.lon+"&method=17&timezonestring=Asia%2FKuala_Lumpur").then(function(j){
+    var T=j&&j.data&&j.data.timings;if(!T)throw new Error("no timings");
+    var t=["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"].map(function(x){return prTm(String(T[x]).slice(0,5),dt.s)});
+    if(!prCheck(t))throw new Error("bad times");
+    PR.days[dt.s]={t:t,hij:"",src:"Calculated · JAKIM method"};PR.src="est"
+  })
+}
+function prDay(k){
+  var c=PR.c||KL;
+  function est(){return prEstimate(c,k)}
+  if(PR.zone)return prOfficial(PR.zone,k).catch(est);
+  return prZone(c).then(function(z){PR.zone=z;return prOfficial(z,k)}).catch(est)
+}
+function prLoad(force){
+  if(PR.busy&&!force)return PR.busy;
+  PR.busy=coords().then(function(c){
+    var old=PR.c;PR.c=c;PR.place=c.place||"Kuala Lumpur";
+    if(!old||Math.abs(old.lat-c.lat)>.05||Math.abs(old.lon-c.lon)>.05){PR.zone="";PR.days={}}
+    return prDay(0)
+  }).then(function(){PR.err=0;prPaint();prPanel()}).catch(function(){PR.err=1;prPaint()}).then(function(){var b=PR.busy;PR.busy=null;return b&&0});
+  return PR.busy
+}
+function prToday(k){return PR.days[prKL(Date.now()+(k||0)*86400000).s]||null}
+function prNext(){
+  var now=Date.now(),d=prToday(0),i;
+  if(d)for(i=0;i<6;i++)if(d.t[i]>now)return{n:PR_N[i],e:PR_E[i],i:i,at:d.t[i],tom:false};
+  var t=prToday(1);
+  if(t)return{n:PR_N[0],e:PR_E[0],i:0,at:t.t[0],tom:true};
+  if(d&&Date.now()-PR.tomTry>600000){PR.tomTry=Date.now();prDay(1).then(prPaint).catch(function(){})}
+  return null
+}
+function prPaint(){
+  var e=$("pry");if(!e)return;
+  if(!prToday(0)&&!PR.busy&&Date.now()-(PR.lt||0)>60000){PR.lt=Date.now();prLoad()}
+  var t=prNext();
+  if(!t){e.innerHTML='<span class="k">SOLAT</span><span class="v">'+(PR.err?"OFFLINE":"--")+'</span>';return}
+  e.innerHTML='<span class="k">'+t.n+(t.tom?" BESOK":"")+'</span><span class="v">'+prF(t.at)+'</span><span class="s">IN '+prCd(t.at-Date.now())+'</span>'
+}
+function prPanel(){
+  var p=$("pryP");if(!p||!p.classList.contains("on"))return;
+  var d=prToday(0),t=prNext(),now=Date.now(),h="",i;
+  if(!d){$("pryB").innerHTML='<div class="prm">'+(PR.err?"Could not load prayer times. Check your connection.":"Loading prayer times...")+'</div>';return}
+  var dt=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kuala_Lumpur",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date(now));
+  h+='<div class="prd">'+dt+(d.hij?'<br><span>'+d.hij+' H</span>':"")+'</div>';
+  for(i=0;i<6;i++){
+    var nx=t&&!t.tom&&t.i===i,past=d.t[i]<=now&&!nx;
+    h+='<div class="pr'+(nx?" nx":"")+(past?" pa":"")+(i===1?" sy":"")+'"><div><b>'+PR_N[i]+'</b><small>'+PR_E[i]+(nx?" · in "+prCd(d.t[i]-now):"")+'</small></div><span>'+prF(d.t[i])+'</span></div>'
+  }
+  if(t&&t.tom)h+='<div class="prm">All done for today. Next is Subuh tomorrow at '+prF(t.at)+'.</div>';
+  h+='<div class="prm">'+d.src+" · "+PR.place+'</div>';
+  $("pryB").innerHTML=h;
+  $("pryAl").textContent="ALERT "+(PR.al?"ON":"OFF");$("pryAl").classList.toggle("on",PR.al);
+  $("pry24").textContent=PR.h24?"24H":"12H"
+}
+function prOpen(on){
+  var p=$("pryP");
+  if(!p){
+    p=document.createElement("div");p.id="pryP";p.className="pryp";
+    p.innerHTML='<div class="pryc"><div class="pryh">WAKTU SOLAT</div><div id="pryB"></div><div class="pryr"><button type="button" id="pryAl">ALERT OFF</button><button type="button" id="pry24">12H</button><button type="button" id="pryRf">REFRESH</button><button type="button" id="pryX">CLOSE</button></div></div>';
+    document.body.appendChild(p);
+    p.addEventListener("click",function(e){if(e.target===p)prOpen(false)});
+    $("pryX").addEventListener("click",function(){prOpen(false)});
+    $("pryRf").addEventListener("click",function(){PR.days={};PR.err=0;prLoad(true)});
+    $("pry24").addEventListener("click",function(){PR.h24=!PR.h24;sv("jv_pry_24",PR.h24?"1":"0");prPanel();prPaint()});
+    $("pryAl").addEventListener("click",function(){prAlert(!PR.al,false)})
+  }
+  p.classList.toggle("on",on!==false);
+  if(on!==false){sndPlay("mode");prPanel();if(!prToday(0))prLoad()}
+}
+function prAlert(on,say){
+  PR.al=on;sv("jv_pry_al",on?"1":"0");prPanel();
+  if(say)reply(on?LLs("Prayer alerts on, Sir. I will tell you when each prayer time begins, while Jarvis is open.","Peringatan solat dihidupkan, Tuan. Saya akan maklumkan bila masuk waktu, semasa Jarvis dibuka."):LLs("Prayer alerts off, Sir.","Peringatan solat dimatikan, Tuan."))
+}
+function prTick(){
+  prPaint();prPanel();
+  if(!PR.al)return;
+  var d=prToday(0),now=Date.now(),i,k;if(!d)return;
+  for(i=0;i<6;i++){
+    if(i===1)continue;
+    if(now>=d.t[i]&&now<d.t[i]+90000){
+      k=prKL(now).s+i;if(PR.fired[k])continue;PR.fired[k]=1;
+      var nm=PR_N[i].charAt(0)+PR_N[i].slice(1).toLowerCase();
+      proPush({id:"pray_"+k,k:"pray",text:LLs("Sir, it is time for "+nm+", "+prF(d.t[i])+".","Tuan, sudah masuk waktu "+nm+", "+prF(d.t[i])+".")})
+    }
+  }
+}
+function prSay(w){
+  var go=function(){
+    var d=prToday(0),t=prNext(),now=Date.now();
+    if(!d||!t){reply(LLs("I could not load the prayer times, Sir. Please check the connection.","Saya tidak dapat memuat waktu solat, Tuan. Sila semak sambungan."));return}
+    if(typeof w==="number"){
+      var at=d.t[w],nm=PR_N[w].charAt(0)+PR_N[w].slice(1).toLowerCase();
+      reply(at>now?LLs(nm+" is at "+prF(at)+" today, in "+prCdW(at-now)+", Sir.",nm+" pada "+prF(at)+" hari ini, dalam "+prCdW(at-now)+", Tuan."):LLs(nm+" was at "+prF(at)+" today, Sir.",nm+" tadi pada "+prF(at)+", Tuan."));return
+    }
+    var nm2=t.n.charAt(0)+t.n.slice(1).toLowerCase();
+    reply(LLs("Next is "+nm2+(t.tom?" tomorrow":"")+" at "+prF(t.at)+", in "+prCdW(t.at-now)+", Sir."+(w==="next"?"":" Here are today's times."),"Seterusnya "+nm2+(t.tom?" esok":"")+" pada "+prF(t.at)+", dalam "+prCdW(t.at-now)+", Tuan."));
+    if(w!=="next")prOpen(true)
+  };
+  if(prToday(0))go();else prLoad().then(go,go)
+}
+function prayIntent(n){
+  var m,ix={subuh:0,fajr:0,fajar:0,syuruk:1,zohor:2,zuhr:2,dhuhr:2,duhr:2,asar:3,asr:3,maghrib:4,isyak:5,isha:5};
+  if(!/\b(?:prayer|prayers|salah|solat|sembahyang|azan|adhan|subuh|fajr|zohor|zuhr|dhuhr|asar|maghrib|isyak|isha|syuruk)\b/.test(n))return null;
+  if(/\b(?:alerts?|reminders?|notifications?|peringatan)\b/.test(n)){
+    if(/\b(?:turn off|disable|stop|switch off|no more|matikan|off)\b/.test(n))return{k:"prayal",on:false};
+    if(/\b(?:turn on|enable|start|switch on|activate|hidupkan|on)\b/.test(n))return{k:"prayal",on:true}
+  }
+  if(/\bnext (?:prayer|salah|solat)\b|\bsolat (?:seterusnya|lagi)\b/.test(n))return{k:"pray",w:"next"};
+  m=n.match(/\b(subuh|fajr|fajar|syuruk|zohor|zuhr|dhuhr|duhr|asar|asr|maghrib|isyak|isha)\b/);
+  if(m&&/\b(?:when|what time|time|pukul berapa|bila)\b/.test(n))return{k:"pray",w:ix[m[1]]};
+  if(/\b(?:prayer|salah|solat|sembahyang)\s+(?:times?|schedule|timetable)\b|\bwaktu\s+(?:solat|sembahyang)\b|\bjadual\s+(?:solat|sembahyang)\b/.test(n))return{k:"pray",w:null};
+  return null
+}
+setTimeout(function(){try{var e=$("pry");if(e)e.addEventListener("click",function(){prOpen(true)});prLoad()}catch(x){}},2500);
+setInterval(function(){try{prTick()}catch(x){}},15000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){try{prPaint()}catch(x){}},500)});
 function holoIntent(raw,n){
-  var w=n.split(" ").length;if(w>14)return null;var lb=gdIntent(n)||labIntent(n);if(lb)return lb;
+  var w=n.split(" ").length;if(w>14)return null;var pri=prayIntent(n);if(pri)return pri;var lb=gdIntent(n)||labIntent(n);if(lb)return lb;
   var sk=skyIntent(n);if(sk)return sk;
   var so=solIntent(n);if(so)return so;
   var ob=orbIntent(n);if(ob)return ob;
@@ -7311,6 +7551,8 @@ function holoIntent(raw,n){
   return null;
 }
 function holoRun(h){
+  if(h.k==="pray"){prSay(h.w);return}
+  if(h.k==="prayal"){prAlert(h.on,true);return}
   if(h.k==="tune"){tunePut(h.t);return}
   if(h.k==="solar"){if(HG.on&&HG.mode==="solar"&&h.p){solFocus(h.p,true)}else{hcOpen(true);solarOpen(!h.p,h.p||null);if(h.p)solFocus(h.p,true)}return}
   if(h.k==="soltime"){solTime(h.r);return}
