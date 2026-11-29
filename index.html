@@ -564,6 +564,16 @@ body #xr.m6 .xsw{display:block;animation:none;top:0;height:100%;background:linea
 #xFl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
 #xFl.go{animation:xFlash .35s ease-out}
 @keyframes xFlash{0%{opacity:.75}100%{opacity:0}}
+
+/* v9.84 interaction */
+.orbw{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body.ptt .orbw{filter:drop-shadow(0 0 20px var(--c)) brightness(1.12)}
+.qrow{display:flex;gap:8px;flex-wrap:wrap;margin:3px 0 11px 13px}
+.qrow .qc{padding:7px 14px;border:1px solid var(--c);border-radius:999px;background:none;color:var(--c);font-family:"Michroma","Eurostile",sans-serif;font-size:7px;letter-spacing:.16em;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:qcIn .35s ease both}
+.qrow .qc:nth-child(2){animation-delay:.05s}.qrow .qc:nth-child(3){animation-delay:.1s}
+.qrow .qc:active{background:var(--c);color:var(--on,#001)}
+@keyframes qcIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+body.mnm .qrow{margin-left:0;justify-content:center}
 .pry{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin:1px 16px 2px;cursor:pointer;font-family:"Michroma","Eurostile",sans-serif;font-size:7.5px;letter-spacing:.16em;color:var(--dim);-webkit-tap-highlight-color:transparent;min-height:16px}
 .pry .v{font-size:12px;color:var(--t);letter-spacing:.05em}
 .pry .k{color:var(--c)}
@@ -977,7 +987,7 @@ function speakable(t){
   return out.replace(/`{1,2}$/,"");
 }
 function add(cls,text,links){
-  actTs=performance.now();
+  actTs=performance.now();qrClear();
   if(cls==="u")lastUserTs=Date.now();
   try{if(HG.on)hcCap(cls,text)}catch(e){}
   try{if(XR.on)xrCap(cls,text)}catch(e){}
@@ -1495,7 +1505,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.83";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.84";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -3120,7 +3130,7 @@ function rgDist(){var k=Object.keys(rg.ptr);if(k.length<2)return 1;var a=rg.ptr[
     glideStop();rg.hist=[];
     rg.ptr[e.pointerId]={x:e.clientX,y:e.clientY};rg.n=Object.keys(rg.ptr).length;
     if(rg.n===1){rg.x0=rg.x;rg.y0=rg.y;rg.sx=e.clientX;rg.sy=e.clientY;rg.moved=false;rg.pinch=false;rg.twoMoved=false;
-      clearTimeout(rg.lp);rg.lp=setTimeout(function(){if(!rg.moved&&!rg.pinch&&rg.n===1){rg.h=rg.h?0:1;rgApply();rgSave();rg.swallow=Date.now()+700;rg.lpDone=true}},650)}
+      clearTimeout(rg.lp);rg.lp=setTimeout(function(){if(!rg.moved&&!rg.pinch&&rg.n===1){rg.swallow=Date.now()+900;rg.lpDone=true;pttStart()}},420)}
     else if(rg.n===2){rg.pinch=true;clearTimeout(rg.lp);rg.d0=rgDist();rg.s0=rg.s;rg.twoMoved=false}
   });
   window.addEventListener("pointermove",function(e){
@@ -8540,10 +8550,30 @@ var STYLE_NOTE={
   rich:"\n\nSPEAKING CRAFT: You are heard, not read. Lead with the answer, then you may speak in fuller, eloquent paragraphs (up to about six sentences) with vivid, well-chosen language when the topic deserves it. Be specific, never generic. No filler openers, no lists or markdown in spoken replies (code excepted). When unsure, say so plainly and say what would settle it."
 };
 function mdl(){return(deepNow&&cfg.deepModel)?cfg.deepModel:cfg.model}
+
+var OFFQ=/(?:shall i|should i|would you like|do you want|want me to|can i|may i|mahu saya|nak saya|perlukah saya)[^?]{0,170}\?[\s"”)]*(?:sir|tuan)?[.!?\s]*$/i;
+function qrClear(){var r=document.querySelectorAll("#log .qrow");for(var i=0;i<r.length;i++)r[i].parentNode.removeChild(r[i])}
+function qrNo(){
+  qrClear();add("u",LT("Later","Nanti","稍后",null,"Позже","後で"));hist.push({role:"user",content:"Not now."});
+  reply(LT("Very well.","Baiklah.","好的。",null,"Хорошо.","承知しました。"))
+}
+function qrMaybe(text){
+  try{
+    var fresh=offer&&Date.now()-offer.t<4000;
+    if(!fresh&&!OFFQ.test(String(text||"")))return;
+    qrClear();
+    var r=document.createElement("div");r.className="qrow";
+    var defs=[[LT("YES","YA","是",null,"ДА","はい"),function(){if(!busy){qrClear();unlockSpeech();ctx();send("yes")}}],
+      [LT("LATER","NANTI","稍后",null,"ПОЗЖЕ","後で"),function(){if(!busy)qrNo()}],
+      [LT("MORE","LAGI","更多",null,"ЕЩЁ","詳細"),function(){if(!busy){qrClear();unlockSpeech();ctx();send(LT("Tell me more.","Ceritakan lagi.","再多说一点。",null,"Расскажи подробнее.","もっと教えて。"))}}]];
+    defs.forEach(function(d){var b=document.createElement("button");b.type="button";b.className="qc";b.textContent=d[0];b.addEventListener("click",d[1]);r.appendChild(b)});
+    var lg=$("log");lg.appendChild(r);lg.scrollTop=lg.scrollHeight
+  }catch(e){}
+}
 function reply(text,links){
   text=sirEnsure(text,null,true);
   hist.push({role:"assistant",content:text});saveHist();
-  add("a",text,links);speak(text);
+  add("a",text,links);qrMaybe(text);speak(text);
 }
 function userLang(text){
   var k=detectLang(text,null);
@@ -8591,6 +8621,16 @@ function send(text){
       reply(LT("Standing down. I'm here whenever you need me.","Baik, saya sedia bila-bila masa.","好的，需要时叫我。",null,"Отключаюсь. Я рядом, если понадоблюсь.","待機します。いつでもお呼びください。"));return;
     }
     conv.miss=0;
+  }
+  var nx=norm(text);
+  if(/^(?:say (?:that |it )?again|say it once more|repeat (?:that|it|yourself)|again|one more time|once more|ulang(?: semula)?|cakap lagi|sekali lagi)(?: please| sir| jarvis| tuan)*$/.test(nx)){
+    curK=userLang(text);add("u",text);
+    var la=null,qi;for(qi=hist.length-1;qi>=0;qi--)if(hist[qi].role==="assistant"&&hist[qi].content){la=hist[qi].content;break}
+    if(la){speak(la)}else reply(LT("I have nothing to repeat yet, Sir.","Belum ada apa-apa untuk diulang, Tuan."));
+    return
+  }
+  if(/^(?:shorter|make it shorter|a shorter version|short version|the short version|in short|one line|just the short version|summari[sz]e (?:that|it)|ringkas|ringkaskan|pendekkan|lebih ringkas)(?: please| sir| jarvis| tuan)*$/.test(nx)&&hist.some(function(h){return h.role==="assistant"})){
+    curK=userLang(text);text=LT("Shorter, please: say your last reply again in one short sentence.","Ringkaskan: ulang jawapan terakhir anda dalam satu ayat pendek.","请简短些：用一句话再说一遍你上一条回复。",null,"Короче, пожалуйста: повтори свой последний ответ одним коротким предложением.","短くお願いします。直前の返答を一文で言い直してください。")
   }
   if(eyes.on){
     var en=norm(text);
@@ -8767,7 +8807,7 @@ function runStream(msgs){
     if(fx0!==out){tail0=(spoken<tail0.length)?speakable(fx0):tail0+" "+(SIRW[curK]||"Sir")+".";out=fx0}
     if(!bub)bub=add("a","");
     fmt(bub,out);$("log").scrollTop=$("log").scrollHeight;
-    hist.push({role:"assistant",content:out});saveHist();
+    hist.push({role:"assistant",content:out});saveHist();qrMaybe(out);
     speakFlush(tail0,spoken);
     if(cfg.speak!=="1")idle();
   }).catch(function(e){
@@ -8828,9 +8868,11 @@ function fixHeard(t){
   t=t.replace(/\b(?:and(?:roid)? ?(?:ro)?me(?:da|der)|and ?from ?(?:eda|ida)|android meter)\b/gi,"Andromeda");
   return t
 }
-function startListen(quiet,retry){
+var PTT={on:false,rel:false,holding:false};
+function startListen(quiet,retry,ptt){
   if(!SR){add("e","This browser has no speech recognition. Open it in Safari, or type instead.");return}
   if(busy)return;
+  if(!retry){PTT.on=!!ptt;PTT.rel=false}
   standbyPause();bargeAbort();
   unlockSpeech();ctx();warmNet();
   var finalText="",lastTxt="",sent=false,silT=0,me=null,t0=Date.now(),errSeen=false;
@@ -8843,7 +8885,7 @@ function startListen(quiet,retry){
   }
   me=new SR();rec=me;
   me.lang=cfg.lang;me.interimResults=true;me.continuous=true;
-  me.onstart=function(){listening=true;setState("listen","listening...")};
+  me.onstart=function(){listening=true;setState("listen",PTT.on?"hold and speak · release to send":"listening...")};
   me.onresult=function(e){
     if(sent)return;
     var interim="";finalText="";
@@ -8851,7 +8893,7 @@ function startListen(quiet,retry){
     lastTxt=finalText+interim;
     $("status").textContent=lastTxt||"listening...";
     clearTimeout(silT);
-    if(lastTxt.trim()){var lr=e.results&&e.results.length?e.results[e.results.length-1]:null;silT=setTimeout(fire,endWait(lastTxt,!!(lr&&lr.isFinal)))}
+    if(lastTxt.trim()&&!PTT.on){var lr=e.results&&e.results.length?e.results[e.results.length-1]:null;silT=setTimeout(fire,endWait(lastTxt,!!(lr&&lr.isFinal)))}
   };
   me.onerror=function(e){
     listening=false;clearTimeout(silT);asType("playback");
@@ -8866,7 +8908,7 @@ function startListen(quiet,retry){
     listening=false;clearTimeout(silT);asType("playback");
     if(sent)return;
     if(lastTxt.trim()){sent=true;send(fixHeard(lastTxt))}
-    else if(!errSeen&&!retry&&!busy&&Date.now()-t0<2500){sent=true;setTimeout(function(){startListen(quiet,true)},220)}
+    else if(!errSeen&&!retry&&!busy&&!PTT.rel&&Date.now()-t0<2500){sent=true;setTimeout(function(){startListen(quiet,true)},220)}
     else if(!busy){if(conv.on)convMiss();else idle()}
   };
   asType("play-and-record");
@@ -8936,6 +8978,21 @@ $("stbyBtn").addEventListener("click",function(){if(standby.on)standbyStop();els
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden&&standby.on){standbyPause();standbySoon();lockScreen()}
 });
+
+function pttStart(){
+  if(busy||listening||PTT.holding)return;
+  unlockSpeech();ctx();
+  if(sp.pending>0||(window.speechSynthesis&&speechSynthesis.speaking)){cancelSpeech(true);idle()}
+  PTT.holding=true;document.body.classList.add("ptt");
+  try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+  startListen(false,false,true)
+}
+function pttEnd(){
+  if(!PTT.holding)return;
+  PTT.holding=false;PTT.on=false;PTT.rel=true;document.body.classList.remove("ptt");
+  try{if(rec)rec.stop()}catch(e){}
+}
+window.addEventListener("pointerup",pttEnd);window.addEventListener("pointercancel",pttEnd);
 $("orb").addEventListener("click",function(){
   if(sp.pending>0||(window.speechSynthesis&&speechSynthesis.speaking)){cancelSpeech(true);idle();if(conv.on)setTimeout(function(){startListen(true)},200);return}
   if(listening){try{rec.stop()}catch(e){}return}
