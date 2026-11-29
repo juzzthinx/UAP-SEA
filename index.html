@@ -541,6 +541,18 @@ body #xr.m6 .xsw{display:block;animation:none;top:0;height:100%;background:linea
 #xr.m8 #xE{opacity:1;image-rendering:pixelated;inset:0;margin:auto;width:var(--xgw,100%);height:var(--xgh,100%)}
 #xr.m8 .xvg{background:linear-gradient(90deg,rgba(0,0,0,0) calc(100% - 1px),rgba(0,3,4,.9) 0) var(--xox,0) var(--xoy,0)/var(--xcw,4px) var(--xcw,4px),linear-gradient(0deg,rgba(0,0,0,0) calc(100% - 1px),rgba(0,3,4,.9) 0) var(--xox,0) var(--xoy,0)/var(--xcw,4px) var(--xcw,4px),radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 46%,rgba(0,6,8,.7) 100%)}
 #xr.m8 .xsw{opacity:.5}
+
+/* v9.81 magnifier lens + spotlight */
+#xLens{position:absolute;left:0;top:0;width:170px;height:170px;border-radius:50%;overflow:hidden;display:none;pointer-events:none;border:1.5px solid rgb(var(--xc));box-shadow:0 0 0 1px rgba(0,0,0,.55),0 0 20px rgba(46,230,214,.4),inset 0 0 24px rgba(0,0,0,.5);background:#000;will-change:transform}
+#xLens canvas{width:100%;height:100%;display:block}
+#xLens:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(46,230,214,.8),rgba(46,230,214,.8)) 50% 50%/1px 16px no-repeat,linear-gradient(rgba(46,230,214,.8),rgba(46,230,214,.8)) 50% 50%/16px 1px no-repeat}
+#xLz{position:absolute;left:0;right:0;bottom:11%;text-align:center;font:600 9px "Michroma",ui-monospace,monospace;letter-spacing:.14em;color:rgb(var(--xc));text-shadow:0 0 6px #000}
+#xr.m9 #xLens{display:block}
+#xr.m9 #xVid{filter:contrast(1.05) brightness(.78) saturate(.9)}
+#xr.m9 .xvg{background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 45%,rgba(0,6,8,.6) 100%)}
+#xr.m9 .xsw,#xr.m10 .xsw{display:none}
+#xr.m10 #xVid{filter:contrast(1.1) saturate(1.05)}
+#xr.m10 .xvg{background:radial-gradient(circle at var(--sx,50%) var(--sy,46%),rgba(0,0,0,0) 0,rgba(0,0,0,0) var(--sr,70px),rgba(0,5,7,.92) calc(var(--sr,70px)*2.2))}
 .pry{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin:1px 16px 2px;cursor:pointer;font-family:"Michroma","Eurostile",sans-serif;font-size:7.5px;letter-spacing:.16em;color:var(--dim);-webkit-tap-highlight-color:transparent;min-height:16px}
 .pry .v{font-size:12px;color:var(--t);letter-spacing:.05em}
 .pry .k{color:var(--c)}
@@ -858,7 +870,7 @@ body #xr.m6 .xsw{display:block;animation:none;top:0;height:100%;background:linea
 <div id="gest"><video id="gVid" playsinline muted autoplay></video><div class="gdot" id="gd0"></div><div class="gdot" id="gd1"></div><div id="gRing"></div>
 <div class="gtop"><span>HAND CONTROL</span><span id="gSt">STARTING</span></div><div class="ghint" id="gHint"></div><div class="gcap" id="gCap"></div>
 <div class="gtb"><button type="button" id="gTalk" class="hot">TALK</button><button type="button" id="gReset">RESET</button><button type="button" id="gExit">EXIT</button></div></div>
-<div id="xr"><video id="xVid" playsinline muted autoplay></video><canvas id="xE"></canvas><canvas id="xB"></canvas><div class="xvg"></div><div class="xsw"></div><div class="xtop"><div><b>X-RAY / SCAN</b><span id="xRead">STANDBY</span></div><div class="xbt"><button id="xMode" type="button">X-RAY</button><button id="xTint" type="button">TEAL</button><button id="xFlip" type="button">FLIP</button><button id="xTalk" type="button">TALK</button><button id="xExit" type="button">EXIT</button></div></div><div id="xCap"></div><div class="xhint" id="xHint"></div></div>
+<div id="xr"><video id="xVid" playsinline muted autoplay></video><canvas id="xE"></canvas><div id="xLens"><canvas width="180" height="180"></canvas><span id="xLz">×2</span></div><canvas id="xB"></canvas><div class="xvg"></div><div class="xsw"></div><div class="xtop"><div><b>X-RAY / SCAN</b><span id="xRead">STANDBY</span></div><div class="xbt"><button id="xMode" type="button">X-RAY</button><button id="xTint" type="button">TEAL</button><button id="xFlip" type="button">FLIP</button><button id="xTalk" type="button">TALK</button><button id="xExit" type="button">EXIT</button></div></div><div id="xCap"></div><div class="xhint" id="xHint"></div></div>
 <div id="holo"><video id="hVid" playsinline muted autoplay></video><canvas id="hc"></canvas><div id="hCur"></div><div class="hsw"></div><div id="hDesk"><div class="dkClock"><b id="dkT">--:--</b><small id="dkS"></small></div><div id="dkD"></div><div id="dkRow"></div></div><div class="htop"><div><b>HOLO / EARTH</b><span id="hRead"></span></div><div class="hbt"><button id="hKl" type="button">KLCC</button><button id="hOrb" type="button">ORBS</button><button id="hHands" type="button">HANDS</button><button id="hTalk" type="button">TALK</button><button id="hExit" type="button">EXIT</button></div></div><div id="hCap"><div id="hCapU"></div><div id="hCapA"></div></div><div id="skTs"><div class="skr"><button type="button" id="skPl">&#9654;</button><input type="range" id="skRg" min="-720" max="720" step="1" value="0"><button type="button" id="skNow">NOW</button></div><div class="skd"><button type="button" id="skDm">&#9664; DAY</button><span id="skDt"></span><button type="button" id="skDp">DAY &#9654;</button></div><div class="skc"><button type="button" data-w="lines">LINES</button><button type="button" data-w="grid">GRID</button><button type="button" data-w="mw">MILKY WAY</button><button type="button" data-w="ecl">ECLIPTIC</button><button type="button" data-w="gnd">GROUND</button><button type="button" data-w="gy">GYRO</button><button type="button" data-w="ar">AR</button></div></div><div id="solTs"><button type="button" id="solPl">&#9654;</button><input type="range" id="solRg" min="-3650" max="3650" step="1" value="0"><button type="button" id="solNow">NOW</button><span id="solDt"></span></div><div id="hpan"></div><div class="hhint" id="hHint">DRAG TO SPIN · PINCH TO ZOOM · TAP A CITY</div></div>
 <script>
 (function(){
@@ -1472,7 +1484,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.80";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.81";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -3991,17 +4003,17 @@ function dkPaint(){
 /* ---------- X-RAY mode (v9.23): camera filter + edge scan + bone hands ---------- */
 var XR={mode:0,on:false,busy:false,face:"environment",mir:false,stream:null,raf:0,last:0,lastDet:0,lastE:0,lastT:-1,gap:70,fgap:33,egap:70,q:0,ema:10,n:0,tint:0,hs:[],ct:0,capT:0,sw:0,sh:0,dpr:1,ew:0,eh:0,vw:0,vh:0};window.__XR=XR;
 var XTINT=[{h:137,c:"46,230,214",n:"TEAL"},{h:172,c:"120,175,255",n:"ICE"},{h:92,c:"130,255,150",n:"GREEN"},{h:0,c:"255,176,64",n:"AMBER"}];
-var XMODES=[{n:"X-RAY",t:"X-RAY / SCAN",h:"SEE-THROUGH FILTER"},{n:"NIGHT",t:"NIGHT VISION",h:"BOOSTS LOW LIGHT"},{n:"EDGE",t:"EDGE SCAN",h:"WIREFRAME VIEW"},{n:"THERMAL",t:"THERMAL VIEW",h:"STYLISED HEAT LOOK"},{n:"OBJECTS",t:"OBJECT SCAN",h:"LIVE RECOGNITION"},{n:"HOLO",t:"HOLOGRAM VIEW",h:"TEAL SCANLINE PROJECTION"},{n:"DUOTONE",t:"PETRONAS DUOTONE",h:"BLACK · SILVER · TEAL"},{n:"GLITCH",t:"GLITCH",h:"TAP OR SPEAK TO SPLIT"},{n:"LED WALL",t:"LED WALL",h:"VISOR PIXEL DISPLAY"}];
-function xrModeSay(){if(XR.mode===5)return LT("Hologram view on. A teal projection with scanlines, Sir.","Paparan hologram dihidupkan. Unjuran teal dengan garisan imbasan, Tuan.");if(XR.mode===6)return LT("Petronas duotone on. Black, silver and teal, Sir.","Duotone Petronas dihidupkan. Hitam, perak dan teal, Tuan.");if(XR.mode===7)return LT("Glitch on. Tap the screen, or let me speak, and it splits.","Glitch dihidupkan. Ketik skrin atau bila saya bercakap, ia akan berpecah, Tuan.");if(XR.mode===8)return LT("LED wall on. The same pixel look as the Guardian visor, Sir.","Dinding LED dihidupkan. Gaya piksel sama seperti visor Guardian, Tuan.");if(XR.mode===4)return LT("Object recognition on. I will box what I can recognise, around eighty everyday things. Tap a box and I will tell you more about it, Sir.","Pengecaman objek dihidupkan. Saya akan kotakkan apa yang dikenali. Ketik kotak untuk maklumat lanjut, Tuan.");return LT("Thermal view on. It is a stylised heat look made from brightness and movement, not a real temperature reading, Sir.","Paparan terma dihidupkan. Ia gaya haba daripada kecerahan dan gerakan, bukan bacaan suhu sebenar, Tuan.")}
+var XMODES=[{n:"X-RAY",t:"X-RAY / SCAN",h:"SEE-THROUGH FILTER"},{n:"NIGHT",t:"NIGHT VISION",h:"BOOSTS LOW LIGHT"},{n:"EDGE",t:"EDGE SCAN",h:"WIREFRAME VIEW"},{n:"THERMAL",t:"THERMAL VIEW",h:"STYLISED HEAT LOOK"},{n:"OBJECTS",t:"OBJECT SCAN",h:"LIVE RECOGNITION"},{n:"HOLO",t:"HOLOGRAM VIEW",h:"TEAL SCANLINE PROJECTION"},{n:"DUOTONE",t:"PETRONAS DUOTONE",h:"BLACK · SILVER · TEAL"},{n:"GLITCH",t:"GLITCH",h:"TAP OR SPEAK TO SPLIT"},{n:"LED WALL",t:"LED WALL",h:"VISOR PIXEL DISPLAY"},{n:"LENS",t:"MAGNIFIER LENS",h:"DRAG OR POINT · TAP TO ZOOM"},{n:"SPOT",t:"SPOTLIGHT",h:"DRAG OR POINT · FRAME GOES DARK"}];
+function xrModeSay(){if(XR.mode===9)return LT("Magnifier lens on. Drag it, or point a finger. Tap to change the zoom, Sir.","Kanta pembesar dihidupkan. Seret atau tunjuk dengan jari. Ketik untuk ubah zum, Tuan.");if(XR.mode===10)return LT("Spotlight on. Drag it, or point a finger, and the rest goes dark, Sir.","Lampu sorot dihidupkan. Seret atau tunjuk dengan jari, selebihnya gelap, Tuan.");if(XR.mode===5)return LT("Hologram view on. A teal projection with scanlines, Sir.","Paparan hologram dihidupkan. Unjuran teal dengan garisan imbasan, Tuan.");if(XR.mode===6)return LT("Petronas duotone on. Black, silver and teal, Sir.","Duotone Petronas dihidupkan. Hitam, perak dan teal, Tuan.");if(XR.mode===7)return LT("Glitch on. Tap the screen, or let me speak, and it splits.","Glitch dihidupkan. Ketik skrin atau bila saya bercakap, ia akan berpecah, Tuan.");if(XR.mode===8)return LT("LED wall on. The same pixel look as the Guardian visor, Sir.","Dinding LED dihidupkan. Gaya piksel sama seperti visor Guardian, Tuan.");if(XR.mode===4)return LT("Object recognition on. I will box what I can recognise, around eighty everyday things. Tap a box and I will tell you more about it, Sir.","Pengecaman objek dihidupkan. Saya akan kotakkan apa yang dikenali. Ketik kotak untuk maklumat lanjut, Tuan.");return LT("Thermal view on. It is a stylised heat look made from brightness and movement, not a real temperature reading, Sir.","Paparan terma dihidupkan. Ia gaya haba daripada kecerahan dan gerakan, bukan bacaan suhu sebenar, Tuan.")}
 function xrMode(i,speak){
   var NM=XMODES.length;XR.mode=((i%NM)+NM)%NM;var h=$("xr"),m=XMODES[XR.mode],q9;for(q9=1;q9<NM;q9++)h.classList.toggle("m"+q9,XR.mode===q9);
   var b=document.querySelector("#xr .xtop b");if(b)b.textContent=m.t;var mb=$("xMode");if(mb)mb.textContent=m.n;
   if(XR.mode===1){h.style.setProperty("--xh","62deg");h.style.setProperty("--xc","120,255,140");XR.tc=[120,255,140]}
   else if(XR.mode===3){h.style.setProperty("--xh","20deg");h.style.setProperty("--xc","255,190,90");XR.tc=[255,190,90]}
   else{xrTint(XR.tint);XR.tc=XTINT[XR.tint].c.split(",").map(Number)}
-  var tb=$("xTint");if(tb)tb.style.display=(XR.mode===1||XR.mode===3||XR.mode===6||XR.mode===7)?"none":"";if(XR.mode===6||XR.mode===7){h.style.setProperty("--xh","137deg");h.style.setProperty("--xc","46,230,214");XR.tc=[46,230,214]}
+  var tb=$("xTint");if(tb)tb.style.display=(XR.mode===1||XR.mode===3||XR.mode===6||XR.mode===7||XR.mode>=9)?"none":"";if(XR.mode===6||XR.mode===7||XR.mode>=9){h.style.setProperty("--xh","137deg");h.style.setProperty("--xc","46,230,214");XR.tc=[46,230,214]}
   XR.pv=0;XR.cells=[];XR.blips=[];XR.hot=null;if(XR.tr)XR.tr.fill(0);
-  XR.egap=(XR.mode===4||XR.mode>=5&&XR.mode<8)?1e9:(XR.mode===3||XR.mode===8)?((LITE||XR.q)?110:70):(LITE||XR.q>=2?1e9:XR.q===1?140:70);var xe=$("xE");if(xe)xe.style.display=(XR.mode===4||XR.mode===5||XR.mode===6)?"none":(XR.mode>=7||XR.mode===3||(!LITE&&XR.q<2))?"":"none";xrEdSize();if(XR.mode===7)xe.style.display="none";XR.kick=0;
+  XR.egap=(XR.mode===4||XR.mode>=5&&XR.mode<8||XR.mode>=9)?1e9:(XR.mode===3||XR.mode===8)?((LITE||XR.q)?110:70):(LITE||XR.q>=2?1e9:XR.q===1?140:70);var xe=$("xE");if(xe)xe.style.display=(XR.mode===4||XR.mode===5||XR.mode===6||XR.mode>=9)?"none":(XR.mode>=7||XR.mode===3||(!LITE&&XR.q<2))?"":"none";xrEdSize();if(XR.mode===7)xe.style.display="none";XR.kick=0;
   var g=XR.eg;if(g&&XR.ew)g.clearRect(0,0,XR.ew,XR.eh);XR.lastE=0;
   OBJ.tr=[];if(XR.mode===4&&XR.on)objStart();
   xrCap("a",m.t+" · "+m.h);
@@ -4045,6 +4057,37 @@ function xrGlitch(ts,v){
   var ns=Math.round(2+k*4);
   for(i=0;i<ns;i++){y=Math.floor(Math.random()*h);sl=2+Math.floor(Math.random()*(6+k*10));g.drawImage(e,0,y,w,sl,(Math.random()-.5)*k*34,y,w,sl)}
   XR.kick=k-.075*(XR.fgap/33);
+}
+
+function xrAim(ts,dt){
+  var W=XR.sw,H=XR.sh,tx,ty,h=null,i;
+  if(XR.pd){tx=XR.px;ty=XR.py}
+  else{for(i=0;i<XR.hs.length;i++)if(XR.hs[i].a>.5){h=XR.hs[i];break}
+    if(h){tx=h.cur[8].x;ty=h.cur[8].y}else if(XR.px!=null){tx=XR.px;ty=XR.py}else{tx=W/2+Math.sin(ts/2300)*W*.12;ty=H*.46+Math.cos(ts/2900)*H*.06}}
+  if(XR.lx==null){XR.lx=tx;XR.ly=ty}
+  var k=1-Math.exp(-dt*(XR.pd?30:12));XR.lx+=(tx-XR.lx)*k;XR.ly+=(ty-XR.ly)*k
+}
+var XZM=[2,3,4.5];
+function xrLens(ts,dt,v){
+  xrAim(ts,dt);
+  var W=XR.sw,H=XR.sh,D=Math.round(Math.max(150,Math.min(230,Math.min(W,H)*.42))),el=$("xLens"),c=el.firstChild,zm=XZM[XR.zi||0];
+  if(XR.ld!==D){XR.ld=D;el.style.width=el.style.height=D+"px"}
+  el.style.transform="translate3d("+(XR.lx-D/2).toFixed(1)+"px,"+(XR.ly-D/2).toFixed(1)+"px,0)";
+  var lz=$("xLz");if(lz&&lz.dataset.z!==String(zm)){lz.dataset.z=zm;lz.textContent="×"+zm}
+  var vw=v.videoWidth,vh=v.videoHeight;if(v.readyState<2||!vw||!vh)return;
+  var s=Math.max(W/vw,H/vh),ox=(vw-W/s)/2,oy=(vh-H/s)/2,px=XR.mir?W-XR.lx:XR.lx,cx=px/s+ox,cy=XR.ly/s+oy,sz=D/s/zm;
+  sz=Math.min(sz,vw,vh);cx=Math.max(sz/2,Math.min(vw-sz/2,cx));cy=Math.max(sz/2,Math.min(vh-sz/2,cy));
+  var g=c.getContext("2d");g.setTransform(XR.mir?-1:1,0,0,1,XR.mir?180:0,0);
+  try{g.drawImage(v,cx-sz/2,cy-sz/2,sz,sz,0,0,180,180)}catch(e){}
+}
+function xrSpot(ts,dt){
+  xrAim(ts,dt);
+  var W=XR.sw,H=XR.sh,r=Math.round(Math.max(70,Math.min(W,H)*.2)),st=$("xr").style,g=XR.g,i,a;
+  st.setProperty("--sx",XR.lx.toFixed(1)+"px");st.setProperty("--sy",XR.ly.toFixed(1)+"px");st.setProperty("--sr",r+"px");
+  g.save();g.setTransform(XR.dpr,0,0,XR.dpr,0,0);g.strokeStyle="rgb("+XR.tc.join(",")+")";g.lineWidth=1.2;g.globalAlpha=.85;
+  g.beginPath();g.arc(XR.lx,XR.ly,r,0,6.2832);g.stroke();
+  g.globalAlpha=.55;g.beginPath();for(i=0;i<4;i++){a=i*1.5708+ts/4000;g.moveTo(XR.lx+Math.cos(a)*(r+4),XR.ly+Math.sin(a)*(r+4));g.lineTo(XR.lx+Math.cos(a)*(r+13),XR.ly+Math.sin(a)*(r+13))}g.stroke();
+  g.restore()
 }
 function xrSize(){
   var r=$("xB"),e=$("xE"),W=r.clientWidth>40?r.clientWidth:window.innerWidth,H=r.clientHeight>40?r.clientHeight:window.innerHeight;
@@ -4207,7 +4250,7 @@ function xrFrame(ts){
   var v=$("xVid");
   if(XR.lm&&XR.mode!==4&&v.readyState>=2&&v.currentTime!==XR.lastT&&ts-XR.lastDet>XR.gap){XR.lastDet=ts;XR.lastT=v.currentTime;xrDetect(v,ts)}
   if(XR.mode!==4&&XR.mode!==7&&(XR.q<2||XR.mode===3||XR.mode===8)&&v.readyState>=2&&ts-XR.lastE>XR.egap){XR.lastE=ts;xrEdges(v)}
-  xrHands(ts,dt);if(XR.mode===4)xrObjs(ts,dt);else if(XR.mode===3)xrOver(ts,dt);else if(XR.mode===7)xrGlitch(ts,v);
+  xrHands(ts,dt);if(XR.mode===4)xrObjs(ts,dt);else if(XR.mode===3)xrOver(ts,dt);else if(XR.mode===7)xrGlitch(ts,v);else if(XR.mode===9)xrLens(ts,dt,v);else if(XR.mode===10)xrSpot(ts,dt);
   var tk=$("xTalk");if(tk){var on=!!(conv&&conv.on);if(tk.classList.contains("on")!==on)tk.classList.toggle("on",on)}
   XR.ema=XR.ema*.92+(performance.now()-w0)*.08;
   if(++XR.n>45){XR.n=0;
@@ -7579,6 +7622,9 @@ function holoIntent(raw,n){
   if(new RegExp(XP+"(?:(?:activate|start|enter|go to|go into|switch to|turn on|open|begin|launch|engage|run|show me|enable) (?:the |my )?)?"+DU+"$").test(n))return{k:"xrmode",m:6};
   if(new RegExp(XP+"(?:(?:activate|start|enter|go to|go into|switch to|turn on|open|begin|launch|engage|run|show me|enable) (?:the |my )?)?"+GL+"$").test(n))return{k:"xrmode",m:7};
   if(new RegExp(XP+"(?:(?:activate|start|enter|go to|go into|switch to|turn on|open|begin|launch|engage|run|show me|enable) (?:the |my )?)?"+LW+"$").test(n))return{k:"xrmode",m:8};
+  var MG="(?:magnifier(?: lens| mode| view| filter)?|magnifying (?:glass|lens)|lens mode|zoom lens)",SP="(?:spot ?light(?: mode| view| filter)?)";
+  if(new RegExp(XP+"(?:(?:activate|start|enter|go to|go into|switch to|turn on|open|begin|launch|engage|run|show me|enable) (?:the |my )?)?"+MG+"$").test(n))return{k:"xrmode",m:9};
+  if(new RegExp(XP+"(?:(?:activate|start|enter|go to|go into|switch to|turn on|open|begin|launch|engage|run|show me|enable) (?:the |my )?)?"+SP+"$").test(n))return{k:"xrmode",m:10};
   if(XR.on&&new RegExp(XP+"(?:next|change|switch|cycle) (?:the )?(?:filter|mode|view)$").test(n))return{k:"xrmode",m:"next"};
   if(XR.on&&new RegExp(XP+"(?:back to |switch to |go to )?x[ -]?ray(?: mode| filter| view)?$").test(n))return{k:"xrmode",m:0};
   if(XR.on&&new RegExp("^(?:(?:exit|stop|leave|close|end|turn off|disable|cancel|back|go back|hide|dismiss|tutup)(?: the)?(?: "+XR_+")?(?: mode| scanner| scan| vision| view)?)$").test(n))return{k:"xrayoff"};
@@ -7968,9 +8014,10 @@ function hcFrame(ts){
   $("xFlip").addEventListener("click",function(){xrFlip()});
   $("xMode").addEventListener("click",function(){xrMode(XR.mode+1,false)});
   (function(){var sx=0,sy=0,st=0,on=false,r=$("xr");
-    r.addEventListener("pointerdown",function(e){if(e.target.closest&&e.target.closest(".xbt"))return;on=true;sx=e.clientX;sy=e.clientY;st=performance.now()});
-    r.addEventListener("pointerup",function(e){if(!on)return;on=false;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dy)<60&&performance.now()-st<650&&XR.on)xrMode(XR.mode+(dx<0?1:-1),false);else if(XR.on&&XR.mode===7&&Math.abs(dx)<14&&Math.abs(dy)<14)xrKick(1)});
-    r.addEventListener("pointercancel",function(){on=false})})();
+    r.addEventListener("pointerdown",function(e){if(e.target.closest&&e.target.closest(".xbt"))return;on=true;if(XR.mode>=9){XR.pd=1;XR.px=e.clientX;XR.py=e.clientY}sx=e.clientX;sy=e.clientY;st=performance.now()});
+    r.addEventListener("pointerup",function(e){if(!on)return;on=false;XR.pd=0;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dy)<60&&performance.now()-st<650&&XR.on&&(XR.mode<9||sy>window.innerHeight-130))xrMode(XR.mode+(dx<0?1:-1),false);else if(XR.on&&XR.mode===7&&Math.abs(dx)<14&&Math.abs(dy)<14)xrKick(1)
+    else if(XR.on&&XR.mode===9&&Math.abs(dx)<14&&Math.abs(dy)<14)XR.zi=((XR.zi||0)+1)%3});
+    r.addEventListener("pointercancel",function(){on=false;XR.pd=0});r.addEventListener("pointermove",function(e){if(XR.pd){XR.px=e.clientX;XR.py=e.clientY}})})();
   $("xTint").addEventListener("click",function(){xrTint(XR.tint+1);XR.tc=XTINT[XR.tint].c.split(",").map(Number)});
   $("xTalk").addEventListener("click",function(){unlockSpeech();ctx();$("talkBtn").click()});
   window.addEventListener("resize",function(){if(XR.on)xrSize()});
