@@ -1512,7 +1512,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.85";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.86";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -1844,6 +1844,27 @@ function agConfirm(it){
   return s;
 }
 /* ---- firing ---- */
+
+/* ---------- v9.86: what did I miss ---------- */
+var MISS=[];try{MISS=JSON.parse(ld("jv_misslog","[]"))||[]}catch(e){MISS=[]}if(!Array.isArray(MISS))MISS=[];
+function recLog(m){if(!m||!m.text)return;MISS.push({ts:Date.now(),text:String(m.text).slice(0,260)});MISS=MISS.slice(-30);sv("jv_misslog",JSON.stringify(MISS))}
+var RECAP_RE=/^(?:what did i miss|what have i missed|anything i missed|did i miss anything|catch me up|what happened while i was (?:away|gone|out)|any updates|apa yang (?:saya|aku) terlepas|ada apa (?:apa )?yang (?:saya|aku) terlepas)(?: jarvis| sir| tuan)*$/;
+function recapBuild(){
+  var now=Date.now(),since=parseInt(ld("jv_since","0"),10)||0;if(!since||now-since>12*3600000)since=now-12*3600000;
+  sv("jv_since",""+now);
+  var items=MISS.filter(function(x){return x.ts>=since&&!/^Heads up/.test(x.text)||x.ts>=since}).slice(-5);
+  var parts=[];
+  if(items.length){
+    parts.push(items.length===1?"One thing since "+agFmtT(items[0].ts)+". ":items.length+" things since "+agFmtT(items[0].ts)+". ");
+    parts.push(items.map(function(x,i){var t=x.text.replace(/^(?:Sir|Tuan),?\s*/i,"").replace(/\s+/g," ");if(t.length>150)t=t.slice(0,147)+"...";return(items.length>1?(i+1)+", ":"")+t.replace(/[.!\s]+$/,"")}).join(". ")+". ")
+  }else parts.push("No reminders or alerts slipped past you. ");
+  var cut=Date.now()+86400000,up=agUpcoming(Date.now(),cut);
+  var tail="";if(up.length)tail=" Next up: "+agYou(up[0].t)+", "+agFmtD(up[0].at)+" at "+agFmtT(up[0].at)+".";
+  return withTO(getCoin("BTCUSDT"),6000).catch(function(){return null}).then(function(c){
+    var b=c&&isFinite(c.px)?"Bitcoin is $"+pxN(c.px)+", "+(c.pct>=0?"up ":"down ")+fN(Math.abs(c.pct),1)+" percent over 24 hours.":"";
+    return(parts.join("")+b+tail).replace(/\s+/g," ").trim()
+  })
+}
 function agTick(){
   var now=Date.now(),ch=false,lateList=[];
   ag.forEach(function(it){
@@ -1912,6 +1933,7 @@ function proFlush(){
   if(document.hidden){proQ.forEach(function(m){if(!m.nt){m.nt=1;proNotify(m)}});return}
   if(!proReady())return;
   var m=proQ.shift();
+  try{recLog(m)}catch(e){}
   if(m.k==="due"&&m.it)lastFired={it:m.it,ts:Date.now()};
   try{if(typeof unlockSpeech==="function")unlockSpeech()}catch(e){}
   add("a",m.text);try{hist.push({role:"assistant",content:m.text});saveHist()}catch(e){}chime(m.k==="due"?"due":m.id);
@@ -2235,6 +2257,73 @@ function openWazeUrl(url){
   afterSpeech(function(){try{window.location.href=url}catch(e){}});
 }
 
+
+/* ---------- v9.86: voice calculator and currency ---------- */
+var CURNM={USD:"US dollars",MYR:"ringgit",SGD:"Singapore dollars",EUR:"euros",GBP:"pounds",JPY:"yen",IDR:"rupiah",THB:"baht",CNY:"yuan",AUD:"Australian dollars",KRW:"won",INR:"rupees",HKD:"Hong Kong dollars"};
+var CURNM1={USD:"US dollar",MYR:"ringgit",SGD:"Singapore dollar",EUR:"euro",GBP:"pound",JPY:"yen",IDR:"rupiah",THB:"baht",CNY:"yuan",AUD:"Australian dollar",KRW:"won",INR:"rupee",HKD:"Hong Kong dollar"};
+function curCode(w){
+  w=String(w||"").toLowerCase().trim().replace(/\s+/g," ");
+  var m={dollar:"USD",dollars:"USD",usd:"USD","us dollar":"USD","us dollars":"USD",bucks:"USD",ringgit:"MYR",myr:"MYR",rm:"MYR",sgd:"SGD","singapore dollar":"SGD","singapore dollars":"SGD",euro:"EUR",euros:"EUR",eur:"EUR",pound:"GBP",pounds:"GBP",gbp:"GBP",sterling:"GBP",yen:"JPY",jpy:"JPY",rupiah:"IDR",idr:"IDR",baht:"THB",thb:"THB",yuan:"CNY",rmb:"CNY",cny:"CNY",renminbi:"CNY",aud:"AUD","australian dollar":"AUD","australian dollars":"AUD",krw:"KRW",won:"KRW",inr:"INR",rupee:"INR",rupees:"INR",hkd:"HKD","hong kong dollar":"HKD","hong kong dollars":"HKD"};
+  return m[w]||null
+}
+function calcFmt(x){
+  if(!isFinite(x))return"infinity";
+  var a=Math.abs(x);
+  if(a>=1000)return x.toLocaleString("en-US",{maximumFractionDigits:2});
+  return String(parseFloat(x.toFixed(a>=1?2:4)))
+}
+function cpn(s){return parseFloat(String(s).replace(/,/g,""))}
+function fxAll(){
+  var c=null;try{c=JSON.parse(ld("jv_fxall","null"))}catch(e){}
+  if(c&&c.r&&Date.now()-c.t<6*3600000)return Promise.resolve(c);
+  var srcs=[["https://api.frankfurter.dev/v1/latest?base=USD","the European Central Bank","https://www.frankfurter.app",function(j){var r=Object.assign({USD:1},j.rates||{});return{r:r,date:j.date}}],
+    ["https://open.er-api.com/v6/latest/USD","open.er-api.com","https://www.exchangerate-api.com",function(j){return{r:j.rates,date:String(j.time_last_update_utc||"").slice(5,16)}}]],i=0;
+  function nx(){
+    if(i>=srcs.length){if(c&&c.r){c.stale=1;return Promise.resolve(c)}return Promise.resolve(null)}
+    var s0=srcs[i++];
+    return withTO(fetch(s0[0]).then(function(r){return r.json()}),7000).then(function(j){var o=s0[3](j);if(!o.r||!(o.r.MYR>0))throw new Error("bad");var out={r:o.r,date:o.date,src:s0[1],url:s0[2],t:Date.now()};sv("jv_fxall",JSON.stringify(out));return out}).catch(nx)
+  }
+  return nx()
+}
+function calcIntent(raw,n){
+  var b=String(raw||"").toLowerCase().replace(/^\s*(?:hey |ok |okay )?jarvis[\s,.:]*/,"").replace(/[?!.]+\s*$/,"").trim(),m,t;
+  if(!b||b.length>70||!/\d/.test(numify(b)))return null;
+  var bn=numify(b).replace(/’/g,"'");
+  /* currency */
+  m=bn.match(/^(?:how much is |what(?:'s| is) |convert |berapa |tukar )?(?:(rm|us\$|s\$|\$|£|€|¥)\s*)?(\d[\d,]*\.?\d*)\s*([a-z ]{0,22}?)\s+(?:in|to|into|dalam|ke|equals? in)\s+([a-z ]{2,22})$/);
+  if(m){
+    var sym={rm:"MYR","us$":"USD","s$":"SGD","$":"USD","£":"GBP","€":"EUR","¥":"JPY"},fr=m[1]?sym[m[1]]:curCode(m[3]),to=curCode(m[4]);
+    if(fr&&to&&fr!==to)return{fx:{a:cpn(m[2]),from:fr,to:to}}
+  }
+  var pre="^(?:what(?:'s| is)\\s+|how much is\\s+|calculate\\s+|compute\\s+|calc\\s+|berapa\\s+|kira\\s+)?";
+  m=bn.match(new RegExp(pre+"([\\d,.]+)\\s*(?:%|percent|peratus)\\s+(?:of|dari)\\s+([\\d,.]+)$"));
+  if(m){var a=cpn(m[1]),v=cpn(m[2]);return{t:calcFmt(a)+" percent of "+calcFmt(v)+" is "+calcFmt(a*v/100)+"."}}
+  m=bn.match(new RegExp(pre+"([\\d,.]+)\\s*(plus|\\+|minus|-|add|less)\\s*([\\d,.]+)\\s*(?:%|percent)$"));
+  if(m){var v1=cpn(m[1]),p=cpn(m[3]),up=/plus|\+|add/.test(m[2]),r=up?v1*(1+p/100):v1*(1-p/100);return{t:calcFmt(v1)+(up?" plus ":" minus ")+calcFmt(p)+" percent is "+calcFmt(r)+"."}}
+  m=bn.match(/^([\d,.]+)\s*(?:%|percent)\s+(?:off|discount (?:on|off))\s+([\d,.]+)$/);
+  if(m){var d=cpn(m[1]),pv=cpn(m[2]);return{t:calcFmt(d)+" percent off "+calcFmt(pv)+" brings it to "+calcFmt(pv*(1-d/100))+", saving "+calcFmt(pv*d/100)+"."}}
+  m=bn.match(/^(?:what(?:'s| is) )?(?:a )?([\d,.]+)\s*(?:%|percent)\s+tip\s+(?:on|for)\s+([\d,.]+)$/);
+  if(m){var tp=cpn(m[1]),bl=cpn(m[2]),ti=bl*tp/100;return{t:"A "+calcFmt(tp)+" percent tip on "+calcFmt(bl)+" is "+calcFmt(ti)+", so the total is "+calcFmt(bl+ti)+"."}}
+  m=bn.match(/^(?:split|divide)\s+([\d,.]+)\s+(?:between|among|by|ways|into)\s+(\d+)(?:\s+(?:people|persons|ways))?$/);
+  if(m){var sa=cpn(m[1]),sn=parseInt(m[2],10);if(sn>0)return{t:"Split "+sn+" ways, that is "+calcFmt(sa/sn)+" each."}}
+  m=bn.match(/^(?:what(?:'s| is) )?(?:the )?square root of ([\d,.]+)$/);
+  if(m){var sq=cpn(m[1]);return{t:"The square root of "+calcFmt(sq)+" is "+calcFmt(Math.sqrt(sq))+"."}}
+  m=bn.match(/^([\d,.]+) squared$/);
+  if(m){var q2=cpn(m[1]);return{t:calcFmt(q2)+" squared is "+calcFmt(q2*q2)+"."}}
+  /* plain arithmetic */
+  var hasPre=new RegExp(pre.replace("?","")).test(bn)&&/^(?:what(?:'s| is)|how much is|calculate|compute|calc|berapa|kira)\s/.test(bn);
+  var e=bn.replace(/^(?:what(?:'s| is) |how much is |calculate |compute |calc |berapa |kira )/,"");
+  var wordOp=/\b(?:plus|minus|times|multiplied by|multiply by|divided by|over|add)\b/.test(e);
+  e=e.replace(/\bplus\b/g,"+").replace(/\bminus\b/g,"-").replace(/\b(?:times|multiplied by|multiply by)\b/g,"*").replace(/\b(?:divided by|over)\b/g,"/").replace(/\s[x×]\s/g,"*").replace(/÷/g,"/");
+  if(!/^[\d\s.,+\-*/()]+$/.test(e))return null;
+  if(!/\d[\s)]*[+\-*/][\s(]*\d/.test(e))return null;
+  if(!(hasPre||wordOp||/[*/+]/.test(e)||/\s-\s/.test(e)))return null;
+  e=e.replace(/(\d),(?=\d{3}\b)/g,"$1");
+  try{t=Function('"use strict";return ('+e+')')()}catch(er){return null}
+  if(typeof t!=="number"||isNaN(t))return null;
+  if(!isFinite(t))return{t:"I cannot divide by zero."};
+  return{t:b.replace(/^(?:what(?:'s| is) |how much is |calculate |compute |calc |berapa |kira )/,"").replace(/\s+/g," ")+" is "+calcFmt(t)+"."}
+}
 /* ---------- weather and nav intents (async-capable) ---------- */
 function weatherIntent(raw,n){
   var w=n.split(" ").length;
@@ -2246,6 +2335,8 @@ function special(text){
   var raw=text.trim(),n=norm(raw);
   if(!n)return null;
   var agi=agIntent(raw,n);if(agi)return agi.sync?agi:{sync:agi};
+  if(RECAP_RE.test(n))return{recap:true};
+  var cI=calcIntent(raw,n);if(cI)return cI.fx?{fx:cI.fx}:{sync:R(cI.t)};
   if(!pendingNav&&(n==="yo"||/^(yo|oi)[ ,.!]+jarvis/i.test(raw)||/(^|\W)(morning|daily|race|my) brief(ing)?(\W|$)|^brief me|^(give me )?(the )?briefing|laporan harian|今日简报|简报/.test(n)))return{brief:true};
   if(pendingNav){
     pendingNav=false;
@@ -2290,16 +2381,17 @@ function local(raw){
   if(!n)return null;
   nn=numify(n);
 
-  m=body.match(/^(?:please\s+)?(?:remember|ingat(?:kan)?|keep in mind|note that|note down|don'?t forget)(?:\s+that|\s+bahawa|\s+yang)?[\s,:-]+(.+)/i);
+  m=body.match(/^(?:please\s+)?(?:remember|ingat(?:kan)?|keep in mind|note that|note down|don'?t forget|(?:make|take|add|save|jot down)\s+(?:a\s+)?(?:quick\s+|voice\s+)?note(?:\s+(?:that|of|to self|for me))?|note to self)(?:\s+that|\s+bahawa|\s+yang)?[\s,:-]+(.+)/i);
   if(m&&!/^(when|how|what|if|who|where|why|me\b)/i.test(m[1].trim())){
     var ft=m[1].trim().replace(/[.!\s]+$/,"");
     ft=/^to\s+/i.test(ft)?"Reminder: "+ft.replace(/^to\s+/i,""):toThird(ft);
     memAdd(ft,true);
     return R(memSay(Math.floor(Math.random()*3)));
   }
-  m=body.match(/^(?:what do you (?:remember|know) about|what did i tell you about|apa (?:yang )?(?:awak|kamu) (?:ingat|tahu) (?:tentang|pasal))\s+(.+?)[?.!\s]*$/i);
+  m=body.match(/^(?:what do you (?:remember|know) about|what did i tell you about|what did i (?:note|save|say|write down|jot down) (?:about|on|regarding)|what(?:'s|\u2019s| is| was) my note (?:about|on)|what notes do i have (?:about|on)|(?:find|search|look up|check)(?: for)?(?: my| the)? (?:notes?|memory|memories)(?: for| about| on| regarding)?|do i have (?:a |any )?notes? (?:about|on)|apa nota (?:saya|aku) (?:tentang|pasal)|cari nota (?:tentang |pasal )?|apa (?:yang )?(?:awak|kamu) (?:ingat|tahu) (?:tentang|pasal))\s+(.+?)[?.!\s]*$/i);
   if(m&&!/^(me|myself|us)$/i.test(m[1].trim())){
     var fnd=memFind(m[1],5);
+    if(!fnd.length){var nf=noteFind(m[1]);if(nf.length)return R(LT("Here is what I found in your notes. ","Ini yang saya jumpa dalam nota anda. ")+nf.map(function(x,i){return(i+1)+", "+x}).join(". ")+".")}
     if(!fnd.length)return R(LT("I have nothing on that yet.","Saya belum ada apa-apa tentang itu.","这方面我还没有记录。",null,"Об этом у меня пока ничего нет.","それについてはまだ何もありません。"));
     return R(LT("Here is what I have. ","Ini yang saya ada. ","这是我记得的。",null,"Вот что у меня есть. ","私が覚えているのは次の通りです。")+fnd.map(function(x,i){return(i+1)+", "+x.t.replace(/[.!\s]+$/,"")}).join(". ")+".");
   }
@@ -3061,6 +3153,13 @@ function memReplace(list){
   var out=list.map(function(o){var k=memKey(o.t);keep[k]=1;var f=old.filter(function(x){return memKey(x.t)===k})[0];return f?{t:o.t,ts:f.ts||Date.now(),pin:!!o.pin}:{t:o.t,ts:Date.now(),pin:!!o.pin}});
   old.forEach(function(x){var k=memKey(x.t);if(!keep[k])memDel.push({k:k,ts:Date.now()})});
   mem=out;memSave();
+}
+
+function noteFind(q){
+  var out=[],qq=String(q||"");
+  String(notes||"").split("\n").forEach(function(l){l=l.replace(/^[-\s]+/,"").trim();if(l&&(memScore(qq,l)>=.5||(qq.length>=3&&l.toLowerCase().indexOf(qq.toLowerCase())>-1)))out.push(l.slice(0,160))});
+  tasks.forEach(function(t){if(t&&t.t&&(memScore(qq,t.t)>=.5||(qq.length>=3&&t.t.toLowerCase().indexOf(qq.toLowerCase())>-1)))out.push("Task: "+t.t.slice(0,120)+(t.d?" (done)":""))});
+  return out.slice(0,5)
 }
 function memFind(q,n){
   var a=mem.map(function(x){var s=memScore(q,x.t);if(!s&&String(q).length>=3&&x.t.toLowerCase().indexOf(String(q).toLowerCase())>-1)s=.6;return{x:x,s:s}}).filter(function(o){return o.s>=.5});
@@ -8817,6 +8916,23 @@ function send(text){
     if(sx.paper){
       busy=true;setState("think","checking your paper account...");
       getPaper().then(function(p){busy=false;reply(paperSay(p,curK)+(p.none?"":mkOffer("bitcoin price","Shall I pull up the Bitcoin price to compare?","Mahu saya semak harga Bitcoin?","要我查一下比特币价格吗？","Показать цену Bitcoin?","ビットコイン価格も見ますか？")),p.none?null:[{name:"Chio",url:"chio.html"}])}).catch(function(){busy=false;reply(LT("I cannot reach the market to value your paper account.","Saya tidak dapat pasaran untuk menilai akaun kertas anda.","无法获取行情来估值您的模拟账户。",null,"Не могу получить котировки для оценки счёта.","市場に接続できず、口座を評価できません。"))});
+      return;
+    }
+    if(sx.recap){
+      busy=true;setState("think","catching up...");
+      recapBuild().then(function(t){busy=false;reply(t)}).catch(function(){busy=false;reply("I could not put the recap together just now.")});
+      return;
+    }
+    if(sx.fx){
+      busy=true;setState("think","checking the rate...");
+      fxAll().then(function(d){
+        busy=false;var f=sx.fx;
+        if(!d){reply("I cannot reach the exchange rates right now.");return}
+        var rf=d.r[f.from],rt=d.r[f.to];
+        if(!(rf>0)||!(rt>0)){reply("I do not have a rate for "+(rf>0?CURNM[f.to]:CURNM[f.from])+".");return}
+        var rate=rt/rf,out=f.a*rate;
+        reply(calcFmt(f.a)+" "+CURNM[f.from]+" is about "+calcFmt(out)+" "+CURNM[f.to]+". The rate is "+(rate>=1?calcFmt(Math.round(rate*10000)/10000):rate.toPrecision(3))+" per "+CURNM1[f.from]+", a reference rate from "+d.src+(d.date?", dated "+d.date:"")+(d.stale?" (saved copy, I am offline)":"")+". Banks and exchanges charge their own spread.",[{name:d.src,url:d.url}])
+      }).catch(function(){busy=false;reply("I cannot reach the exchange rates right now.")});
       return;
     }
     if(sx.mkt){
