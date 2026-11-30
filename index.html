@@ -576,6 +576,18 @@ body.ptt .orbw{filter:drop-shadow(0 0 20px var(--c)) brightness(1.12)}
 body.mnm .qrow{margin-left:0;justify-content:center}
 
 /* v9.85 */
+#andr{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(3,8,9,.97);opacity:0;pointer-events:none;transition:opacity .5s ease;color:var(--c);overflow:hidden}
+#andr.on{opacity:1;pointer-events:auto}
+#andr .ar{position:absolute;width:min(78vw,340px);height:min(78vw,340px);border-radius:50%;border:1px solid var(--c);opacity:0}
+#andr.on .ar{animation:anr 2.6s ease-out infinite}
+#andr .ar:nth-child(2){animation-delay:.85s}#andr .ar:nth-child(3){animation-delay:1.7s}
+@keyframes anr{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+#andr .at{position:relative;font:600 22px/1 ui-monospace,Menlo,monospace;letter-spacing:.5em;margin-right:-.5em;text-shadow:0 0 18px var(--c)}
+#andr .al{position:relative;margin-top:28px;width:min(82vw,330px);font:11px/1.95 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#d8f1ee}
+#andr .al div{display:flex;justify-content:space-between;gap:12px;opacity:0;transform:translateY(5px);transition:opacity .35s ease,transform .35s ease;border-bottom:1px solid rgba(255,255,255,.07)}
+#andr .al div.on{opacity:1;transform:none}
+#andr .al b{color:var(--c);font-weight:600;white-space:nowrap}
+#andr .ah{position:relative;margin-top:22px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;opacity:.45}
 .mci{max-height:0;opacity:0;overflow:hidden;text-align:center;padding:0 22px;margin:0;transition:opacity .9s ease,max-height .9s ease,margin .9s ease;pointer-events:none}
 .mci.on{max-height:60px;opacity:1;margin:5px 0 3px}
 .mci b{display:block;font:500 8px "Michroma","Eurostile",sans-serif;letter-spacing:.2em;color:var(--c);text-transform:uppercase;font-weight:500}
@@ -622,6 +634,7 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 <button type="button" class="rmi" data-a="sky">SKY</button><button type="button" class="rmi" data-a="lab">LAB</button><button type="button" class="rmi" data-a="gd">MECH</button></div>
   <div class="status" id="status">tap the circle to talk</div>
 </div>
+<div id="andr"><i class="ar"></i><i class="ar"></i><i class="ar"></i><div class="at">ANDROMEDA</div><div class="al" id="andL"></div><div class="ah">TAP TO CLOSE</div></div>
 <div class="mci" id="mci"></div>
 <div class="wx" id="wx" title="Tap to refresh weather">
   <canvas id="wxi"></canvas>
@@ -1254,7 +1267,7 @@ function unlockSpeech(){
 var actTs=performance.now();
 ["pointerdown","touchstart","keydown","wheel"].forEach(function(ev){window.addEventListener(ev,function(){actTs=performance.now()},{passive:true,capture:true})});
 function lowPower(){return performance.now()-actTs>(LITE?15000:40000)}
-var viz={state:"",a:0,bump:0,rip:[],lastRip:0};
+var viz={state:"",a:0,bump:0,rip:[],lastRip:0};var PARTY={on:false,lv:0};
 var vc={ink:"#141414",red:"#d50000",dim:"#8b8680"};
 var vcv=$("viz"),vg=null,vsz=0,vRAF=0;
 function rgba(hex,a){var h=String(hex).trim().replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");var n=parseInt(h,16);if(isNaN(n))n=0;return"rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")"}
@@ -1267,7 +1280,7 @@ function vizFrame(ts){
   if(bootEl&&!bootEl.classList.contains("out"))return;
   if(gestLive&&ts-(viz.lastG||0)<30)return;viz.lastG=ts;
   if(LITE&&viz.state&&viz.state!=="stby"&&ts-(viz.lastI||0)<30)return;
-  if((!viz.state||viz.state==="stby")&&ts-(viz.lastI||0)<(lowPower()?(LITE?160:110):(LITE?60:40)))return;viz.lastI=ts;
+  if(!PARTY.on&&(!viz.state||viz.state==="stby")&&ts-(viz.lastI||0)<(lowPower()?(LITE?160:110):(LITE?60:40)))return;viz.lastI=ts;
   var t=ts/1000,dt=Math.min(0.05,Math.max(0.001,t-(viz.t0||t)));viz.t0=t;
   var W=vsz,cx=W/2,cy=W/2,R=W*0.27,st=viz.state,g=vg,i,TAU=6.2832;
   var w=viz.w||(viz.w={l:0,t:0,s:0,b:0}),k=1-Math.exp(-dt*7);
@@ -1280,6 +1293,7 @@ function vizFrame(ts){
       if(viz.lvl>0.62&&viz.rip.length<4)viz.rip.push({t:t});
     }
   }else if(st==="listen"){viz.lvl=0.2+0.1*Math.sin(t*6)}
+  else if(PARTY.on)viz.lvl=PARTY.lv;
   else viz.lvl*=0.9;
   viz.bump*=0.9;
   var tg=viz.lvl+viz.bump;viz.a+=(tg-viz.a)*(tg>viz.a?0.4:0.13);
@@ -1514,7 +1528,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.87";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.88";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -1847,6 +1861,94 @@ function agConfirm(it){
 }
 /* ---- firing ---- */
 
+
+/* ---------- v9.88: Andromeda, intro, party, friends ---------- */
+var AN={t:[]};
+function andrHide(){var o=$("andr");if(!o)return;AN.t.forEach(clearTimeout);AN.t=[];o.classList.remove("on")}
+function andrRun(){
+  var o=$("andr"),L=$("andL");if(!o||!L)return;
+  AN.t.forEach(clearTimeout);AN.t=[];L.innerHTML="";
+  var now=Date.now(),rows=[["CORE","ONLINE"],["VOICE","ONLINE"],["MEMORY",mem.length+" ITEMS"]],pn=null,open=tasks.filter(function(x){return x&&!x.d}).length,up=[],spoken;
+  try{pn=prNext()}catch(e){}
+  try{var e0=new Date();e0.setHours(23,59,59,999);up=agUpcoming(now,e0.getTime())}catch(e){}
+  if(pn)rows.push(["PRAYER",(pn.n+" "+agFmtT(pn.at)).toUpperCase()]);
+  try{if(wx&&wx.t!=null)rows.push(["WEATHER",(wx.t+"° "+wxDesc(wx,"en")).toUpperCase().slice(0,20)])}catch(e){}
+  rows.push(["AGENDA",up.length?(agFmtT(up[0].at)+" "+up[0].t).toUpperCase().slice(0,22):"CLEAR"]);
+  rows.push(["TASKS",open?open+" OPEN":"CLEAR"]);
+  rows.push(["ALL SYSTEMS","ONLINE"]);
+  var mins=pn?Math.max(1,Math.round((pn.at-now)/60000)):0,pm=mins>=60?Math.floor(mins/60)+" hour"+(Math.floor(mins/60)>1?"s":"")+(mins%60?" "+mins%60+" minutes":""):mins+" minutes";
+  spoken=LT("Andromeda online, Sir. It is "+agFmtT(now)+"."+(pn?" Next prayer is "+pn.n+" in "+pm+".":"")+(up.length?" Next on your agenda, "+agYou(up[0].t)+" at "+agFmtT(up[0].at)+".":"")+(open?" You have "+open+" open task"+(open>1?"s":"")+".":"")+" All systems are online.","Andromeda aktif, Tuan. Sekarang pukul "+agFmtT(now)+"."+(pn?" Waktu solat seterusnya "+pn.n+" dalam "+pm+".":"")+(open?" Ada "+open+" tugasan terbuka.":"")+" Semua sistem sedia.");
+  o.classList.add("on");
+  rows.forEach(function(r,i){AN.t.push(setTimeout(function(){var d=document.createElement("div");d.innerHTML="<span>"+r[0]+"</span><b>"+r[1]+"</b>";L.appendChild(d);requestAnimationFrame(function(){d.classList.add("on")})},500+i*380))});
+  AN.t.push(setTimeout(function(){try{reply(spoken)}catch(e){}},700));
+  AN.t.push(setTimeout(andrHide,500+rows.length*380+4200))
+}
+(function(){var o=$("andr");if(o)o.addEventListener("click",andrHide)})();
+var ANDR_RE=/^(?:(?:activate|initiate|launch|start|run|engage|enable|open) )?andromeda(?: protocol| mode| sequence| online)?$/;
+var INTRO_RE=/^(?:introduce yourself|introduce your ?self to (?:my )?(?:friends?|everyone|them|us)|tell (?:my )?(?:friends?|us|them) about yourself|tell us about yourself|who are you|what are you|perkenalkan diri(?:mu| awak| kamu)?|siapa awak|siapa kamu)$/;
+function introText(){
+  var c=ld("jv_intro","");if(c)return c;
+  return LT("Good day. I am Jarvis, the personal assistant of J. Nazreen, known on stage as Juzzthin. I was built in Kuala Lumpur, one idea at a time. I listen, I see through the camera, I remember, and I keep his schedule and his prayer times. I run entirely inside a web page on his phone. And before you ask, no, he is not Tony Stark. But he is working on the suit.","Selamat sejahtera. Saya Jarvis, pembantu peribadi J. Nazreen, yang dikenali sebagai Juzzthin. Saya dibina di Kuala Lumpur, satu idea demi satu idea. Saya mendengar, melihat melalui kamera, mengingat, dan menjaga jadual serta waktu solat beliau. Saya berjalan sepenuhnya dalam laman web di telefon beliau. Dan sebelum anda tanya, tidak, dia bukan Tony Stark. Tapi dia sedang siapkan sut itu.")
+}
+var PA={};
+function partyStop(){
+  if(!PARTY.on)return;PARTY.on=false;PARTY.lv=0;cancelAnimationFrame(PA.raf);
+  try{PA.s.getTracks().forEach(function(t){t.stop()})}catch(e){}try{PA.c.close()}catch(e){}PA.s=PA.c=PA.an=null;idle()
+}
+function partyLoop(){
+  if(!PARTY.on)return;PA.raf=requestAnimationFrame(partyLoop);
+  var now=performance.now();if(now-(PA.lt||0)<33)return;PA.lt=now;
+  if(document.hidden||Date.now()-PA.t0>15*60000){partyStop();return}
+  PA.an.getByteFrequencyData(PA.buf);
+  var b=0,o=0,i;for(i=1;i<9;i++)b+=PA.buf[i];b/=8*255;for(i=9;i<60;i++)o+=PA.buf[i];o/=51*255;
+  var l=b*.8+o*.7;PA.avg+=(l-PA.avg)*.03;
+  var v=Math.min(1,Math.max(0,l-PA.avg*.55)*2.6);
+  if(v>PARTY.lv+.2&&viz.rip.length<4){viz.bump=.4;viz.rip.push({t:now/1000})}
+  PARTY.lv+=(v-PARTY.lv)*.55
+}
+function partyStart(){
+  if(PARTY.on)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){reply("This browser will not let me hear the music.");return}
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(s){
+    var AC=window.AudioContext||window.webkitAudioContext;PA.c=new AC();PA.s=s;
+    var src=PA.c.createMediaStreamSource(s);PA.an=PA.c.createAnalyser();PA.an.fftSize=256;PA.an.smoothingTimeConstant=.55;src.connect(PA.an);
+    PA.buf=new Uint8Array(PA.an.frequencyBinCount);PA.avg=.05;PA.t0=Date.now();PA.lt=0;
+    try{if(PA.c.state==="suspended")PA.c.resume()}catch(e){}
+    PARTY.on=true;setState("party","party mode · tap the circle to stop");partyLoop()
+  }).catch(function(){reply("I need microphone permission to feel the music.")})
+}
+var PARTY_RE=/^(?:party mode|party time|music mode|dance mode|make the orb dance|dance|lets party|pulse to the music|feel the music|mod parti)$/;
+var PARTYX_RE=/^(?:stop|end|cancel|exit)(?: the)?(?: party| dance| music)(?: mode)?$/;
+/* friends */
+var FR=[];try{FR=JSON.parse(ld("jv_friends","[]"))||[]}catch(e){FR=[]}if(!Array.isArray(FR))FR=[];
+function frSave(){sv("jv_friends",JSON.stringify(FR.slice(0,60)))}
+function frCap(s){return String(s||"").trim().replace(/\s+/g," ").replace(/(^|[\s'-])([a-z])/g,function(_,a,b){return a+b.toUpperCase()})}
+function frFind(q){q=String(q||"").toLowerCase().trim();if(!q)return null;for(var i=0;i<FR.length;i++){var f=FR[i];if(f.n.toLowerCase()===q||(f.k&&f.k.toLowerCase()===q))return f}for(i=0;i<FR.length;i++){f=FR[i];if(f.n.toLowerCase().indexOf(q)===0||q.indexOf(f.n.toLowerCase())===0)return f}return null}
+function frGreet(name){
+  var f=frFind(name),nm=f?(f.k||f.n):frCap(name);
+  if(f&&f.l)return f.l;
+  var en=["Hello "+nm+". Juzzthin's Jarvis, at your service.",nm+"! Welcome. Any friend of Juzzthin is a friend of mine.","Good to see you, "+nm+". Please, make yourself at home.","Ah, "+nm+". I have heard good things. Mostly from Juzzthin.",nm+", the pleasure is mine. I would offer you a drink, but I am a web page."],
+      ms=["Hai "+nm+". Jarvis Juzzthin sedia membantu.",nm+"! Selamat datang. Kawan Juzzthin, kawan saya juga.","Seronok jumpa "+nm+". Buat macam rumah sendiri.","Ah, "+nm+". Saya selalu dengar pasal awak. Dari Juzzthin, tentunya.",nm+", terima kasih sudi datang. Saya nak hidang air, tapi saya cuma laman web."],
+      i=Math.floor(Math.random()*en.length);
+  return LT(en[i],ms[i])+(f?"":"")
+}
+function frIntent(raw){
+  var b=String(raw||"").replace(/^\s*(?:hey |ok |okay )?jarvis[\s,.:]*/i,"").replace(/[?!.]+\s*$/,"").trim(),m;
+  if(!b||b.length>200)return null;
+  m=b.match(/^(?:add|save|remember|new) friend ([a-z][a-z .'\-]{0,23}?)(?: (?:nickname|nick|aka|call him|call her|call them|called) ([^,]{1,30}?))?(?: (?:line|greeting) (.{1,160}))?$/i);
+  if(m){var nm=frCap(m[1]),f=frFind(nm);if(f&&f.n.toLowerCase()!==nm.toLowerCase())f=null;if(!f){f={n:nm};FR.push(f)}if(m[2])f.k=frCap(m[2]);if(m[3])f.l=m[3].trim();frSave();return"Saved "+f.n+(f.k?" as "+f.k:"")+(f.l?", with your own greeting":"")+". Say hi to "+f.n+" whenever you like."}
+  m=b.match(/^(?:set|change|update) ([a-z][a-z .'\-]{0,23}?)(?:'s|’s| s)? (?:line|greeting) (?:to |as )?(.{1,160})$/i);
+  if(m){var g=frFind(m[1]);if(!g)return"I do not have a friend called "+frCap(m[1])+" yet. Say add friend, then the name.";g.l=m[2].trim();frSave();return"Done. "+g.n+" now gets your own line."}
+  m=b.match(/^(?:forget|remove|delete) friend ([a-z][a-z .'\-]{0,23})$/i);
+  if(m){var h=frFind(m[1]);if(!h)return"I do not have a friend by that name.";FR.splice(FR.indexOf(h),1);frSave();return"Removed "+h.n+" from your friends."}
+  if(/^(?:list|show|who are) (?:my )?friends$/i.test(b))return FR.length?"Your friends: "+FR.map(function(x){return x.n+(x.k?" ("+x.k+")":"")}).join(", ")+".":"No friends saved yet. Say add friend, then a name.";
+  m=b.match(/^(?:say hi to|say hello to|greet|welcome|introduce me to|say salam to|bagi salam kepada) ([a-z][a-z .'\-]{0,23})$/i);
+  if(m){if(/^(?:everyone|everybody|all|my friends|the guys|the boys|semua)$/i.test(m[1].trim()))return LT("Hello everyone. I am Jarvis, Juzzthin's assistant. Welcome, and please enjoy yourselves.","Hai semua. Saya Jarvis, pembantu Juzzthin. Selamat datang, dan sila berseronok.");return frGreet(m[1])}
+  m=b.match(/^(?:set|change) (?:my )?intro(?:duction)?(?: to| as)? (.{8,500})$/i);
+  if(m){sv("jv_intro",m[1].trim());return"Intro saved. Say introduce yourself to hear it."}
+  if(/^(?:reset|clear) (?:my )?intro(?:duction)?$/i.test(b)){sv("jv_intro","");return"Intro is back to the default."}
+  return null
+}
 /* ---------- v9.87: new phone ---------- */
 var PHONE_RE=/^(?:(?:how (?:do i|can i|to) )?(?:move|transfer|switch|migrate)(?: jarvis| everything| my data)?(?: over)? to (?:a |my )?new (?:phone|iphone|device)|new phone|i got a new (?:phone|iphone)|pindah (?:ke )?(?:telefon|phone) baru)(?: jarvis| sir| tuan)*$/;
 function phoneMoveText(){return"Moving to a new phone is simple, Sir. One, open Settings here and tap SHARE BACKUP, then AirDrop it to the new phone. Two, on the new phone open my link, add it to the Home Screen, and open it from that icon. Three, in Settings tap RESTORE FROM FILE and pick the backup. I will read back what was restored so you can compare with this phone. Keep this phone untouched until it matches."}
@@ -2343,6 +2445,11 @@ function special(text){
   var agi=agIntent(raw,n);if(agi)return agi.sync?agi:{sync:agi};
   if(RECAP_RE.test(n))return{recap:true};
   if(PHONE_RE.test(n))return{sync:R(phoneMoveText())};
+  if(ANDR_RE.test(n))return{andr:true};
+  if(PARTYX_RE.test(n))return{party:"off"};
+  if(PARTY_RE.test(n))return{party:"on"};
+  if(INTRO_RE.test(n))return{sync:R(introText())};
+  var frr=frIntent(raw);if(frr)return{sync:R(frr)};
   var cI=calcIntent(raw,n);if(cI)return cI.fx?{fx:cI.fx}:{sync:R(cI.t)};
   if(!pendingNav&&(n==="yo"||/^(yo|oi)[ ,.!]+jarvis/i.test(raw)||/(^|\W)(morning|daily|race|my) brief(ing)?(\W|$)|^brief me|^(give me )?(the )?briefing|laporan harian|今日简报|简报/.test(n)))return{brief:true};
   if(pendingNav){
@@ -8951,6 +9058,8 @@ function send(text){
       getPaper().then(function(p){busy=false;reply(paperSay(p,curK)+(p.none?"":mkOffer("bitcoin price","Shall I pull up the Bitcoin price to compare?","Mahu saya semak harga Bitcoin?","要我查一下比特币价格吗？","Показать цену Bitcoin?","ビットコイン価格も見ますか？")),p.none?null:[{name:"Chio",url:"chio.html"}])}).catch(function(){busy=false;reply(LT("I cannot reach the market to value your paper account.","Saya tidak dapat pasaran untuk menilai akaun kertas anda.","无法获取行情来估值您的模拟账户。",null,"Не могу получить котировки для оценки счёта.","市場に接続できず、口座を評価できません。"))});
       return;
     }
+    if(sx.andr){andrRun();return}
+    if(sx.party){if(sx.party==="off"){if(PARTY.on){partyStop();reply("Party mode off, Sir.")}else reply("Party mode is not running.")}else{if(PARTY.on)reply("Party mode is already on. Tap the circle to stop.");else{partyStart()}}return}
     if(sx.recap){
       busy=true;setState("think","catching up...");
       recapBuild().then(function(t){busy=false;reply(t)}).catch(function(){busy=false;reply("I could not put the recap together just now.")});
@@ -9120,6 +9229,7 @@ function fixHeard(t){
 }
 var PTT={on:false,rel:false,holding:false};
 function startListen(quiet,retry,ptt){
+  if(PARTY.on){partyStop();return}
   if(!SR){add("e","This browser has no speech recognition. Open it in Safari, or type instead.");return}
   if(busy)return;
   if(!retry){PTT.on=!!ptt;PTT.rel=false}
