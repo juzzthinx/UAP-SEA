@@ -842,6 +842,7 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 
   <h3>BACKUP</h3>
   <button type="button" class="mini" id="bkExport">DOWNLOAD BACKUP FILE</button>
+  <button type="button" class="mini" id="bkShare">SHARE BACKUP (AIRDROP / FILES)</button>
   <button type="button" class="mini" id="bkCopy">COPY BACKUP TEXT</button>
   <label>Restore: paste backup text here</label>
   <textarea id="bkText" class="sm"></textarea>
@@ -850,6 +851,7 @@ body.mnm .qrow{margin-left:0;justify-content:center}
   <input type="file" id="bkPick" accept=".json,application/json,text/plain" style="display:none">
   <div class="hint" id="bkMsg"></div>
   <div class="hint">A backup includes your API keys, so keep the file private.</div>
+  <div class="hint">Moving to a new phone: on this phone tap SHARE BACKUP and AirDrop it to the new one. On the new phone open Jarvis in the same place you will use it daily (the Home Screen icon has its own storage, separate from Safari), then RESTORE FROM FILE. Jarvis will read back what it restored so you can compare.</div>
 
   <h3>WAKE AND LINKS</h3>
   <label>Wake link (for a Siri Shortcut)</label>
@@ -1512,7 +1514,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.86";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.87";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -1845,6 +1847,10 @@ function agConfirm(it){
 }
 /* ---- firing ---- */
 
+/* ---------- v9.87: new phone ---------- */
+var PHONE_RE=/^(?:(?:how (?:do i|can i|to) )?(?:move|transfer|switch|migrate)(?: jarvis| everything| my data)?(?: over)? to (?:a |my )?new (?:phone|iphone|device)|new phone|i got a new (?:phone|iphone)|pindah (?:ke )?(?:telefon|phone) baru)(?: jarvis| sir| tuan)*$/;
+function phoneMoveText(){return"Moving to a new phone is simple, Sir. One, open Settings here and tap SHARE BACKUP, then AirDrop it to the new phone. Two, on the new phone open my link, add it to the Home Screen, and open it from that icon. Three, in Settings tap RESTORE FROM FILE and pick the backup. I will read back what was restored so you can compare with this phone. Keep this phone untouched until it matches."}
+setTimeout(function(){try{var rr=ld("jv_restored","");if(rr){try{localStorage.removeItem("jv_restored")}catch(e){}reply("Restore complete, Sir. I now have "+rr+". If that matches your old phone, we are good.")}}catch(e){}},6500);
 /* ---------- v9.86: what did I miss ---------- */
 var MISS=[];try{MISS=JSON.parse(ld("jv_misslog","[]"))||[]}catch(e){MISS=[]}if(!Array.isArray(MISS))MISS=[];
 function recLog(m){if(!m||!m.text)return;MISS.push({ts:Date.now(),text:String(m.text).slice(0,260)});MISS=MISS.slice(-30);sv("jv_misslog",JSON.stringify(MISS))}
@@ -2336,6 +2342,7 @@ function special(text){
   if(!n)return null;
   var agi=agIntent(raw,n);if(agi)return agi.sync?agi:{sync:agi};
   if(RECAP_RE.test(n))return{recap:true};
+  if(PHONE_RE.test(n))return{sync:R(phoneMoveText())};
   var cI=calcIntent(raw,n);if(cI)return cI.fx?{fx:cI.fx}:{sync:R(cI.t)};
   if(!pendingNav&&(n==="yo"||/^(yo|oi)[ ,.!]+jarvis/i.test(raw)||/(^|\W)(morning|daily|race|my) brief(ing)?(\W|$)|^brief me|^(give me )?(the )?briefing|laporan harian|今日简报|简报/.test(n)))return{brief:true};
   if(pendingNav){
@@ -2863,21 +2870,47 @@ function backupText(){
   var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("jv_")===0)o[k]=localStorage.getItem(k)}}catch(e){}
   return JSON.stringify({jarvis:"backup",v:1,at:new Date().toISOString(),data:o});
 }
+
+function bkSummary(o){
+  var g=function(k){return o&&typeof o[k]==="string"?o[k]:""},p=[],n,c=0;
+  try{n=(JSON.parse(g("jv_mem")||"[]")||[]).length;p.push(n+" memor"+(n===1?"y":"ies"))}catch(e){}
+  n=g("jv_notes").split("\n").filter(function(x){return x.trim()}).length;p.push(n+" note"+(n===1?"":"s"));
+  try{n=(JSON.parse(g("jv_tasks")||"[]")||[]).length;p.push(n+" task"+(n===1?"":"s"))}catch(e){}
+  var pl=g("jv_places").toLowerCase();p.push(/home\s*\|/.test(pl)&&/work\s*\|/.test(pl)?"home and work places":/home\s*\|/.test(pl)?"a home place":"no saved places");
+  p.push((g("jv_key")||g("jv_keys")||g("jv_elkey")||g("jv_fikey"))?"your API key":"no API key");
+  Object.keys(o||{}).forEach(function(k){c+=(o[k]||"").length});
+  return p.join(", ")+", "+Object.keys(o||{}).length+" items, "+Math.max(1,Math.round(c/1024))+" KB"
+}
+function bkData(){try{return JSON.parse(backupText()).data}catch(e){return{}}}
+function bkFileObj(){var d=new Date(),ds=d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2);return new File([backupText()],"jarvis-backup-"+ds+".json",{type:"application/json"})}
 function restoreFrom(txt){
   var j=null,m=$("bkMsg");
   try{j=JSON.parse(String(txt).trim())}catch(e){}
   if(!j||j.jarvis!=="backup"||!j.data){m.textContent="That does not look like a Jarvis backup.";return}
   var n=0;try{Object.keys(j.data).forEach(function(k){if(k.indexOf("jv_")===0&&typeof j.data[k]==="string"){localStorage.setItem(k,j.data[k]);n++}})}catch(e){m.textContent="Could not write to storage.";return}
-  m.textContent="Restored "+n+" items. Reloading...";setTimeout(function(){location.reload()},700);
+  try{sv("jv_restored",bkSummary(j.data))}catch(e){}
+  m.textContent="Restored "+n+" items: "+bkSummary(j.data)+". Reloading...";setTimeout(function(){location.reload()},700);
 }
 $("bkExport").addEventListener("click",function(){
   try{sv("jv_bk_last",""+Date.now());var d=new Date(),ds=d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2);
     var bl=new Blob([backupText()],{type:"application/json"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="jarvis-backup-"+ds+".json";document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},1500);
-    $("bkMsg").textContent="Backup file created. Check your Downloads."}catch(e){$("bkMsg").textContent="Could not create the file. Use COPY BACKUP TEXT instead."}
+    $("bkMsg").textContent="Backup file created. Contains "+bkSummary(bkData())+". Check your Downloads."}catch(e){$("bkMsg").textContent="Could not create the file. Use COPY BACKUP TEXT instead."}
 });
 $("bkCopy").addEventListener("click",function(){
   sv("jv_bk_last",""+Date.now());
-  try{navigator.clipboard.writeText(backupText()).then(function(){$("bkMsg").textContent="Copied. Paste it into Notes to keep it."},function(){$("bkMsg").textContent="Copy was blocked."})}catch(e){$("bkMsg").textContent="Copy was blocked."}
+  try{navigator.clipboard.writeText(backupText()).then(function(){$("bkMsg").textContent="Copied ("+bkSummary(bkData())+"). Paste it into Notes to keep it."},function(){$("bkMsg").textContent="Copy was blocked."})}catch(e){$("bkMsg").textContent="Copy was blocked."}
+});
+$("bkShare").addEventListener("click",function(){
+  var m=$("bkMsg"),sm;
+  try{
+    sv("jv_bk_last",""+Date.now());sm=bkSummary(bkData());
+    var f=bkFileObj();
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f],title:"Jarvis backup"}).then(function(){m.textContent="Shared. Contains "+sm+"."},function(e){m.textContent=(e&&e.name==="AbortError")?"Share cancelled.":"Sharing was blocked. Use DOWNLOAD BACKUP FILE instead."});
+    }else if(navigator.share){
+      navigator.share({title:"Jarvis backup",text:backupText()}).then(function(){m.textContent="Shared as text. Contains "+sm+"."},function(){m.textContent="Share cancelled."});
+    }else{$("bkExport").click()}
+  }catch(e){m.textContent="Could not open the share sheet. Use DOWNLOAD BACKUP FILE."}
 });
 $("bkRestore").addEventListener("click",function(){restoreFrom($("bkText").value)});
 $("bkFile").addEventListener("click",function(){$("bkPick").click()});
