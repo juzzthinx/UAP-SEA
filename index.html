@@ -574,6 +574,12 @@ body.ptt .orbw{filter:drop-shadow(0 0 20px var(--c)) brightness(1.12)}
 .qrow .qc:active{background:var(--c);color:var(--on,#001)}
 @keyframes qcIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 body.mnm .qrow{margin-left:0;justify-content:center}
+
+/* v9.85 */
+.mci{max-height:0;opacity:0;overflow:hidden;text-align:center;padding:0 22px;margin:0;transition:opacity .9s ease,max-height .9s ease,margin .9s ease;pointer-events:none}
+.mci.on{max-height:60px;opacity:1;margin:5px 0 3px}
+.mci b{display:block;font:500 8px "Michroma","Eurostile",sans-serif;letter-spacing:.2em;color:var(--c);text-transform:uppercase;font-weight:500}
+.mci i{display:block;margin-top:5px;font:normal 400 11px "Barlow","Avenir Next",Arial,sans-serif;letter-spacing:.04em;color:var(--dim)}
 .pry{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin:1px 16px 2px;cursor:pointer;font-family:"Michroma","Eurostile",sans-serif;font-size:7.5px;letter-spacing:.16em;color:var(--dim);-webkit-tap-highlight-color:transparent;min-height:16px}
 .pry .v{font-size:12px;color:var(--t);letter-spacing:.05em}
 .pry .k{color:var(--c)}
@@ -616,6 +622,7 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 <button type="button" class="rmi" data-a="sky">SKY</button><button type="button" class="rmi" data-a="lab">LAB</button><button type="button" class="rmi" data-a="gd">MECH</button></div>
   <div class="status" id="status">tap the circle to talk</div>
 </div>
+<div class="mci" id="mci"></div>
 <div class="wx" id="wx" title="Tap to refresh weather">
   <canvas id="wxi"></canvas>
   <div class="wxt"><span class="big" id="wxT">--&deg;</span><span class="d" id="wxD">weather</span><small id="wxS">TAP TO LOAD</small></div>
@@ -1505,7 +1512,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.84";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.85";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -1719,7 +1726,7 @@ function agIntent(raw,n){
   if(m&&!/\btimers?\b/.test(n)){
     var all=/\b(all|every)\b/.test(n)||/s$/.test(m[1])||/^(agenda|schedule|calendar)$/.test(m[1]);
     if(!m[2]&&!all){var lastOne=null;ag.forEach(function(x){if(!x.done)lastOne=x});if(!lastOne)return R("You have nothing scheduled, Sir.");ag=ag.filter(function(x){return x!==lastOne});agSave();agPaint();return R("Removed: "+agYou(lastOne.t)+".")}
-    if(all&&!m[2]){var c=ag.filter(function(x){return !x.done}).length;timers.forEach(function(x){clearTimeout(x.tid)});var tc=timers.length;timers=[];ag=ag.filter(function(x){return x.done});agSave();agPaint();hud();return R(c+tc?"Done. Cleared "+(c+tc)+(c+tc>1?" reminders.":" reminder."):"You have nothing scheduled, Sir.")}
+    if(all&&!m[2]){var gn=GEO.length;GEO=[];geoSave();var c=gn+ag.filter(function(x){return !x.done}).length;timers.forEach(function(x){clearTimeout(x.tid)});var tc=timers.length;timers=[];ag=ag.filter(function(x){return x.done});agSave();agPaint();hud();return R(c+tc?"Done. Cleared "+(c+tc)+(c+tc>1?" reminders.":" reminder."):"You have nothing scheduled, Sir.")}
     var key=m[2].replace(/[^a-z0-9 ]/g,"").split(" ").filter(function(z){return z.length>2}),best=null,bs=0;
     ag.forEach(function(x){if(x.done)return;var tl=x.t.toLowerCase(),s=0;key.forEach(function(k){if(tl.indexOf(k)>-1)s++});if(s>bs){bs=s;best=x}});
     if(!best)return R("I could not find a reminder like that.");
@@ -1747,6 +1754,8 @@ function agIntent(raw,n){
     if(!lst.length)return R(lab==="today"?"Nothing else scheduled today, Sir.":"Nothing scheduled "+lab+", Sir.");
     return R((span>1?"You have "+lst.length+" "+(lst.length>1?"things":"thing")+" this week. ":(lab==="today"?"Today":lab.charAt(0).toUpperCase()+lab.slice(1))+" you have "+(lst.length>1?lst.length+" things":"one thing")+". ")+agList(lst.slice(0,6),span>1)+".");
   }
+  var rmP=body.match(/^(?:please\s+)?(?:remind me|set (?:a |an )?reminder)\b[\s,:-]*(.*)$/i);
+  if(rmP){var pr2=prRemind(rmP[1]);if(pr2)return pr2}
   /* create reminder */
   var rm=body.match(/^(?:please\s+)?(?:remind me|set (?:a |an )?reminder|add (?:a |an )?reminder|create (?:a |an )?reminder|reminder)\b[\s,:-]*(.*)$/i);
   if(rm){
@@ -1771,6 +1780,56 @@ function agIntent(raw,n){
     if(!we&&/^(?:add|put|set|create|schedule|book|log)\b/i.test(body)&&/(calendar|agenda|schedule)/i.test(body)){pendingRem={t:agClean(ev.txt),ev:true};return{sync:R("When is it, Sir?"),listen:true}}
   }
   return null;
+}
+
+/* ---- v9.85: reminders tied to prayer times, and to arriving home or at work ---- */
+var PRX=/\b(?:(\d+|an?|one|two|three|four|five|ten|fifteen|twenty|thirty)\s*(minutes?|mins?|hours?|hrs?)\s+)?(before|after|at|when|during)\s+(?:the\s+)?(subuh|fajr|fajar|syuruk|sunrise|zohor|zuhr|dhuhr|duhr|asar|asr|maghrib|isyak|isha)\b(?:\s+(?:prayer|solat|time|azan|adhan))?/i;
+var PRI={subuh:0,fajr:0,fajar:0,syuruk:1,sunrise:1,zohor:2,zuhr:2,dhuhr:2,duhr:2,asar:3,asr:3,maghrib:4,isyak:5,isha:5};
+var GEOX=/\b(?:when|once|as soon as)\s+i(?:['’]m|\s+am)?\s+(?:get\s+|got\s+|reach\s+|arrive\s+(?:at\s+|in\s+)?|come\s+|am\s+|back\s+)?(?:back\s+)?(?:at\s+|to\s+|in\s+)?(?:my\s+)?(home|work|the office|office)\b/i;
+var GEO=[];try{GEO=JSON.parse(ld("jv_geo","[]"))||[]}catch(e){GEO=[]}if(!Array.isArray(GEO))GEO=[];
+function geoSave(){sv("jv_geo",JSON.stringify(GEO.slice(-20)))}
+function placePos(nm){
+  var L=String(placesTxt||"").split("\n"),i,p,q;
+  for(i=0;i<L.length;i++){p=L[i].split("|");if(p.length>1&&p[0].trim().toLowerCase()===nm){q=p[1].split(",");var a=parseFloat(q[0]),b=parseFloat(q[1]);if(isFinite(a)&&isFinite(b))return{lat:a,lon:b}}}
+  return null
+}
+function geoDist(a,b,c,d){var R0=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R0*Math.asin(Math.sqrt(h))}
+function geoTick(){
+  if(!GEO.length||document.hidden||!navigator.geolocation)return;
+  var now=Date.now();GEO=GEO.filter(function(g){return now-g.ts<3*86400000});
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var ch=false;
+    GEO.slice().forEach(function(g){
+      var pl=placePos(g.p);if(!pl)return;
+      var d=geoDist(pos.coords.latitude,pos.coords.longitude,pl.lat,pl.lon);
+      if(d>400&&!g.away){g.away=1;ch=true}
+      if(g.away&&d<200){GEO=GEO.filter(function(x){return x!==g});ch=true;proPush({id:"geo"+g.id,k:"due",text:"Sir, you are "+(g.p==="home"?"home":"at work")+". Reminder: "+agYou(g.t)+".",it:{t:g.t,ev:false}})}
+    });
+    if(ch){geoSave();proFlush()}
+  },function(){},{maximumAge:60000,timeout:9000})
+}
+setInterval(function(){try{geoTick()}catch(e){}},120000);
+function prRemind(tail){
+  var g=tail.match(GEOX),m;
+  if(g){
+    var pn=/home/i.test(g[1])?"home":"work",txt=agClean(tail.replace(GEOX," ").replace(/^\s*(?:me\s+)?/i,""));
+    if(!txt)txt="Reminder";
+    if(!placePos(pn))return R("I do not know where "+pn+" is yet, Sir. Open LOCATION and tap "+pn.toUpperCase()+" while you are there, then ask me again.");
+    GEO.push({id:Date.now().toString(36),t:txt,p:pn,away:0,ts:Date.now()});geoSave();
+    return R("Reminder set: "+agYou(txt)+", when you "+(pn==="home"?"get home":"reach work")+". I check your location every couple of minutes while Jarvis is open, Sir.")
+  }
+  m=tail.match(PRX);if(!m)return null;
+  var idx=PRI[m[4].toLowerCase()],rel=m[3].toLowerCase(),off=0;
+  if(m[1]&&(rel==="before"||rel==="after")){off=agNum(m[1])*(/^h/i.test(m[2])?60:1);if(rel==="before")off=-off}
+  else if(rel==="before")off=-15;else if(rel==="after")off=10;
+  var d0=prToday(0);
+  if(!d0){try{prLoad()}catch(e){}return R("I do not have the prayer times loaded yet, Sir. Give me a moment, then ask again.")}
+  var at=d0.t[idx]+off*60000;
+  if(at<=Date.now()+30000){var d1=prToday(1);if(!d1){try{prDay(1).then(prPaint)}catch(e){}return R("That time has passed today, Sir, and I do not have tomorrow's prayer times yet. Ask me again in a moment.")}at=d1.t[idx]+off*60000}
+  var txt2=agClean(tail.replace(PRX," ").replace(/^\s*(?:me\s+)?/i,"")),nm=PR_N[idx].charAt(0)+PR_N[idx].slice(1).toLowerCase();
+  if(!txt2)txt2="Prayer time";
+  var it=agAdd(txt2,at,"",false),ph=off===0?"at ":(Math.abs(off)>=60&&Math.abs(off)%60===0?(Math.abs(off)/60)+" hour"+(Math.abs(off)>60?"s ":" "):Math.abs(off)+" minutes ")+(off<0?"before ":off>0?"after ":"");
+  return R("Reminder set: "+agYou(it.t)+", "+ph+nm+", "+agFmtD(at)+" at "+agFmtT(at)+".")
 }
 function agMk(t,w,ev){
   if(!w.rel&&w.at<=Date.now()+1000)return R("That time has already passed, Sir. Give me a later time.");
@@ -2073,9 +2132,11 @@ var SIRW={en:"Sir",ms:"Tuan",zh:"\u5148\u751f",ru:"\u0441\u044d\u0440",ja:"\u30b
 var SIR_END=/(sir|tuan|\u5148\u751f|\u0441\u044d\u0440|\u30b5\u30fc)[\s.!?\u3002\uff01\uff1f"')\]]*$/i;
 function sirSep(k){return k==="zh"?"\uff0c":k==="ja"?"\u3001":", "}
 var CLOSERS=/(at your service|as you wish|consider it done|right away|whenever you are ready|whenever you.re ready|my pleasure|noted|standing by|good call|say the word|anytime|you got it|understood|as always|very well|of course)[\s.!?]*$/i;
+var HUR={n:0,ts:0};
 function sirEnsure(t,k,vary){
   var o=sirEnsure0(t,k),x=String(o).trim(),ends=SIR_END.test(x);
   if(ends&&vary&&lastEndSir&&(k||curK||"en")==="en"&&Math.random()<0.55){var d=x.replace(/,\s*Sir([.!?]+)$/i,"$1");if(d!==x){o=d;ends=false}}
+  if(HUR.n>=2&&(k||curK||"en")!=="zh"&&(k||curK||"en")!=="ja"&&(k||curK||"en")!=="ru"){var y=String(o).trim();if(y.length<100&&!/```/.test(y)&&cfg.mode!=="code"){var z=y.replace(/,?\s*(?:Sir|Tuan)([.!?]+)$/i,"$1");if(z!==y){o=z;ends=false}}}
   lastEndSir=ends;return o;
 }
 function sirEnsure0(t,k){
@@ -2718,11 +2779,12 @@ function restoreFrom(txt){
   m.textContent="Restored "+n+" items. Reloading...";setTimeout(function(){location.reload()},700);
 }
 $("bkExport").addEventListener("click",function(){
-  try{var d=new Date(),ds=d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2);
+  try{sv("jv_bk_last",""+Date.now());var d=new Date(),ds=d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2);
     var bl=new Blob([backupText()],{type:"application/json"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="jarvis-backup-"+ds+".json";document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},1500);
     $("bkMsg").textContent="Backup file created. Check your Downloads."}catch(e){$("bkMsg").textContent="Could not create the file. Use COPY BACKUP TEXT instead."}
 });
 $("bkCopy").addEventListener("click",function(){
+  sv("jv_bk_last",""+Date.now());
   try{navigator.clipboard.writeText(backupText()).then(function(){$("bkMsg").textContent="Copied. Paste it into Notes to keep it."},function(){$("bkMsg").textContent="Copy was blocked."})}catch(e){$("bkMsg").textContent="Copy was blocked."}
 });
 $("bkRestore").addEventListener("click",function(){restoreFrom($("bkText").value)});
@@ -7698,7 +7760,45 @@ function prayIntent(n){
   if(/\b(?:prayer|salah|solat|sembahyang)\s+(?:times?|schedule|timetable)\b|\bwaktu\s+(?:solat|sembahyang)\b|\bjadual\s+(?:solat|sembahyang)\b/.test(n))return{k:"pray",w:null};
   return null
 }
-setTimeout(function(){try{var e=$("pry");if(e)e.addEventListener("click",function(){prOpen(true)});prLoad()}catch(x){}},2500);
+
+/* ---------- v9.85: morning check-in line ---------- */
+function bkDue(){
+  var now=Date.now(),first=parseInt(ld("jv_bk_first","0"),10)||0;
+  if(!first){first=now;sv("jv_bk_first",""+now)}
+  var last=parseInt(ld("jv_bk_last","0"),10)||0,nag=parseInt(ld("jv_bk_nag","0"),10)||0,ref=Math.max(first,last);
+  return now-ref>=7*86400000&&now-nag>=3*86400000
+}
+function mciBuild(){
+  var now=Date.now(),hr=+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kuala_Lumpur",hour:"2-digit",hour12:false}).format(new Date()),parts=[],t,i;
+  var gr=hr<5?LT("Good night","Selamat malam"):hr<12?LT("Good morning","Selamat pagi"):hr<15?LT("Good afternoon","Selamat tengah hari"):hr<19?LT("Good afternoon","Selamat petang"):LT("Good evening","Selamat malam");
+  try{var e0=new Date();e0.setHours(23,59,59,999);var up=agUpcoming(now,e0.getTime());if(up.length){t=up[0].t;if(t.length>26)t=t.slice(0,25)+"…";parts.push(agFmtT(up[0].at)+" "+t+(up.length>1?" +"+(up.length-1):""))}}catch(e){}
+  try{if(wx&&wx.t!=null)parts.push(wx.t+"° "+wxDesc(wx,"en"))}catch(e){}
+  var bk=bkDue();if(bk)parts.push("Backup due");
+  return{gr:gr,parts:parts,bk:bk}
+}
+var MCI={n:0,done:false};
+function mciShow(){
+  var e=$("mci");if(!e||MCI.done)return;
+  var o=mciBuild();
+  if(!o.parts.length&&MCI.n<4){MCI.n++;setTimeout(mciShow,4000);return}
+  MCI.done=true;
+  var day=prKL(Date.now()).s;
+  sv("jv_mci",day);if(o.bk)sv("jv_bk_nag",""+Date.now());
+  e.innerHTML="<b>"+o.gr+", "+LT("Sir","Tuan")+"</b>"+(o.parts.length?"<i>"+o.parts.join(" · ")+"</i>":"");
+  e.classList.add("on");
+  var hide=function(){e.classList.remove("on")};
+  setTimeout(hide,32000);
+  setTimeout(function(){document.addEventListener("pointerdown",hide,{once:true,capture:true})},2500)
+}
+function mciStart(){
+  try{
+    var day=prKL(Date.now()).s;if(ld("jv_mci","")===day)return;
+    var b=$("boot");if((b&&b.style.display!=="none"&&!b.classList.contains("out"))||document.hidden){setTimeout(mciStart,3000);return}
+    setTimeout(mciShow,2500)
+  }catch(e){}
+}
+setTimeout(mciStart,7000);
+setTimeout(function(){try{var e=$("pry");if(e)e.addEventListener("click",function(){prOpen(true)});prLoad()}catch(x){}},2500);setTimeout(function(){try{prDay(1).then(prPaint,function(){})}catch(x){}},9000);
 setInterval(function(){try{prTick()}catch(x){}},15000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){try{prPaint()}catch(x){}},500)});
 function holoIntent(raw,n){
@@ -8610,6 +8710,7 @@ function mkOffer(say,en,ms,zh,ru,ja){offer={say:say,t:Date.now()};return " "+LT(
 function send(text){
   text=(text||"").trim();
   if(!text||busy)return;
+  try{var hw=text.split(/\s+/).length;if(hw<=5&&!/\?\s*$/.test(text)){HUR.n=(Date.now()-HUR.ts<60000)?HUR.n+1:1}else HUR.n=0;HUR.ts=Date.now()}catch(e){}
   try{text=fixPlaces(text)}catch(e){}
   cancelSpeech();standbyPause();
   if(offer){var o=offer;offer=null;if(Date.now()-o.t<120000){var on=norm(text);
