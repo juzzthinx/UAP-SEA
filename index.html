@@ -576,18 +576,6 @@ body.ptt .orbw{filter:drop-shadow(0 0 20px var(--c)) brightness(1.12)}
 body.mnm .qrow{margin-left:0;justify-content:center}
 
 /* v9.85 */
-#andr{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(3,8,9,.97);opacity:0;pointer-events:none;transition:opacity .5s ease;color:var(--c);overflow:hidden}
-#andr.on{opacity:1;pointer-events:auto}
-#andr .ar{position:absolute;width:min(78vw,340px);height:min(78vw,340px);border-radius:50%;border:1px solid var(--c);opacity:0}
-#andr.on .ar{animation:anr 2.6s ease-out infinite}
-#andr .ar:nth-child(2){animation-delay:.85s}#andr .ar:nth-child(3){animation-delay:1.7s}
-@keyframes anr{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1.25);opacity:0}}
-#andr .at{position:relative;font:600 22px/1 ui-monospace,Menlo,monospace;letter-spacing:.5em;margin-right:-.5em;text-shadow:0 0 18px var(--c)}
-#andr .al{position:relative;margin-top:28px;width:min(82vw,330px);font:11px/1.95 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#d8f1ee}
-#andr .al div{display:flex;justify-content:space-between;gap:12px;opacity:0;transform:translateY(5px);transition:opacity .35s ease,transform .35s ease;border-bottom:1px solid rgba(255,255,255,.07)}
-#andr .al div.on{opacity:1;transform:none}
-#andr .al b{color:var(--c);font-weight:600;white-space:nowrap}
-#andr .ah{position:relative;margin-top:22px;font:10px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;opacity:.45}
 .mci{max-height:0;opacity:0;overflow:hidden;text-align:center;padding:0 22px;margin:0;transition:opacity .9s ease,max-height .9s ease,margin .9s ease;pointer-events:none}
 .mci.on{max-height:60px;opacity:1;margin:5px 0 3px}
 .mci b{display:block;font:500 8px "Michroma","Eurostile",sans-serif;letter-spacing:.2em;color:var(--c);text-transform:uppercase;font-weight:500}
@@ -634,7 +622,6 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 <button type="button" class="rmi" data-a="sky">SKY</button><button type="button" class="rmi" data-a="lab">LAB</button><button type="button" class="rmi" data-a="gd">MECH</button></div>
   <div class="status" id="status">tap the circle to talk</div>
 </div>
-<div id="andr"><i class="ar"></i><i class="ar"></i><i class="ar"></i><div class="at">ANDROMEDA</div><div class="al" id="andL"></div><div class="ah">TAP TO CLOSE</div></div>
 <div class="mci" id="mci"></div>
 <div class="wx" id="wx" title="Tap to refresh weather">
   <canvas id="wxi"></canvas>
@@ -888,7 +875,7 @@ body.mnm .qrow{margin-left:0;justify-content:center}
   <div class="bgrid"></div><div class="scan"></div><div id="bootFrame"></div>
   <div class="bhd"><span>BOOT SEQUENCE</span><span id="bVer"></span></div>
   <div class="t">JARVIS</div>
-  <div class="sub" id="bootSub">J.NAZREEN &middot; VENI. VIDI. VICI.</div>
+  <div class="sub" id="bootSub">J.NAZREEN &middot; ANDROMEDA</div>
   <div id="reactor">
     <svg class="rl1" viewBox="0 0 300 300"><circle cx="150" cy="150" r="144" fill="none" stroke="#00d2be" stroke-width="5" stroke-dasharray="1.4 9.6" opacity=".55"/><circle cx="150" cy="150" r="136" fill="none" stroke="#00d2be" stroke-width="1" opacity=".35"/></svg>
     <svg class="rl2" viewBox="0 0 300 300"><circle cx="150" cy="150" r="122" fill="none" stroke="#00d2be" stroke-width="2.4" stroke-dasharray="64 16 8 16" opacity=".8"/><circle cx="150" cy="150" r="113" fill="none" stroke="#7ff5e8" stroke-width=".8" stroke-dasharray="2 6" opacity=".5"/></svg>
@@ -921,7 +908,7 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 var $=function(i){return document.getElementById(i)};
 var DEFAULT_SOUL=
 "You are JARVIS, the personal AI of J. Nazreen, a Kuala Lumpur rapper (stage name Juzzthin), actor and Managing Director of F12 Productions. "+
-"He is ASWARA-trained, Minangkabau by lineage (Suku Tanah Datar, Pagaruyung), and lives by the line \"Veni. Vidi. Vici.\" "+
+"He is ASWARA-trained, Minangkabau by lineage (Suku Tanah Datar, Pagaruyung), and carries the name Andromeda as his banner. "+
 "He identifies more with Nazreen, the curious, inward, philosophical side, than with the stage name. "+
 "He builds browser games and tools on an iPhone 11 together with Claude, in single-file HTML and Three.js, hosted on GitHub Pages. "+
 "Your manner: calm, composed and classy, like the race engineer of a classic Italian F1 team who is also a perfect English butler, but genuinely warm and friendly with him, like a trusted friend. Quick dry wit, never loud. Be interactive: when it helps the conversation move, end with one short natural follow-up question, and celebrate his wins briefly. "+
@@ -1528,7 +1515,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.88";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.89";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -1863,28 +1850,6 @@ function agConfirm(it){
 
 
 /* ---------- v9.88: Andromeda, intro, party, friends ---------- */
-var AN={t:[]};
-function andrHide(){var o=$("andr");if(!o)return;AN.t.forEach(clearTimeout);AN.t=[];o.classList.remove("on")}
-function andrRun(){
-  var o=$("andr"),L=$("andL");if(!o||!L)return;
-  AN.t.forEach(clearTimeout);AN.t=[];L.innerHTML="";
-  var now=Date.now(),rows=[["CORE","ONLINE"],["VOICE","ONLINE"],["MEMORY",mem.length+" ITEMS"]],pn=null,open=tasks.filter(function(x){return x&&!x.d}).length,up=[],spoken;
-  try{pn=prNext()}catch(e){}
-  try{var e0=new Date();e0.setHours(23,59,59,999);up=agUpcoming(now,e0.getTime())}catch(e){}
-  if(pn)rows.push(["PRAYER",(pn.n+" "+agFmtT(pn.at)).toUpperCase()]);
-  try{if(wx&&wx.t!=null)rows.push(["WEATHER",(wx.t+"° "+wxDesc(wx,"en")).toUpperCase().slice(0,20)])}catch(e){}
-  rows.push(["AGENDA",up.length?(agFmtT(up[0].at)+" "+up[0].t).toUpperCase().slice(0,22):"CLEAR"]);
-  rows.push(["TASKS",open?open+" OPEN":"CLEAR"]);
-  rows.push(["ALL SYSTEMS","ONLINE"]);
-  var mins=pn?Math.max(1,Math.round((pn.at-now)/60000)):0,pm=mins>=60?Math.floor(mins/60)+" hour"+(Math.floor(mins/60)>1?"s":"")+(mins%60?" "+mins%60+" minutes":""):mins+" minutes";
-  spoken=LT("Andromeda online, Sir. It is "+agFmtT(now)+"."+(pn?" Next prayer is "+pn.n+" in "+pm+".":"")+(up.length?" Next on your agenda, "+agYou(up[0].t)+" at "+agFmtT(up[0].at)+".":"")+(open?" You have "+open+" open task"+(open>1?"s":"")+".":"")+" All systems are online.","Andromeda aktif, Tuan. Sekarang pukul "+agFmtT(now)+"."+(pn?" Waktu solat seterusnya "+pn.n+" dalam "+pm+".":"")+(open?" Ada "+open+" tugasan terbuka.":"")+" Semua sistem sedia.");
-  o.classList.add("on");
-  rows.forEach(function(r,i){AN.t.push(setTimeout(function(){var d=document.createElement("div");d.innerHTML="<span>"+r[0]+"</span><b>"+r[1]+"</b>";L.appendChild(d);requestAnimationFrame(function(){d.classList.add("on")})},500+i*380))});
-  AN.t.push(setTimeout(function(){try{reply(spoken)}catch(e){}},700));
-  AN.t.push(setTimeout(andrHide,500+rows.length*380+4200))
-}
-(function(){var o=$("andr");if(o)o.addEventListener("click",andrHide)})();
-var ANDR_RE=/^(?:(?:activate|initiate|launch|start|run|engage|enable|open) )?andromeda(?: protocol| mode| sequence| online)?$/;
 var INTRO_RE=/^(?:introduce yourself|introduce your ?self to (?:my )?(?:friends?|everyone|them|us)|tell (?:my )?(?:friends?|us|them) about yourself|tell us about yourself|who are you|what are you|perkenalkan diri(?:mu| awak| kamu)?|siapa awak|siapa kamu)$/;
 function introText(){
   var c=ld("jv_intro","");if(c)return c;
@@ -2445,7 +2410,6 @@ function special(text){
   var agi=agIntent(raw,n);if(agi)return agi.sync?agi:{sync:agi};
   if(RECAP_RE.test(n))return{recap:true};
   if(PHONE_RE.test(n))return{sync:R(phoneMoveText())};
-  if(ANDR_RE.test(n))return{andr:true};
   if(PARTYX_RE.test(n))return{party:"off"};
   if(PARTY_RE.test(n))return{party:"on"};
   if(INTRO_RE.test(n))return{sync:R(introText())};
@@ -2591,12 +2555,12 @@ function local(raw){
   if(/^(hi|hello|hey|yo|sup|wassup|good (morning|afternoon|evening|night)|whats up)( there| boss| sir| bro| broski)?$/.test(n)){
     return R(pick([greet()+". What are we building?","At your service, Sir. "+(new Date().getHours()<5?"Late one tonight.":"Good "+part()+"."),"Online and ready, Sir."]));
   }
-  if(/(who are you|what are you|your name)/.test(n)){return R("I am Jarvis, your personal system, built by you and Claude on an iPhone 11. Veni. Vidi. Vici.")}
+  if(/(who are you|what are you|your name)/.test(n)){return R("I am Jarvis, your personal system, built by you and Claude on an iPhone 11. Andromeda.")}
   if(/^(thanks|thank you|thankyou|appreciate it|cheers)( jarvis| boss| sir| bro)?$/.test(n)){return R(pick(["Anytime, Sir.","Always, Sir.","Do not mention it."]))}
   if(/^(status|system check|diagnostics|system status|status report)$/.test(n)){
     return R("All systems online. Version "+VER+". Brain is "+(cfg.key?PROV[cfg.prov].name:"local")+". "+openTasks().length+(openTasks().length===1?" open task, ":" open tasks, ")+timers.length+(timers.length===1?" timer running.":" timers running."));
   }
-  if(/(motto|mantra|creed)/.test(n)){return R("Veni. Vidi. Vici. I came, I saw, I conquered.")}
+  if(/(motto|mantra|creed)/.test(n)){return R("Andromeda. No prime. Evolve.")}
   if(/\bjoke\b/.test(n)){
     return R(pick([
       "Why did the rapper bring a ladder? To reach the next level, Sir.",
@@ -6168,7 +6132,7 @@ function skyIntent(n){
   if(/^(?:(?:turn on |start |open |enable |switch to |activate |go to )?(?:the )?(?:object|objects) (?:detection|recognition|recognizer|recogniser|scanner|scan|mode|vision|view|filter)|detect (?:the )?objects|recogni[sz]e (?:the )?objects|identify (?:the )?objects|start detecting|kenal pasti objek|pengesan objek)$/.test(s))return{k:"xrmode",m:4};
   if(/^(?:what do you see|what can you see|what objects (?:do you see|are (?:there|here|in front of me))|list (?:the )?objects|count (?:the )?objects|what(?:'s| is) around me|what(?:'s| is) in front of me)$/.test(s))return XR.on&&XR.mode===4?{k:"objlist"}:{k:"ident"};
   if(/^(?:what(?:'s| is) (?:this|that|it)|whats (?:this|that|it)|what am i (?:looking at|seeing|holding)|identify (?:this|that|it|the object)|recogni[sz]e (?:this|that)|tell me what (?:this|that) is|what kind of (?:thing|object) is (?:this|that)|apa (?:ni|ini|itu|benda ni))$/.test(s))return{k:"ident"};
-  if(/^(?:(?:initiate|initialize|initialise|activate|start|launch|begin|engage|run|execute|mulakan|aktifkan) (?:the |my )?andromeda(?: sequence| protocol| mode| boot| startup)?|andromeda (?:sequence|protocol)|andromeda initiate|(?:mulakan|aktifkan) urutan andromeda)$/.test(s))return{k:"andro"};
+  if(/^(?:(?:initiate|initialize|initialise|activate|start|launch|begin|engage|run|execute|mulakan|aktifkan) (?:the |my )?andromeda(?: sequence| protocol| mode| boot| startup)?|andromeda|andromeda (?:sequence|protocol)|andromeda initiate|(?:mulakan|aktifkan) urutan andromeda)$/.test(s))return{k:"andro"};
   if(/^(?:(?:initiate|initialize|initialise|activate|start|launch|run|engage) (?:the |my )?andromeda(?: sequence| protocol)?(?: in| with| using)? (?:the )?(?:helmet|visor|camera)(?: view| mode)?|andromeda (?:helmet|visor|camera)(?: view| mode| sequence)?|(?:helmet|visor) (?:view|mode|sequence))$/.test(s))return{k:"andro",cam:"environment"};
   if(/^(?:arm andromeda|andromeda (?:standby|palm|palm mode|arm|armed)|palm (?:mode|start|ignite|ignition)|ready andromeda|andromeda ready|ignite andromeda|prepare andromeda)$/.test(s))return{k:"andarm"};
   if(/\b(?:iss|space station)\b/.test(s)&&/^(?:when|what time|can i see|will i see|could i see|is the|next|show me when|tell me when|any)\b/.test(s)&&/\b(?:next pass|pass|fly over|go over|overhead|visible|see|when|tonight)\b/.test(s)&&!/^where/.test(s))return{k:"issnext"};
@@ -9058,7 +9022,6 @@ function send(text){
       getPaper().then(function(p){busy=false;reply(paperSay(p,curK)+(p.none?"":mkOffer("bitcoin price","Shall I pull up the Bitcoin price to compare?","Mahu saya semak harga Bitcoin?","要我查一下比特币价格吗？","Показать цену Bitcoin?","ビットコイン価格も見ますか？")),p.none?null:[{name:"Chio",url:"chio.html"}])}).catch(function(){busy=false;reply(LT("I cannot reach the market to value your paper account.","Saya tidak dapat pasaran untuk menilai akaun kertas anda.","无法获取行情来估值您的模拟账户。",null,"Не могу получить котировки для оценки счёта.","市場に接続できず、口座を評価できません。"))});
       return;
     }
-    if(sx.andr){andrRun();return}
     if(sx.party){if(sx.party==="off"){if(PARTY.on){partyStop();reply("Party mode off, Sir.")}else reply("Party mode is not running.")}else{if(PARTY.on)reply("Party mode is already on. Tap the circle to stop.");else{partyStart()}}return}
     if(sx.recap){
       busy=true;setState("think","catching up...");
