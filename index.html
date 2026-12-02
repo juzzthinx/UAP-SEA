@@ -577,6 +577,20 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 
 /* v9.85 */
 .mci{max-height:0;opacity:0;overflow:hidden;text-align:center;padding:0 22px;margin:0;transition:opacity .9s ease,max-height .9s ease,margin .9s ease;pointer-events:none}
+.qch{position:relative;height:0;z-index:5}
+.qch i{position:absolute;left:50%;top:-13px;width:84px;height:26px;transform:translateX(-50%);touch-action:none;-webkit-tap-highlight-color:transparent}
+.qch i::after{content:"";position:absolute;left:50%;top:11px;width:34px;height:3px;margin-left:-17px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(214,226,228,.55),transparent)}
+#qc{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translate(-50%,16px);display:flex;gap:6px;padding:7px;border:1px solid rgba(214,226,228,.22);border-radius:18px;background:rgba(8,12,13,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:40}
+#qc.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#qc button{font:500 8px "Michroma","Eurostile",sans-serif;letter-spacing:.2em;color:#dfe9ea;background:rgba(255,255,255,.04);border:1px solid rgba(214,226,228,.18);border-radius:12px;padding:13px 11px;min-width:64px;-webkit-tap-highlight-color:transparent}
+#qc button:active{background:rgba(0,210,190,.18);border-color:var(--c)}
+#lcard{position:fixed;inset:0;z-index:9100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(3,8,9,.97);opacity:0;pointer-events:none;transition:opacity .35s ease}
+#lcard.on{opacity:1;pointer-events:auto}
+#lcard img{max-width:80vw;max-height:64vh;border:1px solid rgba(214,226,228,.2);box-shadow:0 0 50px rgba(0,210,190,.12)}
+#lcard .lcb{display:flex;gap:8px}
+#lcard .lcb button{font:500 9px "Michroma","Eurostile",sans-serif;letter-spacing:.22em;color:#dfe9ea;background:rgba(255,255,255,.05);border:1px solid rgba(214,226,228,.22);border-radius:14px;padding:14px 18px;-webkit-tap-highlight-color:transparent}
+#lcard .lcb button#lcSave{border-color:var(--c);color:var(--c)}
+#lcard .lcm{font:11px "Barlow","Avenir Next",Arial,sans-serif;letter-spacing:.06em;color:#8fa3a5;min-height:14px;text-align:center;padding:0 24px}
 .mci i.pp{color:var(--t);opacity:.8;margin-top:7px}
 .mci.on{max-height:110px;opacity:1;margin:5px 0 3px}
 .mci b{display:block;font:500 8px "Michroma","Eurostile",sans-serif;letter-spacing:.2em;color:var(--c);text-transform:uppercase;font-weight:500}
@@ -654,12 +668,15 @@ body.mnm .qrow{margin-left:0;justify-content:center}
     <div class="lbtns"><button type="button" id="lHome">SAVE AS HOME</button><button type="button" id="lWork">SAVE AS WORK</button></div>
   </div>
 </div>
+<div class="qch" id="qch"><i></i></div>
 <form class="bar" id="form">
   <button type="button" class="eyes" id="eyesBtn">EYES</button><input type="file" id="imgPick" accept="image/jpeg,image/png,image/webp" style="display:none">
   <input id="txt" type="text" placeholder="Message Jarvis" autocomplete="off" autocapitalize="sentences" enterkeyhint="send">
   <button type="submit">SEND</button>
 </form>
 
+<div id="qc"><button type="button" data-q="beat" id="qcB">BEAT</button><button type="button" data-q="pep">PEPATAH</button><button type="button" data-q="rec">RECAP</button><button type="button" data-q="scan">SCAN</button></div>
+<div id="lcard"><img id="lcImg" alt=""><div class="lcb"><button type="button" id="lcStyle">STYLE</button><button type="button" id="lcSave">SAVE</button><button type="button" id="lcClose">CLOSE</button></div><div class="lcm" id="lcMsg"></div></div>
 <div class="sheet" id="sheet">
   <h2>CONFIG</h2>
 
@@ -960,6 +977,7 @@ function cleanIdEarly(x){return String(x||"").replace(/[‐-―−]/g,"-").repla
 function applyTheme(){
   var r=document.documentElement;r.setAttribute("data-theme",theme);
   try{var tc=$("tc");if(tc)tc.setAttribute("content",getComputedStyle(r).getPropertyValue("--bg").trim()||"#f7f5f1")}catch(e){}
+  try{if(typeof tintApply==="function")tintApply()}catch(e){}
   try{vizColors();wxColors()}catch(e){}
 }
 function syncCur(){cfg.key=cleanId(keys[cfg.prov]);cfg.model=cleanId(models[cfg.prov])||PROV[cfg.prov].model}
@@ -1516,7 +1534,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.90";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.91";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -1996,6 +2014,99 @@ function bpIntent(n){
   }
   return null
 }
+
+/* ---------- v9.91: lyric card, quick controls, time tint ---------- */
+var LC={style:0,text:"",label:"",sub:"",blob:null};
+function lcSp(g,s,x,y,sp,align){var w=0,i;for(i=0;i<s.length;i++)w+=g.measureText(s[i]).width+sp;w-=sp;var cx=align==="right"?x-w:align==="center"?x-w/2:x;for(i=0;i<s.length;i++){g.fillText(s[i],cx,y);cx+=g.measureText(s[i]).width+sp}}
+function lcWrap(g,t,maxW){var w=t.split(/\s+/),L=[],cur="",i;for(i=0;i<w.length;i++){var tr=cur?cur+" "+w[i]:w[i];if(g.measureText(tr).width>maxW&&cur){L.push(cur);cur=w[i]}else cur=tr}if(cur)L.push(cur);return L}
+function lcDraw(){
+  var W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;var g=cv.getContext("2d"),S=LC.style===1,F='"Barlow","Avenir Next","Helvetica Neue",Arial,sans-serif',M='"Michroma","Eurostile","Avenir Next",Arial,sans-serif';
+  var bg=g.createLinearGradient(0,0,W,H);
+  if(S){bg.addColorStop(0,"#eef1f2");bg.addColorStop(1,"#c3cbcd")}else{bg.addColorStop(0,"#0a1011");bg.addColorStop(1,"#030506")}
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  if(!S){var rg=g.createRadialGradient(W*.2,H*.12,10,W*.2,H*.12,W*.9);rg.addColorStop(0,"rgba(0,210,190,.16)");rg.addColorStop(1,"rgba(0,210,190,0)");g.fillStyle=rg;g.fillRect(0,0,W,H)}
+  else{var rs=g.createRadialGradient(W*.85,H*.9,10,W*.85,H*.9,W*.8);rs.addColorStop(0,"rgba(0,160,148,.18)");rs.addColorStop(1,"rgba(0,160,148,0)");g.fillStyle=rs;g.fillRect(0,0,W,H)}
+  var ink=S?"#0b1415":"#eef6f7",dim=S?"rgba(11,20,21,.62)":"rgba(207,222,224,.62)",hair=S?"rgba(11,20,21,.22)":"rgba(214,226,228,.2)",teal=S?"#00877a":"#00d2be";
+  g.strokeStyle=hair;g.lineWidth=1.5;g.strokeRect(54,54,W-108,H-108);
+  g.fillStyle=teal;g.fillRect(108,150,96,3);
+  g.textBaseline="alphabetic";g.fillStyle=dim;g.font="500 22px "+M;lcSp(g,LC.label.toUpperCase(),108,200,9,"left");
+  var maxW=W-216,fs=92,lines,lh;
+  for(;fs>=44;fs-=4){g.font="200 "+fs+"px "+F;lines=lcWrap(g,LC.text,maxW);if(lines.length<=(fs>70?6:9))break}
+  lh=Math.round(fs*1.22);var th=lines.length*lh,top=Math.max(300,Math.round(H*.46-th/2));
+  g.fillStyle=ink;g.font="200 "+fs+"px "+F;lines.forEach(function(l,i){g.fillText(l,108,top+(i+1)*lh-lh*.2)});
+  var y=top+th+54;
+  if(LC.sub){g.fillStyle=dim;g.font="300 31px "+F;var sl=lcWrap(g,LC.sub,maxW-40).slice(0,5);sl.forEach(function(l,i){g.fillText(l,108,y+i*44)})}
+  g.fillStyle=hair;g.fillRect(108,H-190,W-216,1.5);
+  g.fillStyle=ink;g.font="500 22px "+M;lcSp(g,"JUZZTHIN",108,H-136,10,"left");
+  g.fillStyle=dim;lcSp(g,"ANDROMEDA",W-108,H-136,10,"right");
+  return cv
+}
+function lcRender(){
+  var cv=lcDraw();$("lcImg").src=cv.toDataURL("image/png");LC.blob=null;
+  try{cv.toBlob(function(b){LC.blob=b},"image/png")}catch(e){}
+}
+function lcOpen(text,label,sub){
+  LC.text=String(text).replace(/\s+/g," ").trim().slice(0,320);LC.label=label||"Juzzthin";LC.sub=sub||"";$("lcMsg").textContent="";
+  var go=function(){lcRender();$("lcard").classList.add("on")};
+  try{if(document.fonts&&document.fonts.load){Promise.race([Promise.all([document.fonts.load('200 80px Barlow'),document.fonts.load('300 30px Barlow'),document.fonts.load('500 20px Michroma')]),new Promise(function(r){setTimeout(r,900)})]).then(go,go);return}}catch(e){}
+  go()
+}
+$("lcStyle").addEventListener("click",function(){LC.style=LC.style?0:1;try{sv("jv_lcstyle",""+LC.style)}catch(e){}lcRender()});
+$("lcClose").addEventListener("click",function(){$("lcard").classList.remove("on")});
+$("lcSave").addEventListener("click",function(){
+  var m=$("lcMsg");
+  try{
+    var b=LC.blob;if(!b){var u=$("lcImg").src.split(",")[1],bin=atob(u),a=new Uint8Array(bin.length),i;for(i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);b=new Blob([a],{type:"image/png"})}
+    var f=new File([b],"juzzthin-card.png",{type:"image/png"});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(function(){m.textContent="Done."},function(e){m.textContent=(e&&e.name==="AbortError")?"":"Sharing was blocked. Press and hold the card to save it."})}
+    else{var url=URL.createObjectURL(b),aa=document.createElement("a");aa.href=url;aa.download="juzzthin-card.png";document.body.appendChild(aa);aa.click();setTimeout(function(){document.body.removeChild(aa);URL.revokeObjectURL(url)},1500);m.textContent="Saved to your downloads."}
+  }catch(e){m.textContent="Press and hold the card to save it."}
+});
+try{LC.style=ld("jv_lcstyle","0")==="1"?1:0}catch(e){}
+var CARD_RE=/^(?:make|create|generate|give me|do|bikin|buat)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:quote |lyric |bars? |pepatah |proverb )?card(?:\s+(?:of|from|for|with|saying|that says|about)\s+(.+?)|\s*[:\-]\s*(.+?))?$/i;
+var CARD2_RE=/^(?:card(?:ify)? (?:this|that|it)(?: pepatah| proverb)?|(?:turn|make) (?:this|that|the) (?:pepatah|proverb)(?: into)? (?:a )?card|pepatah card|kad pepatah)$/i;
+function cardIntent(raw){
+  var b=String(raw||"").replace(/^\s*(?:hey |ok |okay )?jarvis[\s,.:]*/i,"").replace(/[?!.]+\s*$/,"").trim(),m,txt=null;
+  if(!b||b.length>400)return null;
+  if(CARD2_RE.test(b))txt="";
+  else if((m=b.match(CARD_RE)))txt=(m[1]||m[2]||"").trim();
+  else return null;
+  if(!txt||/^(?:this|that|it|the pepatah|this pepatah|the proverb|this proverb|today'?s pepatah|pepatah)$/i.test(txt)){
+    var p=PEP[pepIdx(Date.now()-PEPS.t<1800000)];
+    lcOpen(p[1],(p[0]==="M"?"Pepatah Minangkabau":"Peribahasa Melayu"),p[2]);
+    return LT("Card ready, Sir. Tap SAVE to keep it, or STYLE to change the look.","Kad sedia, Tuan. Ketik SAVE untuk simpan, atau STYLE untuk tukar gaya.")
+  }
+  lcOpen(txt.replace(/^["“]|["”]$/g,""),"Juzzthin","");
+  return LT("Card ready, Sir. Tap SAVE to keep it, or STYLE to change the look.","Kad sedia, Tuan. Ketik SAVE untuk simpan, atau STYLE untuk tukar gaya.")
+}
+/* quick controls */
+var QC={t:0};
+function qcOpen(on){var e=$("qc");if(!e)return;clearTimeout(QC.t);if(on){var b=$("qcB");if(b)b.textContent=BEAT.on?"STOP BEAT":"BEAT";e.classList.add("on");QC.t=setTimeout(function(){e.classList.remove("on")},9000)}else e.classList.remove("on")}
+function qcSay(t){$("txt").value=t;$("form").dispatchEvent(new Event("submit",{cancelable:true}))}
+(function(){
+  var h=document.querySelector("#qch i"),sy=0,st=0;if(!h)return;
+  h.addEventListener("pointerdown",function(e){sy=e.clientY;st=Date.now();try{h.setPointerCapture(e.pointerId)}catch(x){}});
+  h.addEventListener("pointerup",function(e){var dy=e.clientY-sy;if(dy<-10||(Math.abs(dy)<8&&Date.now()-st<500))qcOpen(!$("qc").classList.contains("on"))});
+  $("qc").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b)return;var q=b.getAttribute("data-q");qcOpen(false);
+    qcSay(q==="beat"?(BEAT.on?"stop the beat":"start a beat"):q==="pep"?"pepatah hari ini":q==="rec"?"what did i miss":"x ray")});
+  document.addEventListener("pointerdown",function(e){var q=$("qc");if(q.classList.contains("on")&&!(e.target.closest&&e.target.closest("#qc,#qch")))qcOpen(false)},true)
+})();
+/* time-of-day tint */
+function tHsl(hex){var n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,s=0,h=0,d=mx-mn;if(d){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s*100,l*100]}
+function tHex(h,s,l){h=((h%360)+360)%360;s/=100;l/=100;var a=s*Math.min(l,1-l),f=function(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c)},r=f(0),g=f(8),b=f(4);return"#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+var TINT_A=[[0,[9,-4,-6]],[4,[9,-4,-6]],[6.5,[-5,4,-4]],[9,[0,0,0]],[16,[0,0,0]],[18.5,[4,-1,-2]],[21,[9,-4,-6]],[24,[9,-4,-6]]];
+function tintApply(){
+  var r=document.documentElement;
+  try{
+    if(theme!=="night"||ld("jv_tint","1")==="0"){r.style.removeProperty("--c");try{vizColors();wxColors()}catch(e){}return}
+    var d=new Date(Date.now()+28800000),h=d.getUTCHours()+d.getUTCMinutes()/60,i,a,b,k,v=[0,0,0];
+    for(i=0;i<TINT_A.length-1;i++){a=TINT_A[i];b=TINT_A[i+1];if(h>=a[0]&&h<=b[0]){k=(h-a[0])/(b[0]-a[0]);v=[0,1,2].map(function(j){return a[1][j]+(b[1][j]-a[1][j])*k});break}}
+    var base=tHsl("#00d2be");r.style.setProperty("--c",tHex(base[0]+v[0],Math.max(40,Math.min(100,base[1]+v[2])),base[2]+v[1]));
+    try{vizColors();wxColors()}catch(e){}
+  }catch(e){}
+}
+setInterval(tintApply,600000);
+setTimeout(tintApply,1200);
 /* ---------- v9.87: new phone ---------- */
 var PHONE_RE=/^(?:(?:how (?:do i|can i|to) )?(?:move|transfer|switch|migrate)(?: jarvis| everything| my data)?(?: over)? to (?:a |my )?new (?:phone|iphone|device)|new phone|i got a new (?:phone|iphone)|pindah (?:ke )?(?:telefon|phone) baru)(?: jarvis| sir| tuan)*$/;
 function phoneMoveText(){return"Moving to a new phone is simple, Sir. One, open Settings here and tap SHARE BACKUP, then AirDrop it to the new phone. Two, on the new phone open my link, add it to the Home Screen, and open it from that icon. Three, in Settings tap RESTORE FROM FILE and pick the backup. I will read back what was restored so you can compare with this phone. Keep this phone untouched until it matches."}
@@ -2499,6 +2610,9 @@ function special(text){
   if(PEP2_RE.test(n)&&Date.now()-PEPS.t<180000){PEPS.off++;return{sync:R(pepText(true))}}
   if(PEP_RE.test(n))return{sync:R(pepText(false))};
   var bpr=bpIntent(n);if(bpr)return{sync:R(bpr)};
+  var cdr=cardIntent(raw);if(cdr)return{sync:R(cdr)};
+  var tnm=n.match(/^(?:turn |switch )?(?:the )?(?:time )?tint (on|off)$|^turn (on|off) (?:the )?(?:time )?tint$/);
+  if(tnm){var on=(tnm[1]||tnm[2])==="on";sv("jv_tint",on?"1":"0");tintApply();return{sync:R(on?"Time tint on, Sir. The teal will shift gently through the day.":"Time tint off. The teal is fixed again.")}}
   var cI=calcIntent(raw,n);if(cI)return cI.fx?{fx:cI.fx}:{sync:R(cI.t)};
   if(!pendingNav&&(n==="yo"||/^(yo|oi)[ ,.!]+jarvis/i.test(raw)||/(^|\W)(morning|daily|race|my) brief(ing)?(\W|$)|^brief me|^(give me )?(the )?briefing|laporan harian|今日简报|简报/.test(n)))return{brief:true};
   if(pendingNav){
