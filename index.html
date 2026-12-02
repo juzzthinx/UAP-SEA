@@ -577,7 +577,8 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 
 /* v9.85 */
 .mci{max-height:0;opacity:0;overflow:hidden;text-align:center;padding:0 22px;margin:0;transition:opacity .9s ease,max-height .9s ease,margin .9s ease;pointer-events:none}
-.mci.on{max-height:60px;opacity:1;margin:5px 0 3px}
+.mci i.pp{color:var(--t);opacity:.8;margin-top:7px}
+.mci.on{max-height:110px;opacity:1;margin:5px 0 3px}
 .mci b{display:block;font:500 8px "Michroma","Eurostile",sans-serif;letter-spacing:.2em;color:var(--c);text-transform:uppercase;font-weight:500}
 .mci i{display:block;margin-top:5px;font:normal 400 11px "Barlow","Avenir Next",Arial,sans-serif;letter-spacing:.04em;color:var(--dim)}
 .pry{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin:1px 16px 2px;cursor:pointer;font-family:"Michroma","Eurostile",sans-serif;font-size:7.5px;letter-spacing:.16em;color:var(--dim);-webkit-tap-highlight-color:transparent;min-height:16px}
@@ -1515,7 +1516,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.89";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.90";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -1873,6 +1874,7 @@ function partyLoop(){
 }
 function partyStart(){
   if(PARTY.on)return;
+  if(BEAT.on)beatStop();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){reply("This browser will not let me hear the music.");return}
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(s){
     var AC=window.AudioContext||window.webkitAudioContext;PA.c=new AC();PA.s=s;
@@ -1912,6 +1914,86 @@ function frIntent(raw){
   m=b.match(/^(?:set|change) (?:my )?intro(?:duction)?(?: to| as)? (.{8,500})$/i);
   if(m){sv("jv_intro",m[1].trim());return"Intro saved. Say introduce yourself to hear it."}
   if(/^(?:reset|clear) (?:my )?intro(?:duction)?$/i.test(b)){sv("jv_intro","");return"Intro is back to the default."}
+  return null
+}
+
+/* ---------- v9.90: pepatah of the day + beat maker ---------- */
+var PEP=[["M", "Alam takambang jadi guru.", "Nature unfolds as our teacher. Learn from the world around you.", "Alam terbentang menjadi guru. Belajarlah daripada dunia di sekeliling kita."], ["M", "Karatau madang di hulu, babuah babungo balun. Marantau bujang dahulu, di rumah baguno balun.", "Go out into the world while young, because at home you are not yet of use. Grow first.", "Merantaulah semasa muda, kerana di rumah kita belum berguna lagi. Matangkan diri dahulu."], ["M", "Sakali aia gadang, sakali tepian barubah.", "Each time the flood comes, the bathing place changes. Times change, and so must we.", "Setiap kali air besar, tepian pun berubah. Zaman berubah, kita pun mesti berubah."], ["M", "Duduak surang basampik-sampik, duduak basamo balapang-lapang.", "Sitting alone is cramped, sitting together is spacious. Togetherness makes room.", "Duduk seorang terasa sempit, duduk bersama terasa lapang."], ["M", "Barek samo dipikua, ringan samo dijinjiang.", "Heavy loads carried together, light loads carried together. Share the burden.", "Berat sama dipikul, ringan sama dijinjing. Kongsi bebannya."], ["M", "Nan kuriak iyolah kundi, nan merah iyolah sago, nan baiak iyolah budi, nan indah iyolah baso.", "The spotted one is the kundi, the red one is the sago seed. The good is good character, the beautiful is good manners.", "Yang kurik itu kundi, yang merah itu saga, yang baik itu budi, yang indah itu bahasa."], ["M", "Raso dibao naiak, pareso dibao turun.", "Feeling is carried up, judgment is carried down. Balance heart and reason.", "Rasa dibawa naik, periksa dibawa turun. Seimbangkan hati dan akal."], ["M", "Tak ado gadiang nan tak retak.", "No ivory is without a crack. Nobody is perfect.", "Tiada gading yang tidak retak. Tiada manusia yang sempurna."], ["M", "Dima bumi dipijak, disinan langik dijunjuang.", "Where you tread the earth, there you uphold the sky. Respect the place you are in.", "Di mana bumi dipijak, di situ langit dijunjung. Hormati tempat kita berada."], ["L", "Bersatu teguh, bercerai roboh.", "United we stand, divided we fall.", "Bersatu kita teguh, bercerai kita roboh."], ["L", "Sedikit-sedikit, lama-lama menjadi bukit.", "Little by little, in time it becomes a hill. Small steps add up.", "Sedikit demi sedikit, lama-lama menjadi bukit."], ["L", "Air yang tenang jangan disangka tiada buaya.", "Do not assume still water has no crocodile. Quiet people can be deep.", "Air yang tenang jangan disangka tiada buaya. Orang pendiam mungkin dalam."], ["L", "Hendak seribu daya, tak hendak seribu dalih.", "If you want it, there are a thousand ways. If you do not, a thousand excuses.", "Kalau mahu, seribu daya. Kalau tidak mahu, seribu dalih."], ["L", "Alah bisa tegal biasa.", "Poison yields to habit. What is hard becomes easy with practice.", "Racun pun kalah kepada kebiasaan. Yang susah jadi mudah bila dibiasakan."], ["L", "Bagai aur dengan tebing.", "Like bamboo and riverbank. Two sides that hold each other up.", "Seperti buluh dengan tebing. Saling menyokong."], ["L", "Ikut resmi padi, semakin berisi semakin tunduk.", "Follow the rice: the fuller it grows, the lower it bows. Stay humble as you rise.", "Ikut resam padi, semakin berisi semakin tunduk. Tetap rendah hati."], ["L", "Biar lambat asalkan selamat.", "Better slow, as long as it is safe.", "Biar lambat asalkan selamat."], ["L", "Hutang emas boleh dibayar, hutang budi dibawa mati.", "A debt of gold can be repaid, a debt of kindness is carried to the grave.", "Hutang emas boleh dibayar, hutang budi dibawa mati."], ["L", "Rajin pangkal pandai.", "Diligence is the root of skill.", "Rajin itu pangkal kepandaian."], ["L", "Tak lapuk dek hujan, tak lekang dek panas.", "Not rotted by rain, not cracked by heat. Built to last.", "Tidak lapuk dek hujan, tidak lekang dek panas. Kukuh dan tahan lama."], ["L", "Yang bulat tidak datang menggolek, yang pipih tidak datang melayang.", "The round does not come rolling, the flat does not come flying. Nothing arrives without effort.", "Yang bulat tidak datang bergolek, yang pipih tidak datang melayang. Tiada yang datang tanpa usaha."], ["L", "Malu bertanya sesat jalan.", "Shy to ask, lost on the road.", "Malu bertanya, sesat jalan."], ["L", "Genggam bara api, biar sampai jadi arang.", "Hold the burning coal until it turns to charcoal. Endure until the goal is reached.", "Genggam bara api, biar sampai jadi arang. Bertahan sehingga matlamat tercapai."], ["L", "Berakit-rakit ke hulu, berenang-renang ke tepian. Bersakit-sakit dahulu, bersenang-senang kemudian.", "Paddle upstream on rafts, then swim to the shore. Suffer first, enjoy later.", "Berakit-rakit ke hulu, berenang-renang ke tepian. Bersakit-sakit dahulu, bersenang-senang kemudian."], ["L", "Alang-alang menyeluk pekasam, biar sampai ke pangkal lengan.", "If you are going to reach into the pickle jar, go in up to the elbow. Whatever you do, do it fully.", "Alang-alang menyeluk pekasam, biar sampai ke pangkal lengan. Buat biar bersungguh-sungguh."], ["L", "Duduk sama rendah, berdiri sama tinggi.", "Sit equally low, stand equally tall. Equal standing.", "Duduk sama rendah, berdiri sama tinggi. Setaraf."], ["L", "Sepandai-pandai tupai melompat, akhirnya jatuh ke tanah juga.", "However skilled the squirrel's leap, it lands on the ground in the end. Even experts slip.", "Sepandai-pandai tupai melompat, akhirnya jatuh ke tanah juga. Yang pakar pun boleh tersilap."], ["L", "Kuman di seberang laut nampak, gajah di pelupuk mata tak nampak.", "We see the germ across the sea but not the elephant on our own eyelid. Check yourself first.", "Kuman di seberang laut nampak, gajah di pelupuk mata tak nampak. Periksa diri dahulu."], ["L", "Masuk kandang kambing mengembik, masuk kandang kerbau menguak.", "In the goat pen, bleat. In the buffalo pen, bellow. Adapt to where you are.", "Masuk kandang kambing mengembik, masuk kandang kerbau menguak. Sesuaikan diri."], ["L", "Tak ada angin, masakan pokok bergoyang.", "With no wind, would the tree sway? Everything has a cause.", "Tiada angin, masakan pokok bergoyang. Setiap perkara ada sebabnya."], ["L", "Sambil menyelam minum air.", "Drink water while diving. Do two things at once.", "Sambil menyelam minum air. Buat dua perkara serentak."], ["L", "Cakap siang pandang-pandang, cakap malam dengar-dengar.", "Speak by day, look around. Speak by night, listen. Mind what you say and who hears.", "Cakap siang pandang-pandang, cakap malam dengar-dengar. Jaga kata-kata."]];
+var PEPS={off:0,t:0};
+function pepIdx(o){return(Math.floor((Date.now()+28800000)/86400000)+(o?PEPS.off:0))%PEP.length}
+function pepOne(o){return PEP[pepIdx(o)]}
+function pepText(another){
+  if(!another)PEPS.off=0;var p=pepOne(another),src=p[0]==="M"?LT("A Minangkabau saying","Pepatah Minangkabau"):LT("A Malay proverb","Peribahasa Melayu");
+  PEPS.t=Date.now();
+  return LT((another?"Another one, Sir. ":"Pepatah of the day, Sir. ")+src+". "+p[1]+" It means: "+p[2],(another?"Satu lagi, Tuan. ":"Pepatah hari ini, Tuan. ")+src+". "+p[1]+" Maksudnya: "+p[3])
+}
+function pepLine(){var p=pepOne(false);return'<i class="pp">“'+p[1]+'” · '+LT(p[2],p[3])+'</i>'}
+var PEP_RE=/^(?:(?:give me|tell me|show me|read|say|whats|what is|share) )?(?:the |a |my |todays? )?(?:pepatah|peribahasa|proverb|minang proverb|malay proverb|pepatah minang|pepatah melayu)(?: of the day| hari ini| today| harian)?(?: please)?$/;
+var PEP2_RE=/^(?:another|one more|next|lagi satu|satu lagi|another one)(?: pepatah| proverb| peribahasa| one)?$|^(?:pepatah|peribahasa|proverb) (?:lain|another|next|lagi)$/;
+/* beat maker */
+var BEAT={on:false,bpm:90,pat:0,step:0,next:0,tm:0,dk:0,g:null,nb:null,duck:1,t0:0};
+var BPAT=[
+ {n:"boom bap",bpm:90,k:[0,7,10],s:[4,12],h:[0,2,4,6,8,10,12,14],sw:.14},
+ {n:"trap",bpm:140,k:[0,7,10],s:[8],h:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],sw:0},
+ {n:"dembow",bpm:96,k:[0,4,8,12],s:[3,6,11,14],h:[0,2,4,6,8,10,12,14],sw:0},
+ {n:"chill",bpm:78,k:[0,10],s:[4,12],h:[0,2,4,6,8,10,12,14],sw:.22}
+];
+function bNoise(c){if(!BEAT.nb){var n=Math.floor(c.sampleRate*.4),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0),i;for(i=0;i<n;i++)d[i]=Math.random()*2-1;BEAT.nb=b}return BEAT.nb}
+function bKick(c,t,v){var o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(155,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.95*v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(BEAT.g);o.start(t);o.stop(t+.42)}
+function bSnare(c,t,v){var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),o=c.createOscillator(),og=c.createGain();s.buffer=bNoise(c);f.type="bandpass";f.frequency.value=1900;f.Q.value=.7;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.2);s.connect(f);f.connect(g);g.connect(BEAT.g);s.start(t);s.stop(t+.22);o.type="triangle";o.frequency.value=190;og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.3*v,t+.003);og.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(og);og.connect(BEAT.g);o.start(t);o.stop(t+.12)}
+function bHat(c,t,v){var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=bNoise(c);f.type="highpass";f.frequency.value=7500;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22*v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(f);f.connect(g);g.connect(BEAT.g);s.start(t);s.stop(t+.06)}
+function bViz(t,k){var d=Math.max(0,(t-actx.currentTime)*1000);setTimeout(function(){if(!BEAT.on)return;viz.bump=k?.5:.28;if(k&&viz.rip.length<3)viz.rip.push({t:performance.now()/1000})},d)}
+function beatTick(){
+  var c=actx;if(!BEAT.on||!c)return;
+  var P=BPAT[BEAT.pat],sd=60/BEAT.bpm/4;
+  while(BEAT.next<c.currentTime+.12){
+    var st=BEAT.step%16,t=BEAT.next+((st%2)?P.sw*sd:0);
+    if(P.k.indexOf(st)>-1){bKick(c,t,st===0?1:.8);bViz(t,1)}
+    if(P.s.indexOf(st)>-1){bSnare(c,t,1);bViz(t,0)}
+    if(P.h.indexOf(st)>-1)bHat(c,t,st%4===0?1:(P.n==="trap"?.45:.6));
+    BEAT.step++;BEAT.next+=sd
+  }
+}
+function beatDuck(){
+  if(!BEAT.on||!actx)return;
+  if(document.hidden||Date.now()-BEAT.t0>20*60000){beatStop();return}
+  var want=(listening||viz.state==="speak"||viz.state==="listen")?.25:1;BEAT.duck+=(want-BEAT.duck)*.6;
+  try{BEAT.g.gain.setTargetAtTime(.75*BEAT.duck,actx.currentTime,.06)}catch(e){}
+}
+function beatStop(){
+  if(!BEAT.on)return;BEAT.on=false;clearInterval(BEAT.tm);clearInterval(BEAT.dk);
+  try{BEAT.g.disconnect()}catch(e){}BEAT.g=null;idle()
+}
+function beatStart(pi,bpm){
+  var c=ctx();if(!c)return LT("This browser cannot play sound.","Pelayar ini tidak boleh main bunyi.");
+  if(PARTY.on)partyStop();
+  if(pi!=null)BEAT.pat=pi;var P=BPAT[BEAT.pat];BEAT.bpm=Math.max(60,Math.min(200,bpm||P.bpm));
+  if(!BEAT.on){
+    BEAT.g=c.createGain();BEAT.g.gain.value=.75;var cp=c.createDynamicsCompressor();BEAT.g.connect(cp);cp.connect(c.destination);
+    BEAT.on=true;BEAT.step=0;BEAT.next=c.currentTime+.15;BEAT.t0=Date.now();BEAT.duck=1;
+    BEAT.tm=setInterval(beatTick,25);BEAT.dk=setInterval(beatDuck,250)
+  }
+  setState("beat","beat · "+BEAT.bpm+" BPM · tap the circle to stop");
+  return null
+}
+function bpIntent(n){
+  var b=numify(n),m,r;
+  m=b.match(/^(?:(?:start|play|make|drop|run|give me|put on|lets hear|lets get|mulakan|main)\s+)?(?:a |an |the |me a |me some |some )?(boom ?bap |trap |dembow |reggaeton |chill |lofi |lo-fi )?(?:beat|drums)(?:\s+(?:at|in|pada)?\s*(\d{2,3})(?:\s*bpm)?)?$/);
+  if(!m)m=b.match(/^(?:(?:start|play|make|drop|put on)\s+)?(\d{2,3})\s*bpm(?: beat)?$/)&&[0,"",b.match(/(\d{2,3})/)[1]];
+  if(m&&(m[1]||m[2]||/^(?:start|play|make|drop|run|give me|put on|lets|mulakan|main)\b|^(?:beat|drums)$|bpm/.test(b))){
+    var st=(m[1]||"").trim().replace(/\s+/g,""),pi=/trap/.test(st)?1:/dembow|reggaeton/.test(st)?2:/chill|lofi|lo-fi/.test(st)?3:0,bp=m[2]?parseInt(m[2],10):0;
+    if(st==="")pi=BEAT.on?BEAT.pat:0;
+    r=beatStart(pi,bp||(st===""&&BEAT.on?BEAT.bpm:0));if(r)return r;
+    return LT("Beat on. "+BPAT[BEAT.pat].n+", "+BEAT.bpm+" BPM, Sir. Tap the circle to stop, or say faster, slower, or change the beat.","Beat dimulakan. "+BPAT[BEAT.pat].n+", "+BEAT.bpm+" BPM, Tuan. Ketik bulatan untuk berhenti.")
+  }
+  if(/^(?:stop|end|kill|cancel|turn off|cut|hentikan|berhenti)(?: the)?(?: beat| drums| rhythm)$/.test(b)){if(!BEAT.on)return LT("There is no beat playing.","Tiada beat sedang dimainkan.");beatStop();return LT("Beat stopped, Sir.","Beat dihentikan, Tuan.")}
+  if(BEAT.on){
+    if(/^(?:faster|speed up|quicker|laju|lajukan|more tempo)$/.test(b)){beatStart(null,BEAT.bpm+8);return LT("Tempo "+BEAT.bpm+".","Tempo "+BEAT.bpm+".")}
+    if(/^(?:slower|slow down|perlahan|perlahankan|less tempo)$/.test(b)){beatStart(null,BEAT.bpm-8);return LT("Tempo "+BEAT.bpm+".","Tempo "+BEAT.bpm+".")}
+    m=b.match(/^(?:set (?:the )?)?(?:tempo|bpm|speed)(?: to)? (\d{2,3})(?: bpm)?$/)||b.match(/^(\d{2,3})(?: bpm)?$/);
+    if(m){beatStart(null,parseInt(m[1],10));return"Tempo "+BEAT.bpm+"."}
+    if(/^(?:change|switch|next|another|different)(?: the| a)? beat$|^(?:change|switch)(?: it)?$|^(?:tukar|lain) beat$/.test(b)){var np=(BEAT.pat+1)%BPAT.length;beatStart(np,0);return LT("Switching to "+BPAT[np].n+", "+BEAT.bpm+" BPM.","Tukar ke "+BPAT[np].n+", "+BEAT.bpm+" BPM.")}
+  }
   return null
 }
 /* ---------- v9.87: new phone ---------- */
@@ -2414,6 +2496,9 @@ function special(text){
   if(PARTY_RE.test(n))return{party:"on"};
   if(INTRO_RE.test(n))return{sync:R(introText())};
   var frr=frIntent(raw);if(frr)return{sync:R(frr)};
+  if(PEP2_RE.test(n)&&Date.now()-PEPS.t<180000){PEPS.off++;return{sync:R(pepText(true))}}
+  if(PEP_RE.test(n))return{sync:R(pepText(false))};
+  var bpr=bpIntent(n);if(bpr)return{sync:R(bpr)};
   var cI=calcIntent(raw,n);if(cI)return cI.fx?{fx:cI.fx}:{sync:R(cI.t)};
   if(!pendingNav&&(n==="yo"||/^(yo|oi)[ ,.!]+jarvis/i.test(raw)||/(^|\W)(morning|daily|race|my) brief(ing)?(\W|$)|^brief me|^(give me )?(the )?briefing|laporan harian|今日简报|简报/.test(n)))return{brief:true};
   if(pendingNav){
@@ -4289,7 +4374,7 @@ function dkPaint(){
 /* ---------- X-RAY mode (v9.23): camera filter + edge scan + bone hands ---------- */
 var XR={mode:1,on:false,busy:false,face:"environment",mir:false,stream:null,raf:0,last:0,lastDet:0,lastE:0,lastT:-1,gap:70,fgap:33,egap:70,q:0,ema:10,n:0,tint:0,hs:[],ct:0,capT:0,sw:0,sh:0,dpr:1,ew:0,eh:0,vw:0,vh:0};window.__XR=XR;
 var XTINT=[{h:137,c:"46,230,214",n:"TEAL"},{h:172,c:"120,175,255",n:"ICE"},{h:92,c:"130,255,150",n:"GREEN"},{h:0,c:"255,176,64",n:"AMBER"}];
-var XMODES=[{n:"X-RAY",t:"X-RAY / SCAN",h:"SEE-THROUGH FILTER"},{n:"NIGHT",t:"NIGHT VISION",h:"BOOSTS LOW LIGHT"},{n:"EDGE",t:"EDGE SCAN",h:"WIREFRAME VIEW"},{n:"THERMAL",t:"THERMAL VIEW",h:"STYLISED HEAT LOOK"},{n:"OBJECTS",t:"OBJECT SCAN",h:"LIVE RECOGNITION"},{n:"HOLO",t:"HOLOGRAM VIEW",h:"TEAL SCANLINE PROJECTION"},{n:"DUOTONE",t:"PETRONAS DUOTONE",h:"BLACK · SILVER · TEAL"},{n:"GLITCH",t:"GLITCH",h:"TAP OR SPEAK TO SPLIT"},{n:"LED WALL",t:"LED WALL",h:"VISOR PIXEL DISPLAY"},{n:"LENS",t:"MAGNIFIER LENS",h:"DRAG OR POINT · TAP TO ZOOM"},{n:"SPOT",t:"SPOTLIGHT",h:"DRAG OR POINT · FRAME GOES DARK"}];
+var XMODES=[{n:"X-RAY",t:"X-RAY / SCAN",h:"SEE-THROUGH FILTER"},{n:"NIGHT",t:"NIGHT VISION",h:"BOOSTS LOW LIGHT"},{n:"EDGE",t:"EDGE SCAN",h:"WIREFRAME VIEW"},{n:"THERMAL",t:"THERMAL VIEW",h:"STYLISED HEAT LOOK"},{n:"OBJECTS",t:"OBJECT SCAN",h:"LIVE RECOGNITION"},{n:"HOLO",t:"HOLOGRAM VIEW",h:"TEAL SCANLINE PROJECTION"},{n:"DUOTONE",t:"PETRONAS DUOTONE",h:"BLACK · SILVER · TEAL"},{n:"GLITCH",t:"GLITCH",h:"TAP OR SPEAK TO SPLIT"},{n:"LED WALL",t:"LED WALL",h:"VISOR PIXEL DISPLAY"}];
 function xrModeSay(){if(XR.mode===9)return LT("Magnifier lens on. Drag it, or point a finger. Tap to change the zoom, Sir.","Kanta pembesar dihidupkan. Seret atau tunjuk dengan jari. Ketik untuk ubah zum, Tuan.");if(XR.mode===10)return LT("Spotlight on. Drag it, or point a finger, and the rest goes dark, Sir.","Lampu sorot dihidupkan. Seret atau tunjuk dengan jari, selebihnya gelap, Tuan.");if(XR.mode===5)return LT("Hologram view on. A teal projection with scanlines, Sir.","Paparan hologram dihidupkan. Unjuran teal dengan garisan imbasan, Tuan.");if(XR.mode===6)return LT("Petronas duotone on. Black, silver and teal, Sir.","Duotone Petronas dihidupkan. Hitam, perak dan teal, Tuan.");if(XR.mode===7)return LT("Glitch on. Tap the screen, or let me speak, and it splits.","Glitch dihidupkan. Ketik skrin atau bila saya bercakap, ia akan berpecah, Tuan.");if(XR.mode===8)return LT("LED wall on. The same pixel look as the Guardian visor, Sir.","Dinding LED dihidupkan. Gaya piksel sama seperti visor Guardian, Tuan.");if(XR.mode===4)return LT("Object recognition on. I will box what I can recognise, around eighty everyday things. Tap a box and I will tell you more about it, Sir.","Pengecaman objek dihidupkan. Saya akan kotakkan apa yang dikenali. Ketik kotak untuk maklumat lanjut, Tuan.");return LT("Thermal view on. It is a stylised heat look made from brightness and movement, not a real temperature reading. Tap the screen to change the palette, Sir.","Paparan terma dihidupkan. Ia gaya haba daripada kecerahan dan gerakan, bukan bacaan suhu sebenar. Ketik skrin untuk tukar palet, Tuan.")}
 function xrMode(i,speak){
   var NM=XMODES.length;XR.mode=((i%NM)+NM)%NM;if(XR.mode===0)XR.mode=1;var h=$("xr"),m=XMODES[XR.mode],q9;for(q9=1;q9<NM;q9++)h.classList.toggle("m"+q9,XR.mode===q9);
@@ -7987,7 +8072,7 @@ function mciShow(){
   MCI.done=true;
   var day=prKL(Date.now()).s;
   sv("jv_mci",day);if(o.bk)sv("jv_bk_nag",""+Date.now());
-  e.innerHTML="<b>"+o.gr+", "+LT("Sir","Tuan")+"</b>"+(o.parts.length?"<i>"+o.parts.join(" · ")+"</i>":"");
+  e.innerHTML="<b>"+o.gr+", "+LT("Sir","Tuan")+"</b>"+(o.parts.length?"<i>"+o.parts.join(" · ")+"</i>":"")+pepLine();
   e.classList.add("on");
   var hide=function(){e.classList.remove("on")};
   setTimeout(hide,32000);
@@ -8000,7 +8085,7 @@ function mciStart(){
     setTimeout(mciShow,2500)
   }catch(e){}
 }
-setTimeout(mciStart,7000);
+setTimeout(mciStart,7000);document.addEventListener("pointerdown",function(){try{ctx()}catch(e){}},{once:true,capture:true});
 setTimeout(function(){try{var e=$("pry");if(e)e.addEventListener("click",function(){prOpen(true)});prLoad()}catch(x){}},2500);setTimeout(function(){try{prDay(1).then(prPaint,function(){})}catch(x){}},9000);
 setInterval(function(){try{prTick()}catch(x){}},15000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){try{prPaint()}catch(x){}},500)});
@@ -8034,8 +8119,6 @@ function holoIntent(raw,n){
   if(new RegExp(XP+"(?:(?:activate|start|enter|go to|go into|switch to|turn on|open|begin|launch|engage|run|show me|enable) (?:the |my )?)?"+GL+"$").test(n))return{k:"xrmode",m:7};
   if(new RegExp(XP+"(?:(?:activate|start|enter|go to|go into|switch to|turn on|open|begin|launch|engage|run|show me|enable) (?:the |my )?)?"+LW+"$").test(n))return{k:"xrmode",m:8};
   var MG="(?:magnifier(?: lens| mode| view| filter)?|magnifying (?:glass|lens)|lens mode|zoom lens)",SP="(?:spot ?light(?: mode| view| filter)?)";
-  if(new RegExp(XP+"(?:(?:activate|start|enter|go to|go into|switch to|turn on|open|begin|launch|engage|run|show me|enable) (?:the |my )?)?"+MG+"$").test(n))return{k:"xrmode",m:9};
-  if(new RegExp(XP+"(?:(?:activate|start|enter|go to|go into|switch to|turn on|open|begin|launch|engage|run|show me|enable) (?:the |my )?)?"+SP+"$").test(n))return{k:"xrmode",m:10};
   if(XR.on&&new RegExp(XP+"(?:next|change|switch|cycle) (?:the )?(?:filter|mode|view)$").test(n))return{k:"xrmode",m:"next"};
   if(XR.on&&new RegExp(XP+"(?:back to |switch to |go to )?x[ -]?ray(?: mode| filter| view)?$").test(n))return{k:"xrmode",m:0};
   if(XR.on&&new RegExp("^(?:(?:exit|stop|leave|close|end|turn off|disable|cancel|back|go back|hide|dismiss|tutup)(?: the)?(?: "+XR_+")?(?: mode| scanner| scan| vision| view)?)$").test(n))return{k:"xrayoff"};
@@ -9193,6 +9276,7 @@ function fixHeard(t){
 var PTT={on:false,rel:false,holding:false};
 function startListen(quiet,retry,ptt){
   if(PARTY.on){partyStop();return}
+  if(BEAT.on&&!ptt&&!quiet&&!retry){beatStop();return}
   if(!SR){add("e","This browser has no speech recognition. Open it in Safari, or type instead.");return}
   if(busy)return;
   if(!retry){PTT.on=!!ptt;PTT.rel=false}
