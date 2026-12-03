@@ -577,13 +577,6 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 
 /* v9.85 */
 .mci{max-height:0;opacity:0;overflow:hidden;text-align:center;padding:0 22px;margin:0;transition:opacity .9s ease,max-height .9s ease,margin .9s ease;pointer-events:none}
-.qch{position:relative;height:0;z-index:5}
-.qch i{position:absolute;left:50%;top:-13px;width:84px;height:26px;transform:translateX(-50%);touch-action:none;-webkit-tap-highlight-color:transparent}
-.qch i::after{content:"";position:absolute;left:50%;top:11px;width:34px;height:3px;margin-left:-17px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(214,226,228,.55),transparent)}
-#qc{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translate(-50%,16px);display:flex;gap:6px;padding:7px;border:1px solid rgba(214,226,228,.22);border-radius:18px;background:rgba(8,12,13,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:40}
-#qc.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
-#qc button{font:500 8px "Michroma","Eurostile",sans-serif;letter-spacing:.2em;color:#dfe9ea;background:rgba(255,255,255,.04);border:1px solid rgba(214,226,228,.18);border-radius:12px;padding:13px 11px;min-width:64px;-webkit-tap-highlight-color:transparent}
-#qc button:active{background:rgba(0,210,190,.18);border-color:var(--c)}
 #lcard{position:fixed;inset:0;z-index:9100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(3,8,9,.97);opacity:0;pointer-events:none;transition:opacity .35s ease}
 #lcard.on{opacity:1;pointer-events:auto}
 #lcard img{max-width:80vw;max-height:64vh;border:1px solid rgba(214,226,228,.2);box-shadow:0 0 50px rgba(0,210,190,.12)}
@@ -668,14 +661,12 @@ body.mnm .qrow{margin-left:0;justify-content:center}
     <div class="lbtns"><button type="button" id="lHome">SAVE AS HOME</button><button type="button" id="lWork">SAVE AS WORK</button></div>
   </div>
 </div>
-<div class="qch" id="qch"><i></i></div>
 <form class="bar" id="form">
   <button type="button" class="eyes" id="eyesBtn">EYES</button><input type="file" id="imgPick" accept="image/jpeg,image/png,image/webp" style="display:none">
   <input id="txt" type="text" placeholder="Message Jarvis" autocomplete="off" autocapitalize="sentences" enterkeyhint="send">
   <button type="submit">SEND</button>
 </form>
 
-<div id="qc"><button type="button" data-q="beat" id="qcB">BEAT</button><button type="button" data-q="pep">PEPATAH</button><button type="button" data-q="rec">RECAP</button><button type="button" data-q="scan">SCAN</button></div>
 <div id="lcard"><img id="lcImg" alt=""><div class="lcb"><button type="button" id="lcStyle">STYLE</button><button type="button" id="lcSave">SAVE</button><button type="button" id="lcClose">CLOSE</button></div><div class="lcm" id="lcMsg"></div></div>
 <div class="sheet" id="sheet">
   <h2>CONFIG</h2>
@@ -1534,7 +1525,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.93";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.94";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -2079,18 +2070,6 @@ function cardIntent(raw){
   lcOpen(txt.replace(/^["“]|["”]$/g,""),"Juzzthin","");
   return LT("Card ready, Sir. Tap SAVE to keep it, or STYLE to change the look.","Kad sedia, Tuan. Ketik SAVE untuk simpan, atau STYLE untuk tukar gaya.")
 }
-/* quick controls */
-var QC={t:0};
-function qcOpen(on){var e=$("qc");if(!e)return;clearTimeout(QC.t);if(on){var b=$("qcB");if(b)b.textContent=BEAT.on?"STOP BEAT":"BEAT";e.classList.add("on");QC.t=setTimeout(function(){e.classList.remove("on")},9000)}else e.classList.remove("on")}
-function qcSay(t){$("txt").value=t;$("form").dispatchEvent(new Event("submit",{cancelable:true}))}
-(function(){
-  var h=document.querySelector("#qch i"),sy=0,st=0;if(!h)return;
-  h.addEventListener("pointerdown",function(e){sy=e.clientY;st=Date.now();try{h.setPointerCapture(e.pointerId)}catch(x){}});
-  h.addEventListener("pointerup",function(e){var dy=e.clientY-sy;if(dy<-10||(Math.abs(dy)<8&&Date.now()-st<500))qcOpen(!$("qc").classList.contains("on"))});
-  $("qc").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b)return;var q=b.getAttribute("data-q");qcOpen(false);
-    qcSay(q==="beat"?(BEAT.on?"stop the beat":"start a beat"):q==="pep"?"pepatah hari ini":q==="rec"?"what did i miss":"x ray")});
-  document.addEventListener("pointerdown",function(e){var q=$("qc");if(q.classList.contains("on")&&!(e.target.closest&&e.target.closest("#qc,#qch")))qcOpen(false)},true)
-})();
 /* time-of-day tint */
 function tHsl(hex){var n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,s=0,h=0,d=mx-mn;if(d){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s*100,l*100]}
 function tHex(h,s,l){h=((h%360)+360)%360;s/=100;l/=100;var a=s*Math.min(l,1-l),f=function(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c)},r=f(0),g=f(8),b=f(4);return"#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
@@ -2245,6 +2224,100 @@ function hv93Intent(n){
   if(/^(?:stop|end|cancel|exit|leave)(?: the)? orbit(?:ing)?$/.test(s))return{k:"orbitoff"};
   m=s.match(/^(?:orbit|circle|fly around|hover over|hover above|orbit around|go into orbit around|go into orbit over)(?: around| over)?(?: the)? ([a-z][a-z \-]{1,28})$/);
   if(m&&!/^(?:sun|moon|earth|mars|venus|jupiter|saturn|mercury|uranus|neptune|pluto|planet|planets|workspace|orbs?)$/.test(m[1].trim())){var p=null;try{p=hcFind(m[1])}catch(e){}if(p)return{k:"orbit",p:p,name:m[1].trim()}}
+  return null
+}
+
+/* ---------- v9.94: holo weather layer ---------- */
+var WL={cache:{},sd:null};
+function wlSeeds(){if(WL.sd)return;var rn=solRng(940),n=260*4,a=new Float32Array(n),i;for(i=0;i<n;i++)a[i]=rn();WL.sd=a}
+function wlFetch(la,lo){
+  var key=la.toFixed(1)+","+lo.toFixed(1),c=WL.cache[key];if(c&&Date.now()-c.ts<600000)return Promise.resolve(c);
+  return withTO(fetch("https://api.open-meteo.com/v1/forecast?latitude="+la.toFixed(3)+"&longitude="+lo.toFixed(3)+"&current=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day&timezone=auto").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}),7000).then(function(j){
+    var c=j&&j.current;if(!c||typeof c.temperature_2m!=="number")throw new Error("no data");
+    var o={t:Math.round(c.temperature_2m),pr:+(c.precipitation||0),code:c.weather_code,kind:wxKind(c.weather_code),cl:c.cloud_cover||0,ws:Math.round(c.wind_speed_10m||0),wd:c.wind_direction_10m||0,day:c.is_day!==0,ts:Date.now()};
+    WL.cache[key]=o;return o})
+}
+function wlNearest(la,lo){var best=null,bd=1e9;HG.city.forEach(function(c){var d=hcDist(la,lo,c.lat,c.lon);if(d<bd){bd=d;best=c}});return best&&bd<600?best.n:null}
+function wlGo(p,name){
+  hcOpen(true);hcInit();var la,lo,nm,id;
+  if(p){
+    if(p.t==="city"){la=p.c.lat;lo=p.c.lon}else if(p.t==="ctry"){la=p.k.lat;lo=p.k.lon}else{la=p.r[0];lo=p.r[1]}
+    hcPlace(p,false);nm=hcTitle(name||"")
+  }else if(HG.on&&HG.mode==="place"&&HG.zoom>=1.4){
+    la=HG.lat*180/Math.PI;lo=HG.lon*180/Math.PI;lo=((lo%360)+540)%360-180;
+    nm=wlNearest(la,lo)||(Math.abs(la).toFixed(1)+(la<0?"S ":"N ")+Math.abs(lo).toFixed(1)+(lo<0?"W":"E"))
+  }else{var k=HG.city[0];la=k.lat;lo=k.lon;hcPlace({t:"city",c:k},false);nm=k.n}
+  id=HG.cmd;HG.wl={id:id,lat:la,lon:lo,name:nm,t0:performance.now(),d:null,t1:0};HG.qb=null;wlSeeds();
+  hcCap("a","WEATHER LAYER · "+nm.toUpperCase()+" · SCANNING");
+  Promise.all([wlFetch(la,lo).then(function(d){return d},function(){return null}),new Promise(function(r){setTimeout(r,1400)})]).then(function(a){
+    var d=a[0];if(!HG.on||!HG.wl||HG.wl.id!==id)return;
+    if(!d){HG.wl=null;hcCap("a","WEATHER UNAVAILABLE");reply(LT("I cannot reach the weather service right now, Sir.","Saya tidak dapat menghubungi perkhidmatan cuaca sekarang, Tuan."));return}
+    HG.wl.d=d;HG.wl.t1=performance.now();
+    var ds=wxDesc(d,"en"),dm=wxDesc(d,"ms");
+    hcCap("a","WEATHER · "+nm.toUpperCase()+" · "+ds.toUpperCase()+" · "+d.t+"°C");
+    hcPan([{k:"SKY",id:"w1",v:d.t+"°C",s:ds},{k:"RAIN",id:"w2",v:d.pr.toFixed(1)+" mm",s:d.pr>0?"falling now":"none right now"},{k:"WIND",id:"w3",v:d.ws+" km/h",s:"from "+qComp(d.wd)},{k:"CLOUD",id:"w4",v:Math.round(d.cl)+"%",s:d.day?"daytime":"night"}]);
+    var wet=d.pr>0||/^(?:drizzle|rain|storm)$/.test(d.kind);
+    reply(LT("Weather layer on over "+nm+", Sir. "+ds.charAt(0).toUpperCase()+ds.slice(1)+", "+d.t+" degrees, "+(wet?(d.pr>0?d.pr.toFixed(1)+" millimetres of rain, ":"rain in the area, "):"no rain right now, ")+"wind "+d.ws+" kilometres an hour from the "+qCompSay(d.wd)+".","Lapisan cuaca dibuka di "+nm+", Tuan. "+dm.charAt(0).toUpperCase()+dm.slice(1)+", "+d.t+" darjah, "+(wet?"hujan di kawasan ini, ":"tiada hujan sekarang, ")+"angin "+d.ws+" kilometer sejam."))
+  })
+}
+function hcWlDraw(g,t,cx,cy,R,c0,s0,cp,sp,W,H,col){
+  var Wl=HG.wl;if(!Wl||Wl.id!==HG.cmd)return;
+  var D=Math.PI/180,u=(performance.now()-Wl.t0)/1000,d=Wl.d,i,v=hcVecD(Wl.lat,Wl.lon);
+  var xx=v[1]*c0-v[0]*s0,zz=v[0]*c0+v[1]*s0,yy=cp*v[2]-sp*zz,Z=sp*v[2]+cp*zz;if(Z<.08)return;
+  var x0=cx+xx*R,y0=cy-yy*R,rp=R*.17*Math.min(1,.55+Z*.45),fs=Math.round(8+Math.min(3,R/110)),sd=WL.sd;if(!sd)return;
+  g.save();g.lineJoin="round";g.lineCap="round";g.textBaseline="middle";
+  if(!d){
+    var ph=(u*.8)%1;g.strokeStyle="#9ffcf0";g.lineWidth=1.4;g.globalAlpha=(1-ph)*.8;g.beginPath();g.arc(x0,y0,rp*(.2+.8*ph),0,6.2832);g.stroke();
+    g.globalAlpha=.6;g.setLineDash([3,6]);g.lineDashOffset=-u*8;g.beginPath();g.arc(x0,y0,rp,0,6.2832);g.stroke();g.setLineDash([]);g.restore();return}
+  var k=Math.min(1,(performance.now()-Wl.t1)/900),q=LITE?.5:1,tx=Math.sin((d.wd+180)*D),ty=-Math.cos((d.wd+180)*D),sv=.012+d.ws/500,heavy=d.kind==="storm"?1:d.kind==="rain"?.75:d.kind==="drizzle"?.35:(d.pr>0&&d.kind!=="snow"?.3:0);
+  g.save();g.beginPath();g.arc(x0,y0,rp,0,6.2832);g.clip();
+  g.globalAlpha=k*.06;g.fillStyle=d.kind==="storm"?"#8aa0ff":"#7ff3e6";g.fillRect(x0-rp,y0-rp,rp*2,rp*2);
+  var nc=Math.round((3+d.cl/100*12+(heavy>0?4:0))*q),rainy=heavy>0||d.kind==="snow";
+  g.fillStyle=rainy?"#a9bcc6":"#e6f4f5";g.globalAlpha=k*(.045+Math.min(.07,d.cl/1400));
+  for(i=0;i<nc;i++){
+    var a=sd[i*4]*2-1,b=sd[i*4+1]*2-1,sz=(.2+sd[i*4+2]*.2)*rp,px=((a+tx*u*sv*2+1)%2+2)%2-1,py=((b+ty*u*sv*2+1)%2+2)%2-1,X=x0+px*rp,Y=y0+py*rp*.9;
+    g.beginPath();g.arc(X-sz*.5,Y+sz*.1,sz*.6,0,6.2832);g.arc(X,Y-sz*.15,sz*.8,0,6.2832);g.arc(X+sz*.55,Y+sz*.1,sz*.55,0,6.2832);g.fill()}
+  if(heavy>0){
+    var ns=Math.round((22+heavy*66)*q),len=rp*(.12+heavy*.1),sl=Math.max(-.6,Math.min(.6,tx*d.ws/60))*len;
+    g.strokeStyle="#9fe8ff";g.lineWidth=1.1;g.globalAlpha=k*(.4+heavy*.25);g.beginPath();
+    for(i=0;i<ns;i++){var j=(100+i)*4,f=(sd[j+1]+u*(.8+sd[j+2]*.5))%1,y=f*2-1,x=(sd[j]*2-1)*Math.sqrt(Math.max(0,1-y*y))*.97,X2=x0+x*rp,Y2=y0+y*rp;g.moveTo(X2,Y2);g.lineTo(X2+sl,Y2+len)}
+    g.stroke()}
+  else if(d.kind==="snow"){
+    var nn=Math.round(50*q);g.fillStyle="#ffffff";g.globalAlpha=k*.75;g.beginPath();
+    for(i=0;i<nn;i++){var j2=(100+i)*4,f2=(sd[j2+1]+u*(.12+sd[j2+2]*.1))%1,y2=f2*2-1,x2=(sd[j2]*2-1)*Math.sqrt(Math.max(0,1-y2*y2))*.97+Math.sin(u+i)*.03,X3=x0+x2*rp,Y3=y0+y2*rp;g.moveTo(X3+1.6,Y3);g.arc(X3,Y3,1.6,0,6.2832)}
+    g.fill()}
+  else if(d.kind==="fog"){
+    g.strokeStyle="#dff";g.lineWidth=2.2;g.globalAlpha=k*.22;
+    for(i=0;i<6;i++){var y3=-.7+i*.28,hw=Math.sqrt(Math.max(0,1-y3*y3)),o=Math.sin(u*.5+i*1.3)*.12;g.beginPath();g.moveTo(x0+(-hw+o)*rp,y0+y3*rp);g.lineTo(x0+(hw+o)*rp,y0+y3*rp);g.stroke()}}
+  else if(d.kind==="clear"||d.kind==="pcloud"){
+    if(d.day){g.strokeStyle="#ffe3a8";g.lineWidth=1.4;g.globalAlpha=k*.4;for(i=0;i<6;i++){var s1=u*.35+i*1.0472;g.beginPath();g.arc(x0,y0,rp*.7,s1,s1+.5);g.stroke()}}
+    else{g.fillStyle="#fff";for(i=0;i<16;i++){var j3=(100+i)*4;g.globalAlpha=k*(.25+.5*Math.abs(Math.sin(u*(.6+sd[j3+2])+i)));g.beginPath();g.arc(x0+(sd[j3]*2-1)*rp*.85,y0+(sd[j3+1]*2-1)*rp*.85,1.2,0,6.2832);g.fill()}}}
+  if(d.kind==="storm"){
+    var cyc=u%4.2,fl=cyc<.35?1-cyc/.35:0;
+    if(fl>0){var sx=Math.floor(u/4.2)*7.3,bx=x0+Math.sin(sx)*rp*.4,by=y0-rp*.95;
+      g.globalAlpha=fl*.14;g.fillStyle="#cfd8ff";g.fillRect(x0-rp,y0-rp,rp*2,rp*2);
+      g.globalAlpha=fl;g.strokeStyle="#fff6dc";g.lineWidth=1.8;g.beginPath();g.moveTo(bx,by);
+      for(i=1;i<=6;i++)g.lineTo(bx+Math.sin(sx+i*2.1)*rp*.16*(i%2?1:-1),by+i*rp*.3);g.stroke()}}
+  g.restore();
+  g.strokeStyle=col;g.lineWidth=1.2;g.globalAlpha=k*.7;g.setLineDash([3,6]);g.lineDashOffset=-u*8;g.beginPath();g.arc(x0,y0,rp,0,6.2832);g.stroke();g.setLineDash([]);
+  g.font="600 "+fs+"px Michroma,ui-monospace,monospace";g.fillStyle="#e8fffc";g.textAlign="center";
+  var L1=(wxDesc(d,"en")+" · "+d.t+"°C").toUpperCase(),L2="RAIN "+d.pr.toFixed(1)+" MM · CLOUD "+Math.round(d.cl)+"%",L3="WIND "+d.ws+" KM/H "+qComp(d.wd),yt=Math.max(12,y0-rp-12),yb=Math.min(H-40,y0+rp+12);
+  var cl=function(txt,yy2){var tw=g.measureText(txt).width;return Math.max(tw/2+6,Math.min(W-tw/2-6,x0))};
+  g.lineWidth=3;g.strokeStyle="rgba(3,12,12,.9)";g.globalAlpha=k*.95;g.strokeText(L1,cl(L1),yt);g.fillText(L1,cl(L1),yt);
+  g.font="500 "+(fs-1)+"px Michroma,ui-monospace,monospace";g.globalAlpha=k*.8;g.strokeText(L2,cl(L2),yb);g.fillText(L2,cl(L2),yb);
+  var tw3=g.measureText(L3).width,wx3=Math.max((tw3+22)/2+6,Math.min(W-(tw3+22)/2-6,x0)),wy=yb+fs+7;
+  g.strokeText(L3,wx3+11,wy);g.fillText(L3,wx3+11,wy);g.lineWidth=1.4;
+  var ax=wx3-tw3/2-2,al=7,vx=tx*al,vy=ty*al;g.strokeStyle="#9ffcf0";g.lineWidth=1.4;g.globalAlpha=k*.9;g.beginPath();g.moveTo(ax-vx,wy-vy);g.lineTo(ax+vx,wy+vy);
+  g.lineTo(ax+vx-(vx*.5-vy*.4),wy+vy-(vy*.5+vx*.4));g.moveTo(ax+vx,wy+vy);g.lineTo(ax+vx-(vx*.5+vy*.4),wy+vy-(vy*.5-vx*.4));g.stroke();
+  g.restore()
+}
+function hv94Intent(n){
+  var s=n.replace(/^(?:hey |yo |ok |okay )?jarvis,? /,"").replace(/^please /,"").replace(/ please$/,"").replace(/,? sir$/,""),m,PL="([a-z][a-z \\-]{1,28})";
+  if(/^(?:(?:hide|remove|clear|stop|turn off|close|switch off)(?: the)?(?: holo(?:graphic)?| globe)? (?:weather|rain|cloud)s?(?: layer| overlay)?|(?:weather|rain) layer off)$/.test(s))return{k:"wxloff"};
+  m=s.match(new RegExp("^(?:(?:show|open|turn on|add|display|bring up|tunjuk)(?: me)?(?: the)? )?(?:holo(?:graphic)? |globe )?(?:weather|rain|cloud)s? (?:layer|overlay)(?: (?:over|in|on|for|at) (?:the )?"+PL+")?$"))
+   ||s.match(new RegExp("^(?:holo(?:graphic)?|globe) (?:weather|rain)(?: (?:over|in|on|for|at) (?:the )?"+PL+")?$"))
+   ||s.match(new RegExp("^(?:show|display)(?: me)?(?: the)? (?:weather|rain) (?:over|in|on|for|at) (?:the )?"+PL+" (?:on|in) (?:the )?(?:globe|hologram|holo)$"));
+  if(m){var nm=(m[1]||"").trim();if(!nm)return{k:"wxl",p:null,name:""};var p=null;try{p=hcFind(nm)}catch(e){}if(p)return{k:"wxl",p:p,name:nm}}
   return null
 }
 /* ---------- v9.87: new phone ---------- */
@@ -8345,7 +8418,7 @@ setTimeout(function(){try{var e=$("pry");if(e)e.addEventListener("click",functio
 setInterval(function(){try{prTick()}catch(x){}},15000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){try{prPaint()}catch(x){}},500)});
 function holoIntent(raw,n){
-  var w=n.split(" ").length;if(w>14)return null;var pri=prayIntent(n);if(pri)return pri;var h93=hv93Intent(n);if(h93)return h93;var lb=gdIntent(n)||labIntent(n);if(lb)return lb;
+  var w=n.split(" ").length;if(w>14)return null;var pri=prayIntent(n);if(pri)return pri;var h93=hv93Intent(n)||hv94Intent(n);if(h93)return h93;var lb=gdIntent(n)||labIntent(n);if(lb)return lb;
   var sk=skyIntent(n);if(sk)return sk;
   var so=solIntent(n);if(so)return so;
   var ob=orbIntent(n);if(ob)return ob;
@@ -8443,6 +8516,8 @@ function holoRun(h){
   if(h.k==="galaxy"){galOpen(true);return}
   if(h.k==="orbit"){hcOrbitGo(h.p,h.name);return}
   if(h.k==="orbitoff"){if(HG.orb){HG.orb=null;HG.tgt=null;reply(LT("Orbit stopped, Sir.","Orbit dihentikan, Tuan."))}else reply(LT("I am not orbiting anything.","Saya tidak mengorbit apa-apa."));return}
+  if(h.k==="wxl"){wlGo(h.p,h.name);return}
+  if(h.k==="wxloff"){if(HG.wl){HG.wl=null;reply(LT("Weather layer off, Sir.","Lapisan cuaca ditutup, Tuan."))}else reply(LT("The weather layer is not on.","Lapisan cuaca tidak dibuka."));return}
   if(h.k==="orbarr"){orbArrange();return}
   if(h.k==="orbopen"){if(ORB.sel)orbOpenAct(ORB.sel);else reply(LLs("Select an orb first, then say open it.","Pilih orb dahulu."));return}
   if(h.k==="orbsel"){if(!(HG.on&&HG.mode==="orbs")){hcOpen(true);orbsOpen(false)}if(h.open){ORB.sel=h.id;orbOpenAct(h.id)}else orbSelect(h.id,true);return}
@@ -8556,7 +8631,7 @@ function hcOpen(quiet){
   HG.last=performance.now();HG.t0=HG.last;cancelAnimationFrame(HG.raf);HG.raf=requestAnimationFrame(hcFrame);
 }
 function hcClose(){
-  if(!HG.on)return;if(HG.desk)dkOff(true);lvOff();HG.orb=null;HG.qb=null;HG.on=false;holoLive=false;HG.cmd++;cancelAnimationFrame(HG.raf);clearTimeout(HG.stg);if(HG.ar)hcAr(false);
+  if(!HG.on)return;if(HG.desk)dkOff(true);lvOff();HG.orb=null;HG.qb=null;HG.wl=null;HG.on=false;holoLive=false;HG.cmd++;cancelAnimationFrame(HG.raf);clearTimeout(HG.stg);if(HG.ar)hcAr(false);
   document.body.classList.remove("holoOn");$("holo").classList.remove("on");hcPan([]);ORB.sel=null;ORB.grab=null;ORB.drag=null;if(typeof skyGyOff==="function"){SKY.gy=0;skyGyOff()}
 }
 /* ---- render ---- */
@@ -8706,6 +8781,7 @@ function hcFrame(ts){
   if(HG.lv&&HG.mode==="place")hcLvDraw(g,t,cx,cy,R,c0,s0,cp,sp,W,H,pl,fsz,col);
   if(HG.qb&&HG.mode==="place")hcQiblaDraw(g,t,cx,cy,R,c0,s0,cp,sp,W,H,pl,fsz,col);
   if(HG.orb&&HG.mode==="place")hcOrbDraw(g,t,cx,cy,R,c0,s0,cp,sp,col);
+  if(HG.wl&&HG.mode==="place")hcWlDraw(g,t,cx,cy,R,c0,s0,cp,sp,W,H,col);
   if(TUNE.links&&!HG.ar&&HG.mode!=="tower"&&HG.mode!=="galaxy"&&!HG.desk)tuneLinks(g,ts,t,cx,cy,R,c0,s0,cp,sp);
   g.globalAlpha=1;
   if(HG.ar&&HG.hands.length){
