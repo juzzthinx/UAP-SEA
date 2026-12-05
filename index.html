@@ -455,6 +455,16 @@ body.nofx #holo::after,body.nofx .hsw{display:none}body.nofx #hc{animation:none}
 .gc{min-height:50px;padding:7px 9px}.gc b{font-size:14px;margin-top:3px}.gc span{font-size:10px}
 .od{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6b7f82}.od.on{background:#38e07b;box-shadow:0 0 6px #38e07b}.od.br{background:#f5c542}
 body.holoOn>*:not(#holo){visibility:hidden!important}
+/* v9.96 reply actions */
+#log .m.a{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#log .m.a.raOn{background:rgba(46,230,214,.07);border-radius:6px}
+#rab{position:fixed;z-index:70;display:none;gap:6px;padding:7px;border:1px solid var(--c);border-radius:999px;background:rgba(6,18,20,.95);box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#rab.on{display:flex;animation:rabIn .18s ease both}
+@keyframes rabIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+#rab button{border:0;background:rgba(46,230,214,.1);color:var(--c);border-radius:999px;font:600 8px/1 "Michroma",ui-monospace,sans-serif;letter-spacing:.12em;padding:10px 12px;-webkit-tap-highlight-color:transparent}
+#rab button:active{background:var(--c);color:var(--on)}
+#rab .rt{padding:10px 14px;font:600 8px/1 "Michroma",ui-monospace,sans-serif;letter-spacing:.12em;color:var(--c)}
+
 /* v9.95 tonight list + holo colours */
 .htop b{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #holo.hth-silver:not(.ar){background:radial-gradient(ellipse at 50% 40%,rgba(58,64,66,.55),rgba(2,6,8,.98) 72%),#020608}
@@ -1552,7 +1562,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.95";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.96";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -2422,6 +2432,78 @@ function hv95Intent(n){
   if(m){var w=m[m.length-1];return{k:"htheme",c:w?MAP[w]:"next"}}
   return null
 }
+
+/* ---------- v9.96: reply actions + voice shortcuts ---------- */
+var RA={tm:0,x:0,y:0,el:null,bar:null};
+function raText(d){var c=d.cloneNode(true);[].forEach.call(c.querySelectorAll("a,button"),function(e){if(e.parentNode)e.parentNode.removeChild(e)});return c.textContent.replace(/\s+/g," ").trim()}
+function raHide(){if(RA.bar)RA.bar.classList.remove("on");if(RA.el){RA.el.classList.remove("raOn");RA.el=null}}
+function raToast(m){var b=RA.bar;b.textContent="";var e=document.createElement("span");e.className="rt";e.textContent=m;b.appendChild(e);setTimeout(raHide,1100)}
+function raCopy(t){
+  var fb=function(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0;top:0;left:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a)};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(fb)}catch(e){}
+  fb();return Promise.resolve()
+}
+function raShow(d){
+  var t=raText(d);if(t.length<2)return;raHide();
+  if(!RA.bar){RA.bar=document.createElement("div");RA.bar.id="rab";document.body.appendChild(RA.bar)}
+  var b=RA.bar;b.textContent="";RA.el=d;d.classList.add("raOn");
+  [["COPY",function(){raCopy(t).then(function(){raToast("COPIED")})}],
+   ["PIN",function(){raToast(memAdd(t.slice(0,200),true)?"PINNED TO MEMORY":"ALREADY PINNED")}],
+   ["CARD",function(){raHide();lcOpen(t,"Juzzthin","")}],
+   ["SHARE",function(){if(navigator.share){raHide();navigator.share({text:t}).catch(function(){})}else raCopy(t).then(function(){raToast("COPIED")})}]
+  ].forEach(function(a){var x=document.createElement("button");x.type="button";x.textContent=a[0];x.addEventListener("click",function(e){e.stopPropagation();a[1]()});b.appendChild(x)});
+  b.classList.add("on");var w=b.offsetWidth,h=b.offsetHeight,x=Math.max(8,Math.min(innerWidth-w-8,RA.x-w/2)),y=RA.y-h-24;if(y<56)y=RA.y+26;
+  b.style.left=x+"px";b.style.top=Math.max(8,Math.min(innerHeight-h-8,y))+"px"
+}
+(function(){
+  var lg=$("log");if(!lg)return;
+  var cancel=function(){if(RA.tm){clearTimeout(RA.tm);RA.tm=0}};
+  lg.addEventListener("pointerdown",function(e){
+    var d=e.target.closest&&e.target.closest(".m.a");if(!d||(e.pointerType==="mouse"&&e.button!==0))return;
+    if(e.target.closest("a,button"))return;
+    RA.x=e.clientX;RA.y=e.clientY;cancel();RA.tm=setTimeout(function(){RA.tm=0;raShow(d)},480)
+  });
+  lg.addEventListener("pointermove",function(e){if(RA.tm&&Math.hypot(e.clientX-RA.x,e.clientY-RA.y)>9)cancel()});
+  ["pointerup","pointercancel","pointerleave"].forEach(function(n){lg.addEventListener(n,cancel)});
+  lg.addEventListener("scroll",function(){cancel();raHide()},{passive:true});
+  lg.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest(".m.a"))e.preventDefault()});
+  document.addEventListener("pointerdown",function(e){if(RA.bar&&RA.bar.classList.contains("on")&&!RA.bar.contains(e.target))raHide()},true)
+})();
+var SC_BAD=/\b(?:forget|delete|erase|wipe|restore|reset|factory|remove all|clear (?:all|everything|memory|chat|history)|send|email|whatsapp|call|pay|buy|sell|trade|transfer|order|book|log ?out|sign ?out|password|api key)\b/i,
+SC_RES=/^(?:stop|yes|no|help|cancel|ok|okay|again|louder|quiet|shorter|jarvis|sir|hello|hi|hey|thanks|thank you)$/;
+function scLoad(){try{var o=JSON.parse(ld("jv_scuts","{}"));return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(e){return{}}}
+function scSave(o){sv("jv_scuts",JSON.stringify(o))}
+function scKey(p){return norm(String(p||"")).replace(/^(?:hey jarvis |yo jarvis |jarvis )/,"").trim()}
+function scMatch(nx){
+  var k=scKey(nx.replace(/ (?:please|sir|tuan)$/,"")),S=scLoad(),e=Object.prototype.hasOwnProperty.call(S,k)?S[k]:null;
+  if(e&&e.c){e.n=(e.n||0)+1;scSave(S);return e.c}return null
+}
+function scIntent(raw,n){
+  var b=String(raw||"").replace(/^\s*(?:hey |ok |okay |yo )?jarvis[\s,.:]*/i,"").trim(),m,ph,cm,S=scLoad(),k,ks;
+  if(/^(?:list|show|read)(?: me)?(?: all)?(?: of)?(?: my| the)?(?: voice)? shortcuts?$|^what shortcuts do i have$|^my shortcuts$/.test(n)){
+    ks=Object.keys(S);
+    if(!ks.length)return LT("You have no shortcuts yet, Sir. Say: when I say drop it, play a boom bap beat at 90.","Belum ada pintasan, Tuan. Sebut: when I say drop it, play a boom bap beat at 90.");
+    return LT("You have "+ks.length+" shortcut"+(ks.length>1?"s":"")+": "+ks.map(function(x){return S[x].p+", which runs "+S[x].c}).join("; ")+".","Anda ada "+ks.length+" pintasan: "+ks.map(function(x){return S[x].p+" untuk "+S[x].c}).join("; ")+".")
+  }
+  if(/^(?:forget|delete|remove|clear) all(?: of)?(?: my)? shortcuts$/.test(n)){scSave({});return LT("All shortcuts cleared, Sir.","Semua pintasan dipadam, Tuan.")}
+  m=n.match(/^(?:forget|delete|remove) (?:the |my )?shortcut (.{2,40})$/);
+  if(m){k=scKey(m[1]);if(Object.prototype.hasOwnProperty.call(S,k)){delete S[k];scSave(S);return LT("Shortcut "+k+" forgotten, Sir.","Pintasan "+k+" dipadam, Tuan.")}return LT("I have no shortcut called "+k+", Sir.","Tiada pintasan bernama "+k+", Tuan.")}
+  if(/^(?:teach|add|make|create|new|set up)(?: me)?(?: a| another)?(?: new)?(?: voice)? shortcuts?$|^how do(?: i| shortcuts)? (?:teach|add|make)?(?: a)? ?shortcuts?(?: work)?$|^what are shortcuts$/.test(n))
+    return LT("Say it like this, Sir: when I say drop it, play a boom bap beat at 90. Then just say drop it anytime. I can also list your shortcuts or forget one.","Sebut begini, Tuan: when I say drop it, play a boom bap beat at 90. Selepas itu sebut drop it bila-bila masa. Saya juga boleh senaraikan atau padam pintasan.");
+  m=b.match(/^(?:when(?:ever)?|if) i (?:say|said|ask|type) ["“']?(.+?)["”']?\s*(?:,|:|;|—|\s-\s|\bthen\b|\byou (?:should|can|will|must)\b|\bplease\b|\bjust\b)+\s*(?:do |run |execute )?(.{3,120})$/i)
+   ||b.match(/^(?:when(?:ever)?|if) i (?:say|ask) ["“']?(.+?)["”']? ((?:start|stop|play|open|show|take|make|set|remind|turn|what|tell|orbit|add|launch|go|read|weather|whats|how|who|where|find|search|navigate|switch|enable|disable|tint|mute|whisper|party|recap|beat|save|hide|close) .{2,110})$/i)
+   ||b.match(/^(?:add|make|save|create|teach)(?: me)?(?: a| another)? (?:new )?(?:voice )?shortcut(?: called| named| for)? ["“']?(.+?)["”']?\s*(?:,|:|=|\bto\b|\bthat\b|\bdoes\b|\bmeans?\b|\bfor\b)+\s*(?:do |run |execute )?(.{3,120})$/i)
+   ||b.match(/^shortcut ["“']?(.+?)["”']? (?:means|does|is|runs?|:|=) (.{3,120})$/i);
+  if(!m)return null;
+  ph=scKey(m[1]);cm=m[2].replace(/[.!?\s]+$/,"").trim();
+  if(ph.length<2||ph.length>40||ph.split(" ").length>5)return LT("Keep the phrase short, Sir: one to five words.","Pendekkan frasa itu, Tuan: satu hingga lima perkataan.");
+  if(SC_RES.test(ph))return LT("Jarvis already uses that word, Sir. Pick another phrase.","Perkataan itu sudah digunakan Jarvis, Tuan. Pilih frasa lain.");
+  if(SC_BAD.test(cm))return LT("For safety, a shortcut cannot delete, send, call or spend, Sir. Pick a lighter command.","Demi keselamatan, pintasan tidak boleh memadam, menghantar, menelefon atau membelanja, Tuan.");
+  if(scKey(cm)===ph)return LT("The phrase and the command are the same, Sir.","Frasa dan arahan sama, Tuan.");
+  if(Object.keys(S).length>=30&&!Object.prototype.hasOwnProperty.call(S,ph))return LT("You have 30 shortcuts already, Sir. Forget one first.","Anda sudah ada 30 pintasan, Tuan. Padam satu dahulu.");
+  S[ph]={p:ph,c:cm,n:0,t:Date.now()};scSave(S);
+  return LT("Shortcut saved, Sir. Say "+ph+" and I will run: "+cm+".","Pintasan disimpan, Tuan. Sebut "+ph+" dan saya akan jalankan: "+cm+".")
+}
 /* ---------- v9.87: new phone ---------- */
 var PHONE_RE=/^(?:(?:how (?:do i|can i|to) )?(?:move|transfer|switch|migrate)(?: jarvis| everything| my data)?(?: over)? to (?:a |my )?new (?:phone|iphone|device)|new phone|i got a new (?:phone|iphone)|pindah (?:ke )?(?:telefon|phone) baru)(?: jarvis| sir| tuan)*$/;
 function phoneMoveText(){return"Moving to a new phone is simple, Sir. One, open Settings here and tap SHARE BACKUP, then AirDrop it to the new phone. Two, on the new phone open my link, add it to the Home Screen, and open it from that icon. Three, in Settings tap RESTORE FROM FILE and pick the backup. I will read back what was restored so you can compare with this phone. Keep this phone untouched until it matches."}
@@ -2926,6 +3008,7 @@ function special(text){
   if(PEP_RE.test(n))return{sync:R(pepText(false))};
   var bpr=bpIntent(n);if(bpr)return{sync:R(bpr)};
   var cdr=cardIntent(raw);if(cdr)return{sync:R(cdr)};
+  var scr=scIntent(raw,n);if(scr)return{sync:R(scr)};
   var tnm=n.match(/^(?:turn |switch )?(?:the )?(?:time )?tint (on|off)$|^turn (on|off) (?:the )?(?:time )?tint$/);
   if(tnm){var on=(tnm[1]||tnm[2])==="on";sv("jv_tint",on?"1":"0");tintApply();return{sync:R(on?"Time tint on, Sir. The teal will shift gently through the day.":"Time tint off. The teal is fixed again.")}}
   var cI=calcIntent(raw,n);if(cI)return cI.fx?{fx:cI.fx}:{sync:R(cI.t)};
@@ -9454,6 +9537,7 @@ function send(text){
     conv.miss=0;
   }
   var nx=norm(text);
+  try{var scx=scMatch(nx);if(scx){text=scx;nx=norm(text)}}catch(e){}
   if(/^(?:say (?:that |it )?again|say it once more|repeat (?:that|it|yourself)|again|one more time|once more|ulang(?: semula)?|cakap lagi|sekali lagi)(?: please| sir| jarvis| tuan)*$/.test(nx)){
     curK=userLang(text);add("u",text);
     var la=null,qi;for(qi=hist.length-1;qi>=0;qi--)if(hist[qi].role==="assistant"&&hist[qi].content){la=hist[qi].content;break}
