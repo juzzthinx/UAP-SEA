@@ -4296,7 +4296,7 @@ var TPART={
   bridge:{lon:.28,lat:.08,zoom:2.5,fy:172},
   top:{lon:.7,lat:.14,zoom:2.3,fy:392},
   base:{lon:.9,lat:.42,zoom:1.7,fy:24},
-  kl:{lon:.55,lat:.1,zoom:1.3,fy:250}
+  kl:{lon:.55,lat:.1,zoom:1.25,fy:238}
 };
 function twH(n){var v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)}
 /* v9.46: live KL weather for the hologram (Open-Meteo, same source as the rest of Jarvis) */
@@ -4307,56 +4307,72 @@ function twWxLoad(){
     var c=j&&j.current;if(c&&typeof c.weather_code==="number")TW.wx={code:c.weather_code,day:c.is_day,wind:c.wind_speed_10m||0,cloud:c.cloud_cover||0,t:Math.round(c.temperature_2m)};else TW.wxT=n-480000
   }).catch(function(){TW.wxT=n-480000});
 }
-/* v9.97: Menara Kuala Lumpur, realistic profile on its hill (421 m, observation deck 276 m, pod roof 336.5 m); hill and placement stylised */
+/* v9.97: Menara Kuala Lumpur, lotus pod, scalloped tiers, gold cap and lattice antenna; hill and placement stylised */
 function twLr(L,y){for(var j=0;j<L.length-1;j++){if(y<=L[j+1][0])return L[j][1]+(L[j+1][1]-L[j][1])*(y-L[j][0])/(L[j+1][0]-L[j][0])}return L[L.length-1][1]}
 function twKlTower(g,col,W,H,part,q,t){
   var kx=part==="kl"?0:-318,kz=part==="kl"?0:-205,y0=40,P=new Path2D(),PA=new Path2D(),PR=new Path2D(),PH=new Path2D(),PW=new Path2D(),i,j,k,y,n=q>=2?10:q?14:18,nm=q>=2?6:8,dr=[],lbl=part==="all",full=part==="kl";
   for(i=0;i<nm;i++)dr.push([Math.cos(i/nm*6.2832+.4),Math.sin(i/nm*6.2832+.4)]);
-  var sh=[[0,9.4],[40,8.0],[120,6.8],[200,5.8],[235,5.2],[270,4.9]],
-      pod=[[270,4.9],[273,6.2],[279,11.5],[284,15.2],[288,16.4],[298,16.4],[302,14.6],[309,12.6],[315,10.2],[322,9.2],[326,9.6],[331,7.4],[336.5,4.6]],
-      bs=[[0,21],[5,19],[10,14],[14,11],[18,9.4]],hl=[[0,98],[9,84],[18,70],[27,56],[35,44],[40,32]];
+  var sh=[[0,9.4],[40,8.0],[120,6.8],[200,5.8],[240,5.2],[262,4.9]],
+      lot=[[262,4.9],[264,7],[267,10],[271,12.6],[276,14.4]],
+      tier=[[276,14.4],[279,15.8],[284,16.4],[290,16.2],[296,14.8],[300,12.4],[303,9.6]],
+      cap=[[303,9.6],[304.5,8.8],[308,6.8],[311,3.8]],
+      bs=[[0,21],[5,19],[10,14],[14,11],[18,9.4]],hl=[[0,98],[9,84],[18,70],[27,56],[35,44],[40,32]],
+      PG=new Path2D(),PL=new Path2D();
   /* Bukit Nanas */
   hl.forEach(function(r){twDisc(PH,kx,r[0],kz,r[1],q>=2?24:36)});
   for(k=0;k<8;k++){var ha=k/8*6.2832+.2,hc=Math.cos(ha),hs2=Math.sin(ha);for(i=0;i<hl.length-1;i++)twLine(PH,kx+hc*hl[i][1],hl[i][0],kz+hs2*hl[i][1],kx+hc*hl[i+1][1],hl[i+1][0],kz+hs2*hl[i+1][1])}
   /* base building */
   bs.forEach(function(r){twDisc(P,kx,y0+r[0],kz,r[1],n)});
   dr.forEach(function(d,di){if(di%2&&q>=2)return;for(i=0;i<bs.length-1;i++)twLine(P,kx+d[0]*bs[i][1],y0+bs[i][0],kz+d[1]*bs[i][1],kx+d[0]*bs[i+1][1],y0+bs[i+1][0],kz+d[1]*bs[i+1][1])});
-  /* shaft: slim taper, floor rings, flutes */
-  for(y=18;y<=270;y+=(q>=2?27:q?18:13.5))twDisc(P,kx,y0+y,kz,twLr(sh,y),n);
+  /* fluted shaft */
+  for(y=18;y<=262;y+=(q>=2?27:q?18:13.5))twDisc(P,kx,y0+y,kz,twLr(sh,y),n);
   dr.forEach(function(d,di){if(di%2&&q>=1)return;for(i=0;i<sh.length-1;i++)twLine(P,kx+d[0]*sh[i][1],y0+sh[i][0],kz+d[1]*sh[i][1],kx+d[0]*sh[i+1][1],y0+sh[i+1][0],kz+d[1]*sh[i+1][1])});
-  /* pod: flared underside, drum, shoulders, roof */
-  pod.forEach(function(r){twDisc(P,kx,y0+r[0],kz,r[1],n)});
-  twDisc(P,kx,y0+293,kz,16.4,n);twDisc(P,kx,y0+319,kz,9.4,n);
-  dr.forEach(function(d){for(i=0;i<pod.length-1;i++)twLine(P,kx+d[0]*pod[i][1],y0+pod[i][0],kz+d[1]*pod[i][1],kx+d[0]*pod[i+1][1],y0+pod[i+1][0],kz+d[1]*pod[i+1][1])});
-  twDisc(PA,kx,y0+288,kz,16.4,n+6);twDisc(PA,kx,y0+298,kz,16.4,n+6);twDisc(PA,kx,y0+336.5,kz,4.6,10);twDisc(PA,kx,y0+276,kz,8.5,n);
+  /* lotus petal bowl under the pod: rings plus pointed petals */
+  lot.forEach(function(r){twDisc(P,kx,y0+r[0],kz,r[1],n+4)});
+  var np=q>=2?8:q?11:14;
+  for(i=0;i<np;i++){var pa=i/np*6.2832,pw=3.14/np;
+    twLine(PL,kx+Math.cos(pa)*5.2,y0+263,kz+Math.sin(pa)*5.2,kx+Math.cos(pa-pw)*14.4,y0+276,kz+Math.sin(pa-pw)*14.4);
+    twLine(PL,kx+Math.cos(pa)*5.2,y0+263,kz+Math.sin(pa)*5.2,kx+Math.cos(pa+pw)*14.4,y0+276,kz+Math.sin(pa+pw)*14.4);
+    twLine(PL,kx+Math.cos(pa)*8.6,y0+267,kz+Math.sin(pa)*8.6,kx+Math.cos(pa)*14.4,y0+276,kz+Math.sin(pa)*14.4)}
+  /* observation bowl: stacked scalloped tiers with lip rims */
+  tier.forEach(function(r){twDisc(P,kx,y0+r[0],kz,r[1],n+6)});
+  [279,284,290,296].forEach(function(yy){twDisc(PA,kx,y0+yy,kz,twLr(tier,yy)+.8,n+8)});
+  var ns=q>=2?14:q?20:26;
+  for(i=0;i<ns;i++){var sa=i/ns*6.2832;for(j=0;j<3;j++){var y1=[279,284,290][j],y2=[284,290,296][j],r1=twLr(tier,y1)+.8,r2=twLr(tier,y2)+.8;twLine(P,kx+Math.cos(sa)*r1,y0+y1,kz+Math.sin(sa)*r1,kx+Math.cos(sa+.12)*r2,y0+y2,kz+Math.sin(sa+.12)*r2)}}
+  twDisc(PA,kx,y0+276,kz,8.5,n);
+  /* gold cap dome */
+  cap.forEach(function(r){twDisc(PG,kx,y0+r[0],kz,r[1],n+4)});twDisc(PG,kx,y0+304.5,kz,10.2,n+6);
+  dr.forEach(function(d){for(i=0;i<cap.length-1;i++)twLine(PG,kx+d[0]*cap[i][1],y0+cap[i][0],kz+d[1]*cap[i][1],kx+d[0]*cap[i+1][1],y0+cap[i+1][0],kz+d[1]*cap[i+1][1])});
   /* Sky Box */
   var bxc=kx+19,byc=y0+300,bh=2.4,cx3=[-1,1];
   cx3.forEach(function(a1){cx3.forEach(function(b1){twLine(PA,bxc+a1*bh,byc-bh,kz+b1*bh,bxc+a1*bh,byc+bh,kz+b1*bh);twLine(PA,bxc-bh,byc+a1*bh,kz+b1*bh,bxc+bh,byc+a1*bh,kz+b1*bh);twLine(PA,bxc+a1*bh,byc+b1*bh,kz-bh,bxc+a1*bh,byc+b1*bh,kz+bh)})});
-  twLine(PA,kx+16,byc,kz,bxc-bh,byc,kz);
-  /* antenna: tripod lattice, platforms, banded mast */
+  twLine(PA,kx+13,byc,kz,bxc-bh,byc,kz);
+  /* antenna: gold tube, lattice tripod, platforms, banded mast */
   var legs=[],la,lr0=3.4,lr1=1.9;for(i=0;i<3;i++){la=i*2.0944+1.57;legs.push([Math.cos(la),Math.sin(la)])}
-  twDisc(PA,kx,y0+342,kz,3.4,10);twDisc(PA,kx,y0+372,kz,3.4,10);twDisc(PA,kx,y0+380,kz,2.4,8);
-  for(y=342;y<372;y+=10){var ra0=lr0+(lr1-lr0)*(y-342)/30,ra1=lr0+(lr1-lr0)*(y+10-342)/30;
-    for(i=0;i<3;i++){var A=legs[i],Bq=legs[(i+1)%3];twLine(PA,kx+A[0]*ra0,y0+y,kz+A[1]*ra0,kx+A[0]*ra1,y0+y+10,kz+A[1]*ra1);twLine(PA,kx+A[0]*ra0,y0+y,kz+A[1]*ra0,kx+Bq[0]*ra1,y0+y+10,kz+Bq[1]*ra1);twLine(PA,kx+Bq[0]*ra0,y0+y,kz+Bq[1]*ra0,kx+A[0]*ra1,y0+y+10,kz+A[1]*ra1)}}
-  twLine(PA,kx,y0+372,kz,kx,y0+421,kz);
-  [[376,384],[392,400],[408,416]].forEach(function(sg2){twLine(PR,kx,y0+sg2[0],kz,kx,y0+sg2[1],kz)});
+  twDisc(PG,kx,y0+311,kz,3.4,10);twDisc(PG,kx,y0+322,kz,3.0,10);twDisc(PG,kx,y0+332,kz,3.4,10);
+  twLine(PG,kx-3.2,y0+311,kz,kx-3,y0+332,kz);twLine(PG,kx+3.2,y0+311,kz,kx+3,y0+332,kz);twLine(PG,kx,y0+311,kz-3.2,kx,y0+332,kz-3);twLine(PG,kx,y0+311,kz+3.2,kx,y0+332,kz+3);
+  twDisc(PG,kx,y0+356,kz,2.8,10);twDisc(PG,kx,y0+380,kz,2.4,8);
+  for(y=332;y<380;y+=12){var ra0=lr0+(lr1-lr0)*(y-332)/48,ra1=lr0+(lr1-lr0)*(y+12-332)/48;
+    for(i=0;i<3;i++){var A=legs[i],Bq=legs[(i+1)%3];twLine(PG,kx+A[0]*ra0,y0+y,kz+A[1]*ra0,kx+A[0]*ra1,y0+y+12,kz+A[1]*ra1);twLine(PG,kx+A[0]*ra0,y0+y,kz+A[1]*ra0,kx+Bq[0]*ra1,y0+y+12,kz+Bq[1]*ra1);twLine(PG,kx+Bq[0]*ra0,y0+y,kz+Bq[1]*ra0,kx+A[0]*ra1,y0+y+12,kz+A[1]*ra1)}}
+  twLine(PA,kx,y0+380,kz,kx,y0+421,kz);
+  [[384,391],[397,404],[410,417]].forEach(function(sg2){twLine(PR,kx,y0+sg2[0],kz,kx,y0+sg2[1],kz)});
   [392,404,414].forEach(function(yy){twDisc(PA,kx,y0+yy,kz,1.5,6)});
   /* lit windows on the drum */
-  twP(kx,y0+293,kz);var zc=TW.z,wn=q>=2?10:q?14:18;
-  for(j=0;j<wn;j++){var wa=j/wn*6.2832+.3,ws=twH(j*3.1+Math.floor(t*.7+j*.37)*5.3);if(ws<.3)continue;twP(kx+Math.cos(wa)*16.6,y0+(j%2?291:295),kz+Math.sin(wa)*16.6);if(TW.z<zc)continue;PW.rect(TW.sx-1,TW.sy-1,2,2)}
+  twP(kx,y0+290,kz);var zc=TW.z,wn=q>=2?12:q?18:24;
+  for(j=0;j<wn;j++){var wa=j/wn*6.2832+.3,ws=twH(j*3.1+Math.floor(t*.7+j*.37)*5.3);if(ws<.3)continue;twP(kx+Math.cos(wa)*17.2,y0+[281,286,292][j%3],kz+Math.sin(wa)*17.2);if(TW.z<zc)continue;PW.rect(TW.sx-1,TW.sy-1,2,2)}
   g.strokeStyle=col;g.lineWidth=.8;g.globalAlpha=.2;g.stroke(PH);
   g.lineWidth=.9;g.globalAlpha=.5;g.stroke(P);
   g.strokeStyle="#e8fffc";g.lineWidth=1;g.globalAlpha=.72;g.stroke(PA);
-  g.strokeStyle="#ff6a82";g.lineWidth=2.2;g.globalAlpha=.6;g.stroke(PR);
+  g.strokeStyle=hthC("#ffd79a");g.lineWidth=1;g.globalAlpha=.8;g.stroke(PG);g.strokeStyle="#ff6a82";g.lineWidth=2.2;g.globalAlpha=.6;g.stroke(PR);g.strokeStyle=col;g.lineWidth=.8;g.globalAlpha=.55;g.stroke(PL);
   g.fillStyle="#e8fffc";g.globalAlpha=.8;g.fill(PW);
-  twP(kx,y0+293,kz);TW.klp={x:TW.sx,y:TW.sy};
+  twP(kx,y0+290,kz);TW.klp={x:TW.sx,y:TW.sy};
   twP(kx,y0+421,kz);var lx=TW.sx,ly=TW.sy,bl=(t*.8)%1;
   g.globalAlpha=1-bl;g.strokeStyle="#ff5470";g.lineWidth=1;g.beginPath();g.arc(lx,ly,2+bl*8,0,6.2832);g.stroke();
   g.globalAlpha=.95;g.fillStyle="#ff6a82";g.beginPath();g.arc(lx,ly,1.9,0,6.2832);g.fill();
   var fs2=Math.round(8+Math.min(3,H/320));g.font="500 "+fs2+"px Michroma,ui-monospace,monospace";g.textBaseline="middle";
   if(lbl&&Math.abs(lx-TW.cx)>80*TW.k+18&&lx>10&&lx<W-10){var right=lx>W-120;g.fillStyle=col;g.globalAlpha=.78;g.textAlign=right?"right":"left";g.fillText("KL TOWER",right?lx-8:lx+8,ly);g.globalAlpha=.55;g.fillText("1.0 KM",right?lx-8:lx+8,ly+fs2+3);g.textAlign="left"}
   if(full){
-    var rx=W-14,items=[[y0+421,"ANTENNA TIP","421 M",kx+1.5],[y0+336.5,"POD ROOF","336.5 M",kx+4.6],[y0+300,"SKY BOX","300 M",bxc+bh],[y0+276,"OBSERVATION DECK","276 M",kx+8.5],[y0+20,"BUKIT NANAS","HILL",kx+15]],lastY=-99;
+    var rx=W-14,items=[[y0+421,"ANTENNA TIP","421 M",kx+1.5],[y0+311,"GOLD CAP","ANTENNA BASE",kx+3.8],[y0+300,"SKY BOX","300 M",bxc+bh],[y0+276,"OBSERVATION DECK","276 M",kx+8.5],[y0+20,"BUKIT NANAS","HILL",kx+15]],lastY=-99;
     g.font="600 "+fs2+"px Michroma,ui-monospace,monospace";
     items.forEach(function(it){twP(it[3],it[0],kz);var px=TW.sx,py=TW.sy;if(py-lastY<fs2*2+6&&lastY>-90)py=lastY+fs2*2+6;lastY=py;
       g.globalAlpha=.85;g.strokeStyle="#e8fffc";g.lineWidth=1;g.beginPath();g.moveTo(px,TW.sy);g.lineTo(px+10,py);g.lineTo(rx-118,py);g.stroke();
@@ -4666,7 +4682,7 @@ function hcTowerPanels(part,id){
   var list;
   if(part==="bridge")list=[{k:"DECKS",id:"d",v:"2",s:"floors 41 and 42"},{k:"HEIGHT",id:"h",v:"170 m",s:"above the street"},{k:"SPAN",id:"s",v:"58.4 m",s:"about 750 tonnes"},{k:"BACK",id:"bk",v:"‹ OVERVIEW",s:"both towers",fn:function(){hcTowerPart("all",true)}}];
   else if(part==="base")list=[{k:"PODIUM",id:"pd",v:"Suria KLCC",s:"shopping centre"},{k:"PLAN",id:"pl",v:"8-point star",s:"Islamic geometry"},{k:"TOWERS",id:"tw",v:"2",s:"88 floors each"},{k:"BACK",id:"bk",v:"‹ OVERVIEW",s:"both towers",fn:function(){hcTowerPart("all",true)}}];
-  else if(part==="kl")list=[{k:"HEIGHT",id:"h",v:"421 m",s:"antenna tip"},{k:"OBS. DECK",id:"d",v:"276 m",s:"pod roof 336.5 m"},{k:"OPENED",id:"o",v:"1996",s:"completed 1994"},{k:"BACK",id:"bk",v:"‹ OVERVIEW",s:"both towers",fn:function(){hcTowerPart("all",true)}}];
+  else if(part==="kl")list=[{k:"HEIGHT",id:"h",v:"421 m",s:"antenna tip"},{k:"OBS. DECK",id:"d",v:"276 m",s:"lotus pod · sky box 300 m"},{k:"OPENED",id:"o",v:"1996",s:"completed 1994"},{k:"BACK",id:"bk",v:"‹ OVERVIEW",s:"both towers",fn:function(){hcTowerPart("all",true)}}];
   else if(part==="top")list=[{k:"TIP",id:"sp",v:"451.9 m",s:"spire tip"},{k:"TOP FLOOR",id:"rf",v:"375 m",s:"level 88"},{k:"OBSERVATION",id:"ob",v:"370 m",s:"level 86"},{k:"BACK",id:"bk",v:"‹ OVERVIEW",s:"both towers",fn:function(){hcTowerPart("all",true)}}];
   else list=[{k:"HEIGHT",id:"h",v:"451.9 m",s:"1,483 ft · 88 floors",fn:function(){hcTowerPart("top",true)}},{k:"SKYBRIDGE",id:"b",v:"170 m",s:"floors 41 · 42 · tap",fn:function(){hcTowerPart("bridge",true)}},{k:"OPENED",id:"o",v:"1999",s:"Pelli · tallest 1998–2004"},{k:"KLCC NOW",id:"wx",v:"…",s:hcTime("Asia/Kuala_Lumpur",false)}];
   hcPan(list,false);
@@ -4686,7 +4702,7 @@ function hcTowerPart(part,speak){
     if(part==="bridge"){en="The skybridge. A two storey bridge on floors 41 and 42, 170 meters above the street. It spans 58 meters between the towers and weighs about 750 tonnes.";ms="Jejantas langit. Jambatan dua tingkat di tingkat 41 dan 42, setinggi 170 meter dari jalan. Panjangnya 58 meter dan beratnya kira-kira 750 tan."}
     else if(part==="base"){en="The base. Suria KLCC, the shopping centre, sits at the foot of the towers. Each tower has an eight pointed star plan, drawn from Islamic geometry.";ms="Bahagian bawah. Suria KLCC, pusat membeli-belah, terletak di kaki menara. Setiap menara berpelan bintang lapan penjuru, berasaskan geometri Islam."}
     else if(part==="top"){en="The crown. The top floor is at 375 meters, the observation deck on level 86 is at 370, and the spire takes the towers to 452 meters.";ms="Mahkota menara. Tingkat teratas pada 375 meter, dek tinjauan di tingkat 86 pada 370 meter, dan puncak menjadikan menara 452 meter."}
-    else if(part==="kl"){en="Menara Kuala Lumpur, on Bukit Nanas hill. A 421 meter telecommunications tower, completed in 1994 and opened to the public in 1996. The observation deck is at 276 meters, and the pod roof at 336.";ms="Menara Kuala Lumpur, di atas Bukit Nanas. Menara telekomunikasi setinggi 421 meter, siap pada 1994 dan dibuka kepada orang ramai pada 1996. Dek tinjauan pada 276 meter, dan bumbung pod pada 336 meter."}
+    else if(part==="kl"){en="Menara Kuala Lumpur, on Bukit Nanas hill. A 421 meter telecommunications tower, completed in 1994 and opened to the public in 1996. The observation deck is at 276 meters, in a lotus shaped pod, with the Sky Box at 300.";ms="Menara Kuala Lumpur, di atas Bukit Nanas. Menara telekomunikasi setinggi 421 meter, siap pada 1994 dan dibuka kepada orang ramai pada 1996. Dek tinjauan pada 276 meter, dalam pod berbentuk teratai, dengan Sky Box pada 300 meter."}
     else{
       hcWx(3.1579,101.7116).then(function(w){
         if(id!==HG.cmd)return;
