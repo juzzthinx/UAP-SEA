@@ -1562,7 +1562,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.98";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.99";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -2563,6 +2563,239 @@ function snzChips(it){
       });r.appendChild(b)});
     var lg=$("log");lg.appendChild(r);lg.scrollTop=lg.scrollHeight
   }catch(e){}
+}
+
+/* ---------- v9.99: Malaysia states tour and world clocks ring ---------- */
+var MST={id:0,on:false};
+var MYS=[
+{k:"kl",n:"Kuala Lumpur",c:"Kuala Lumpur",ft:1,la:3.139,lo:101.687,z:8,f:"National capital, home of the Petronas Twin Towers.",m:"Ibu negara, rumah Menara Berkembar Petronas."},
+{k:"pj",n:"Putrajaya",c:"Putrajaya",ft:1,la:2.926,lo:101.696,z:8,f:"Federal administrative capital.",m:"Pusat pentadbiran persekutuan."},
+{k:"sel",n:"Selangor",c:"Shah Alam",la:3.0738,lo:101.5183,z:7,f:"Most populous state in Malaysia.",m:"Negeri paling ramai penduduk di Malaysia."},
+{k:"ns",n:"Negeri Sembilan",c:"Seremban",la:2.7259,lo:101.9424,z:7,f:"Royal town Seri Menanti, land of adat perpatih.",m:"Bandar diraja Seri Menanti, bumi adat perpatih."},
+{k:"mlk",n:"Melaka",c:"Melaka City",la:2.1896,lo:102.2501,z:7.5,f:"UNESCO World Heritage city since 2008.",m:"Bandar Warisan Dunia UNESCO sejak 2008."},
+{k:"jhr",n:"Johor",c:"Johor Bahru",la:1.4927,lo:103.7414,z:6.5,f:"The southern gateway, linked to Singapore.",m:"Pintu selatan, bersambung ke Singapura."},
+{k:"phg",n:"Pahang",c:"Kuantan",la:3.8077,lo:103.326,z:5.5,f:"Largest state in Peninsular Malaysia.",m:"Negeri terbesar di Semenanjung Malaysia."},
+{k:"trg",n:"Terengganu",c:"Kuala Terengganu",la:5.3296,lo:103.137,z:6.5,f:"East coast state on the South China Sea.",m:"Negeri pantai timur di Laut China Selatan."},
+{k:"ktn",n:"Kelantan",c:"Kota Bharu",la:6.1254,lo:102.2381,z:6.5,f:"Heart of Malay culture and tradition.",m:"Nadi budaya dan tradisi Melayu."},
+{k:"prk",n:"Perak",c:"Ipoh",la:4.5975,lo:101.0901,z:6.5,f:"Tin mining heartland, royal town Kuala Kangsar.",m:"Pusat perlombongan bijih timah, bandar diraja Kuala Kangsar."},
+{k:"png",n:"Pulau Pinang",c:"George Town",la:5.4141,lo:100.3288,z:8,f:"UNESCO World Heritage city, famous for street food.",m:"Bandar Warisan Dunia UNESCO, terkenal dengan makanan jalanan."},
+{k:"kdh",n:"Kedah",c:"Alor Setar",la:6.1248,lo:100.3678,z:6.5,f:"Rice bowl of Malaysia, home of Langkawi.",m:"Jelapang padi Malaysia, rumah Langkawi."},
+{k:"pls",n:"Perlis",c:"Kangar",la:6.4414,lo:100.1986,z:8,f:"Smallest state in Malaysia.",m:"Negeri terkecil di Malaysia."},
+{k:"swk",n:"Sarawak",c:"Kuching",la:1.5533,lo:110.3593,z:5,f:"Largest state in Malaysia, on Borneo.",m:"Negeri terbesar di Malaysia, di Borneo."},
+{k:"sbh",n:"Sabah",c:"Kota Kinabalu",la:5.9804,lo:116.0735,z:5.5,f:"Home of Mount Kinabalu, 4,095 meters.",m:"Rumah Gunung Kinabalu, 4,095 meter."},
+{k:"lbn",n:"Labuan",c:"Victoria",ft:1,la:5.2831,lo:115.2308,z:8,f:"Federal territory island and offshore finance centre.",m:"Pulau wilayah persekutuan dan pusat kewangan luar pesisir."}
+];
+function mysIdx(k){for(var i=0;i<MYS.length;i++)if(MYS[i].k===k)return i;return-1}
+function mysPan(i){
+  var N=MYS[i];
+  hcPan([{k:N.ft?"FEDERAL TERRITORY":"STATE",id:"m1",v:N.n.toUpperCase(),s:"capital · "+N.c},
+    {k:"FROM KUALA LUMPUR",id:"m2",v:N.k==="kl"?"—":lvNum(hcDist(3.139,101.687,N.la,N.lo))+" km",s:"great-circle"},
+    {k:"MALAYSIA TOUR",id:"m3",v:"START",s:"13 states · 3 territories",fn:function(){unlockSpeech();ctx();hcMyTour()}}])
+}
+function hcMyStates(speak){
+  hcOpen(true);hcInit();var id=++HG.cmd;HG.mode="place";HG.tour=0;HG.hl=[];HG.lm=null;HG.net=null;HG.orb=null;HG.qb=null;HG.wl=null;HG.ck=null;lvOff();
+  MST.id++;MST.on=false;
+  HG.ms={id:id,t0:performance.now(),act:[],rt:[],hit:[]};
+  hcFly(4.2,109.3,3.8);hcStage(0,function(){hcHL(["Malaysia"])},800);
+  hcPan([{k:"MALAYSIA",id:"m1",v:"13 + 3",s:"states · federal territories"},{k:"TAP A STATE",id:"m2",v:"CAPITALS",s:"fly in for details"},
+    {k:"MALAYSIA TOUR",id:"m3",v:"START",s:"about two minutes",fn:function(){unlockSpeech();ctx();hcMyTour()}}]);
+  hcCap("a","MALAYSIA · 13 STATES · 3 FEDERAL TERRITORIES");
+  if(speak)reply(LLs("Malaysia, Sir. Thirteen states and three federal territories, each marked at its capital. Tap a state to fly in, or say tour Malaysia.","Malaysia, Tuan. Tiga belas negeri dan tiga wilayah persekutuan, ditanda pada ibu negeri masing-masing. Ketik satu negeri untuk terbang masuk, atau sebut lawatan Malaysia."));
+  return id;
+}
+function hcMyFocus(i){
+  var M=HG.ms;if(!M||M.id!==HG.cmd)return;MST.id++;MST.on=false;
+  var N=MYS[i];M.act=[i];M.t1=performance.now();M.rt=[];
+  hcFly(N.la,N.lo,N.z);mysPan(i);hcCap("a",N.n+" · "+N.c+". "+LLs(N.f,N.m))
+}
+function hcMyHit(x,y){
+  var M=HG.ms;if(!M||M.id!==HG.cmd||HG.mode!=="place"||!M.hit)return-1;
+  var b=-1,bd=30,i,q,d;for(i=0;i<M.hit.length;i++){q=M.hit[i];d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;b=q.i}}return b
+}
+function hcMyTour(){
+  var id0=hcMyStates(false),tid=++MST.id;MST.on=true;
+  var S=[
+   {ids:[],la:4.2,lo:109.3,z:3.8,cap:"MALAYSIA · 13 STATES · 3 FEDERAL TERRITORIES",en:"Malaysia, Sir. Thirteen states and three federal territories. Let us go around, starting at the heart of it all.",ms:"Malaysia, Tuan. Tiga belas negeri dan tiga wilayah persekutuan. Mari kita jelajah, bermula di nadi negara."},
+   {ids:["kl","pj"],la:3.03,lo:101.69,z:7.5,cap:"KUALA LUMPUR · PUTRAJAYA",en:"Kuala Lumpur, the national capital and home of the Petronas Twin Towers. Beside it, Putrajaya, the federal administrative capital.",ms:"Kuala Lumpur, ibu negara dan rumah Menara Berkembar Petronas. Bersebelahan, Putrajaya, pusat pentadbiran persekutuan."},
+   {ids:["sel"],la:3.2,lo:101.5,z:6.5,cap:"SELANGOR · SHAH ALAM",en:"Selangor wraps around the capital. Its state capital is Shah Alam, and it is the most populous state in Malaysia.",ms:"Selangor mengelilingi ibu negara. Ibu negerinya Shah Alam, dan ia negeri paling ramai penduduk di Malaysia."},
+   {ids:["ns"],la:2.75,lo:102.1,z:7,cap:"NEGERI SEMBILAN · SEREMBAN",en:"Negeri Sembilan. Capital Seremban, royal town Seri Menanti, and the land of adat perpatih.",ms:"Negeri Sembilan. Ibu negeri Seremban, bandar diraja Seri Menanti, dan bumi adat perpatih."},
+   {ids:["mlk"],la:2.2,lo:102.3,z:7.5,cap:"MELAKA · UNESCO WORLD HERITAGE",en:"Melaka, a UNESCO World Heritage city since 2008, together with George Town, and once the great port of the Malay sultanate.",ms:"Melaka, bandar Warisan Dunia UNESCO sejak 2008, bersama George Town, dan dahulunya pelabuhan agung kesultanan Melayu."},
+   {ids:["jhr"],la:1.8,lo:103.4,z:6,cap:"JOHOR · JOHOR BAHRU",en:"Johor, the southern gateway. Johor Bahru is linked to Singapore by the Causeway and the Second Link.",ms:"Johor, pintu selatan. Johor Bahru bersambung ke Singapura melalui Tambak dan Link Kedua."},
+   {ids:["phg"],la:3.7,lo:102.8,z:4.8,cap:"PAHANG · KUANTAN",en:"Pahang, the largest state in Peninsular Malaysia. Its capital is Kuantan, and it holds the Cameron Highlands and Taman Negara.",ms:"Pahang, negeri terbesar di Semenanjung Malaysia. Ibu negerinya Kuantan, dan ia memiliki Cameron Highlands serta Taman Negara."},
+   {ids:["trg","ktn"],la:5.7,lo:102.7,z:5.5,cap:"TERENGGANU · KELANTAN",en:"Up the east coast, Terengganu with Kuala Terengganu, and Kelantan with Kota Bharu, the heart of Malay culture and tradition.",ms:"Naik ke pantai timur, Terengganu dengan Kuala Terengganu, dan Kelantan dengan Kota Bharu, nadi budaya dan tradisi Melayu."},
+   {ids:["prk"],la:4.6,lo:101.1,z:5.8,cap:"PERAK · IPOH",en:"Perak. Its capital Ipoh grew from the tin mining boom, and the royal town is Kuala Kangsar.",ms:"Perak. Ibu negerinya Ipoh membesar daripada ledakan perlombongan bijih timah, dan bandar diraja ialah Kuala Kangsar."},
+   {ids:["png"],la:5.4,lo:100.35,z:8,cap:"PULAU PINANG · GEORGE TOWN",en:"Penang. George Town is a UNESCO World Heritage city, famous for its street food and the Penang Bridge.",ms:"Pulau Pinang. George Town ialah bandar Warisan Dunia UNESCO, terkenal dengan makanan jalanan dan Jambatan Pulau Pinang."},
+   {ids:["kdh","pls"],la:6.3,lo:100.3,z:6,cap:"KEDAH · PERLIS",en:"In the north, Kedah, the rice bowl of Malaysia, with Langkawi island. And Perlis, the smallest state, with its capital Kangar.",ms:"Di utara, Kedah, jelapang padi Malaysia, dengan pulau Langkawi. Dan Perlis, negeri terkecil, dengan ibu negerinya Kangar."},
+   {ids:["swk"],la:2.3,lo:112.5,z:4,cap:"SARAWAK · KUCHING",en:"Now across the South China Sea to Borneo. Sarawak, the largest state in Malaysia. Its capital is Kuching.",ms:"Kini menyeberang Laut China Selatan ke Borneo. Sarawak, negeri terbesar di Malaysia. Ibu negerinya Kuching."},
+   {ids:["sbh","lbn"],la:5.6,lo:116.3,z:5,cap:"SABAH · LABUAN",en:"Sabah, capital Kota Kinabalu, home of Mount Kinabalu at 4,095 meters, the highest peak in Malaysia. And Labuan, a federal territory island.",ms:"Sabah, ibu negeri Kota Kinabalu, rumah Gunung Kinabalu setinggi 4,095 meter, puncak tertinggi di Malaysia. Dan Labuan, pulau wilayah persekutuan."},
+   {ids:[],la:4.2,lo:109.3,z:3.8,cap:"ONE MALAYSIA",en:"Thirteen states, three federal territories, one Malaysia. Say tour Malaysia to go round again, Sir.",ms:"Tiga belas negeri, tiga wilayah persekutuan, satu Malaysia. Sebut lawatan Malaysia untuk berlegar sekali lagi, Tuan."}
+  ],i=0;
+  function alive(){return MST.id===tid&&HG.on&&HG.mode==="place"&&HG.ms&&HG.ms.id===id0&&HG.cmd===id0}
+  function run(){
+    if(!alive())return;
+    if(i>=S.length){MST.on=false;if(HG.ms)HG.ms.act=[];return}
+    var st=S[i++],M=HG.ms,t0=Date.now(),txt=LLs(st.en,st.ms),minT=cfg.speak==="1"?5200:8500;
+    M.act=st.ids.map(mysIdx).filter(function(k){return k>=0});M.t1=performance.now();
+    if(i===1)M.rt=[];M.act.forEach(function(k){if(M.rt.indexOf(k)<0)M.rt.push(k)});
+    hcFly(st.la,st.lo,st.z);
+    if(M.act.length)mysPan(M.act[0]);else hcPan([{k:"MALAYSIA",id:"m1",v:"13 + 3",s:"states · federal territories"},{k:"STOP",id:"m2",v:"TOUR",s:"say stop the tour"},{k:"TAP A STATE",id:"m3",v:"ANY TIME",s:"fly in for details"}]);
+    hcCap("a",st.cap);
+    if(i===1||i===S.length){hist.push({role:"assistant",content:txt});saveHist();add("a",txt)}
+    speak(txt);
+    (function wait(){
+      if(!alive())return;
+      var el=Date.now()-t0,bz=sp.pending>0||sp.streaming;
+      if(el>=minT&&(!bz||el>26000)){run();return}
+      setTimeout(wait,300)
+    })()
+  }
+  run();
+}
+function hcMsDraw(g,t,cx,cy,R,c0,s0,cp,sp,W,H,pl,fsz,col){
+  var M=HG.ms;if(!M||M.id!==HG.cmd)return;
+  var D=Math.PI/180,u=(performance.now()-M.t0)/1000,i,j,zm=HG.zoom,N=MYS.length;M.hit=[];
+  var scr=function(la,lo,el){var a=la*D,b=lo*D,x=Math.cos(a)*Math.cos(b),y=Math.cos(a)*Math.sin(b),z=Math.sin(a),xx=y*c0-x*s0,zz=x*c0+y*s0,yy=cp*z-sp*zz;return{x:cx+xx*R*el,y:cy-yy*R*el,Z:sp*z+cp*zz}};
+  g.save();g.lineJoin="round";g.lineCap="round";g.font="600 "+fsz+"px Michroma,ui-monospace,monospace";g.textBaseline="middle";
+  /* route of the tour so far */
+  if(M.rt.length>1){
+    var rp=new Path2D(),pe;
+    for(i=1;i<M.rt.length;i++){
+      var A=MYS[M.rt[i-1]],B=MYS[M.rt[i]],a0=hcVecD(A.la,A.lo),b0=hcVecD(B.la,B.lo),dt=Math.max(-1,Math.min(1,a0[0]*b0[0]+a0[1]*b0[1]+a0[2]*b0[2])),om=Math.acos(dt),so=Math.sin(om)||1,hh=.004+.02*om;pe=false;
+      for(j=0;j<=14;j++){var s=j/14,w0=Math.sin((1-s)*om)/so,w1=Math.sin(s*om)/so,v=[w0*a0[0]+w1*b0[0],w0*a0[1]+w1*b0[1],w0*a0[2]+w1*b0[2]],el=1+hh*Math.sin(Math.PI*s),xx=v[1]*c0-v[0]*s0,zz=v[0]*c0+v[1]*s0,yy=cp*v[2]-sp*zz,Z=sp*v[2]+cp*zz;
+        if(Z>.02){var px=cx+xx*R*el,py=cy-yy*R*el;if(pe)rp.lineTo(px,py);else{rp.moveTo(px,py);pe=true}}else pe=false}
+    }
+    g.setLineDash([4,5]);g.strokeStyle=col;g.lineWidth=5;g.globalAlpha=.1;g.stroke(rp);g.strokeStyle=hthC("#ffe3a8");g.lineWidth=1.3;g.globalAlpha=.8;g.stroke(rp);g.setLineDash([])
+  }
+  var lab=[];
+  for(i=0;i<N;i++){
+    var n=MYS[i],p=scr(n.la,n.lo,1);if(p.Z<.06)continue;
+    var al=Math.max(0,Math.min(1,(u-.25-i*.06)/.4));if(al<=0)continue;
+    M.hit.push({i:i,x:p.x,y:p.y});
+    var act=M.act.indexOf(i)>-1,vis=M.rt.indexOf(i)>-1;
+    if(act){
+      var ph=(u*.9)%1,ph2=(u*.9+.5)%1;
+      g.strokeStyle=hthC("#ffe3a8");g.lineWidth=1.4;g.globalAlpha=(1-ph)*.85;g.beginPath();g.arc(p.x,p.y,5+ph*24,0,6.2832);g.stroke();
+      g.globalAlpha=(1-ph2)*.55;g.beginPath();g.arc(p.x,p.y,5+ph2*24,0,6.2832);g.stroke();
+      g.globalAlpha=.3;g.fillStyle=hthC("#ffd79a");g.beginPath();g.arc(p.x,p.y,9,0,6.2832);g.fill();
+      g.globalAlpha=1;g.fillStyle=hthC("#fff6dc");g.beginPath();g.arc(p.x,p.y,3.6,0,6.2832);g.fill();
+      lab.push({i:i,p:p})
+    }else{
+      g.globalAlpha=.5*al;g.strokeStyle=col;g.lineWidth=1.1;g.beginPath();g.arc(p.x,p.y,4.6,0,6.2832);g.stroke();
+      g.globalAlpha=.95*al;g.fillStyle=vis?hthC("#ffe3a8"):"#d8fffa";g.beginPath();g.arc(p.x,p.y,2.2,0,6.2832);g.fill();
+      if(zm>=2.4&&al>.6){g.fillStyle=col;g.globalAlpha=.85*al;
+        if(p.x>W*.68)hcLbl(g,n.n.toUpperCase(),p.x-8,p.y,true,pl,fsz);else hcLbl(g,n.n.toUpperCase(),p.x+8,p.y,false,pl,fsz)}
+    }
+  }
+  /* active labels: leader line, state name, capital */
+  lab.forEach(function(L,k){
+    var n=MYS[L.i],p=L.p,right=p.x<W*.55,dx=right?24:-24,dy=-30-(k%2)*18,fs=fsz+2,tx=p.x+dx+(right?5:-5);
+    g.globalAlpha=.9;g.strokeStyle="#e8fffc";g.lineWidth=1;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x+dx,p.y+dy);g.lineTo(p.x+dx+(right?16:-16),p.y+dy);g.stroke();
+    g.font="700 "+fs+"px Michroma,ui-monospace,monospace";g.textAlign=right?"left":"right";g.fillStyle="#fff";g.globalAlpha=1;
+    var nm=n.n.toUpperCase();g.fillText(nm,tx+(right?14:-14),p.y+dy-fs*.2);
+    g.font="500 "+fsz+"px Michroma,ui-monospace,monospace";g.fillStyle=col;g.globalAlpha=.95;g.fillText(n.c.toUpperCase(),tx+(right?14:-14),p.y+dy+fs*1.05);g.textAlign="left"
+  });
+  g.restore()
+}
+/* world clocks ring */
+var CKC=[["Kuala Lumpur",3.139,101.687,"Asia/Kuala_Lumpur"],["Tokyo",35.68,139.69,"Asia/Tokyo"],["Sydney",-33.87,151.21,"Australia/Sydney"],["Dubai",25.2,55.27,"Asia/Dubai"],["Makkah",21.42,39.83,"Asia/Riyadh"],["London",51.51,-.13,"Europe/London"],["New York",40.71,-74,"America/New_York"],["Los Angeles",34.05,-118.24,"America/Los_Angeles"]];
+function ckOff(C,tz){
+  try{
+    var f=C.df[tz]||(C.df[tz]=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"})),d=new Date(),o={};
+    f.formatToParts(d).forEach(function(p){o[p.type]=+p.value});
+    return Math.round((Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second)-Math.floor(d.getTime()/1000)*1000)/60000)
+  }catch(e){return 0}
+}
+function ckRefresh(C){
+  var now=Date.now(),o0=ckOff(C,CKC[0][3]),d0=Math.floor((now+o0*60000)/86400000);
+  C.rows=CKC.map(function(r){
+    var off=ckOff(C,r[3]),loc=new Date(now+off*60000),h=loc.getUTCHours(),mi=loc.getUTCMinutes(),dd=Math.floor((now+off*60000)/86400000)-d0,rel=(off-o0)/60;
+    return{n:r[0],la:r[1],lo:r[2],t:(h<10?"0":"")+h+":"+(mi<10?"0":"")+mi,day:h>=6&&h<18,dd:dd,rel:rel===0?"HOME":(rel>0?"+":"−")+(Math.abs(rel)%1?Math.abs(rel).toFixed(1):Math.abs(rel))+"h"}
+  });
+  C.sec=Math.floor(now/1000);
+  var sl=((12-(now%86400000)/3600000)*15+540)%360-180,bi=0,bd=999;
+  C.rows.forEach(function(r,i){var d=Math.abs(((r.lo-sl+540)%360)-180);if(d<bd){bd=d;bi=i}});
+  C.sun=sl;C.near=bi;
+  try{hcSet("ck0",C.rows[0].t,"Kuala Lumpur · home");hcSet("ck1",C.rows[bi].n.toUpperCase(),"subsolar · "+Math.abs(Math.round(sl))+"°"+(sl<0?"W":"E"))}catch(e){}
+}
+function hcClocks(speak){
+  hcOpen(true);hcInit();var id=++HG.cmd;HG.mode="place";HG.tour=0;HG.hl=[];HG.lm=null;HG.net=null;HG.orb=null;HG.qb=null;HG.wl=null;HG.ms=null;lvOff();
+  MST.id++;MST.on=false;
+  var C=HG.ck={id:id,t0:performance.now(),rows:null,sec:0,df:{},hit:[]};
+  hcFly(22,101.7,.92);
+  hcPan([{k:"KUALA LUMPUR",id:"ck0",v:"…",s:"home · local time"},{k:"SUN CLOSEST TO",id:"ck1",v:"…",s:"subsolar point"},{k:"TAP A CITY",id:"ck2",v:"8 HUBS",s:"fly there"}]);
+  hcCap("a","WORLD CLOCKS · LIVE · TIME ZONES");
+  ckRefresh(C);
+  if(speak){var r=C.rows;reply(LLs("World clocks, Sir. It is "+r[0].t+" in Kuala Lumpur. The sun is closest to the longitude of "+r[C.near].n+" right now. Tap a city to fly there.","Jam dunia, Tuan. Sekarang "+r[0].t+" di Kuala Lumpur. Matahari paling hampir dengan longitud "+r[C.near].n+" sekarang. Ketik satu bandar untuk terbang ke sana."))}
+}
+function hcCkHit(x,y){
+  var C=HG.ck;if(!C||C.id!==HG.cmd||HG.mode!=="place"||!C.hit)return-1;
+  var b=-1,bd=34,i,q,d;for(i=0;i<C.hit.length;i++){q=C.hit[i];d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;b=q.i}}return b
+}
+function hcCkFocus(i){
+  var C=HG.ck;if(!C||!C.rows)return;var r=C.rows[i];
+  hcFly(r.la*.6,r.lo,1.25);hcCap("a",r.n.toUpperCase()+" · "+r.t+" · "+(r.rel==="HOME"?"HOME":r.rel+" FROM KL")+(r.dd?" · "+(r.dd>0?"TOMORROW":"YESTERDAY"):""))
+}
+function hcCkDraw(g,t,cx,cy,R,c0,s0,cp,sp,W,H,pl,fsz,col){
+  var C=HG.ck;if(!C||C.id!==HG.cmd)return;
+  if(!C.rows||Math.floor(Date.now()/1000)!==C.sec)ckRefresh(C);
+  C.hit=[];var D=Math.PI/180,E=1.16,NS=96,i,sl=C.sun,fs=Math.max(7,fsz-1);
+  var ring=function(lon,e){var b=lon*D,x=Math.cos(b),y=Math.sin(b),xx=y*c0-x*s0,zz=x*c0+y*s0,yy=-sp*zz,Z=cp*zz;return{x:cx+xx*R*e,y:cy-yy*R*e,Z:Z,vis:Z>=0||(xx*xx+yy*yy)*e*e>1}};
+  g.save();g.lineJoin="round";g.lineCap="round";g.textBaseline="middle";
+  var dF=new Path2D(),dB=new Path2D(),nF=new Path2D(),nB=new Path2D(),pts=[];
+  for(i=0;i<=NS;i++)pts.push(ring(i/NS*360-180,E));
+  for(i=0;i<NS;i++){
+    var a=pts[i],b=pts[i+1];if(!a.vis||!b.vis)continue;
+    var mid=(i+.5)/NS*360-180,day=Math.cos((mid-sl)*D)>0,front=(a.Z+b.Z)>=0,P=day?(front?dF:dB):(front?nF:nB);
+    P.moveTo(a.x,a.y);P.lineTo(b.x,b.y)
+  }
+  g.lineWidth=1.3;g.strokeStyle=col;g.globalAlpha=.16;g.stroke(nB);g.globalAlpha=.55;g.stroke(nF);
+  g.strokeStyle=hthC("#ffe3a8");g.lineWidth=1.6;g.globalAlpha=.28;g.stroke(dB);g.globalAlpha=.9;g.lineWidth=2.1;g.stroke(dF);
+  /* hour ticks, one per 15 degrees */
+  var tk=new Path2D();
+  for(i=0;i<24;i++){var lon=i*15-180,a1=ring(lon,E-.02),b1=ring(lon,E+(i%6===0?.05:.03));if(!a1.vis||a1.Z<-.02)continue;tk.moveTo(a1.x,a1.y);tk.lineTo(b1.x,b1.y)}
+  g.strokeStyle=col;g.lineWidth=1;g.globalAlpha=.6;g.stroke(tk);
+  /* the sun on the ring */
+  var sp2=ring(sl,E);
+  if(sp2.vis){
+    var gr=g.createRadialGradient(sp2.x,sp2.y,1,sp2.x,sp2.y,22);gr.addColorStop(0,"rgba(255,210,140,.55)");gr.addColorStop(1,"rgba(255,210,140,0)");
+    g.globalAlpha=sp2.Z>=0?1:.4;g.fillStyle=gr;g.fillRect(sp2.x-22,sp2.y-22,44,44);
+    g.fillStyle=hthC("#fff6dc");g.beginPath();g.arc(sp2.x,sp2.y,3.4,0,6.2832);g.fill();
+    g.font="600 "+(fs-1)+"px Michroma,ui-monospace,monospace";g.textAlign="center";g.fillStyle=hthC("#ffe3a8");g.globalAlpha=sp2.Z>=0?.9:.35;g.fillText("SUN",sp2.x,sp2.y-13);g.textAlign="left"
+  }
+  /* city nodes and clock cards */
+  var order=[],boxes=[];
+  C.rows.forEach(function(r,k){var p=ring(r.lo,E);if(p.vis)order.push({k:k,r:r,p:p})});
+  order.sort(function(a,b){return a.p.x-b.p.x});
+  order.forEach(function(o){
+    var r=o.r,p=o.p,front=p.Z>=0,al=front?1:.42,sv=(function(){var a=r.la*D,b=r.lo*D,x=Math.cos(a)*Math.cos(b),y=Math.cos(a)*Math.sin(b),z=Math.sin(a),xx=y*c0-x*s0,zz=x*c0+y*s0,yy=cp*z-sp*zz;return{x:cx+xx*R,y:cy-yy*R,Z:sp*z+cp*zz}})();
+    if(sv.Z>.05){g.globalAlpha=.3;g.strokeStyle="#e8fffc";g.lineWidth=1;g.setLineDash([2,4]);g.beginPath();g.moveTo(sv.x,sv.y);g.lineTo(p.x,p.y);g.stroke();g.setLineDash([]);
+      g.globalAlpha=.85;g.fillStyle="#e8fffc";g.beginPath();g.arc(sv.x,sv.y,1.8,0,6.2832);g.fill()}
+    var home=r.rel==="HOME";
+    if(home){var ph=(t*.9)%1;g.globalAlpha=(1-ph)*.8*al;g.strokeStyle="#fff";g.lineWidth=1.3;g.beginPath();g.arc(p.x,p.y,4+ph*16,0,6.2832);g.stroke()}
+    g.globalAlpha=al;g.fillStyle=r.day?hthC("#fff6dc"):"#d8fffa";g.beginPath();g.arc(p.x,p.y,3.4,0,6.2832);g.fill();
+    g.strokeStyle=r.day?hthC("#ffe3a8"):col;g.lineWidth=1.2;g.beginPath();g.arc(p.x,p.y,6,0,6.2832);g.stroke();
+    C.hit.push({i:o.k,x:p.x,y:p.y});
+    /* card: below the node on the front, above on the back */
+    var nm=r.n.toUpperCase(),l2=r.t+"  "+r.rel+(r.dd?"  "+(r.dd>0?"+1D":"−1D"):""),w=Math.max(nm.length,l2.length)*fs*.72+6,h=fs*2.9,cxp=Math.max(w/2+3,Math.min(W-w/2-3,p.x)),cyp=front?p.y+14+h/2:p.y-14-h/2,tries=0;
+    while(tries++<5&&boxes.some(function(b){return Math.abs(b.x-cxp)<(b.w+w)/2&&Math.abs(b.y-cyp)<(b.h+h)/2}))cyp+=front?h+2:-(h+2);
+    boxes.push({x:cxp,y:cyp,w:w,h:h});
+    g.globalAlpha=.42*al;g.fillStyle="#03181a";g.fillRect(cxp-w/2,cyp-h/2,w,h);g.strokeStyle=r.day?hthC("#ffe3a8"):col;g.globalAlpha=.4*al;g.lineWidth=1;g.strokeRect(cxp-w/2,cyp-h/2,w,h);
+    g.textAlign="center";g.font="700 "+fs+"px Michroma,ui-monospace,monospace";g.fillStyle="#fff";g.globalAlpha=al;g.fillText(nm,cxp,cyp-fs*.7);
+    g.font="500 "+fs+"px Michroma,ui-monospace,monospace";g.fillStyle=r.day?hthC("#ffe3a8"):col;g.globalAlpha=.95*al;g.fillText(l2,cxp,cyp+fs*.75);g.textAlign="left"
+  });
+  g.restore()
+}
+function hv99Intent(n){
+  var s=n.replace(/^(?:hey |yo |ok |okay )?jarvis,? /,"").replace(/^please /,"").replace(/ please$/,"").replace(/,? sir$/,"");
+  if(/^(?:(?:show|open|display|bring up|start|give me)(?: me)?(?: the| a)? )?(?:world clocks?|world time|time zones?|clock ring|time ring|world clock ring|globe clocks?|jam dunia)(?: ring| hologram| view)?$|^what time is it (?:around|across) the world$/.test(s))return{k:"ckring"};
+  if(/^(?:(?:start|begin|give me|take me on|do|show)(?: me)?(?: the| a)? )?(?:malaysia tour|tour (?:of )?malaysia|malaysian tour|lawatan malaysia|jelajah malaysia)$/.test(s))return{k:"mytour"};
+  if(/^(?:(?:show|open|display|bring up)(?: me)?(?: the)? )?(?:malaysia states|malaysian states|states of malaysia|all (?:the )?states|all (?:the )?malaysian states|negeri negeri malaysia|semua negeri)$/.test(s))return{k:"mystates"};
+  var m=s.match(/^(?:show|open|take me to|fly to|tunjuk|papar)(?: me)?(?: the)? (?:state of |negeri )?(selangor|perak|pahang|kedah|kelantan|terengganu|perlis|negeri sembilan|sabah|sarawak|labuan)(?: state| negeri)?$/)||s.match(/^(?:show|open|take me to|fly to|tunjuk|papar)(?: me)?(?: the)? (?:(?:state of |negeri )(johor|melaka|malacca|penang|pulau pinang|putrajaya|kuala lumpur)|(johor|melaka|malacca|penang|pulau pinang) state)$/);
+  if(m){
+    var nm=(m[1]||m[2]||m[3]||""),mp={selangor:"sel",perak:"prk",pahang:"phg",kedah:"kdh",kelantan:"ktn",terengganu:"trg",perlis:"pls","negeri sembilan":"ns",sabah:"sbh",sarawak:"swk",labuan:"lbn",johor:"jhr",melaka:"mlk",malacca:"mlk",penang:"png","pulau pinang":"png",putrajaya:"pj","kuala lumpur":"kl"};
+    if(mp[nm])return{k:"mystate",id:mp[nm]}
+  }
+  return null
 }
 /* ---------- v9.87: new phone ---------- */
 var PHONE_RE=/^(?:(?:how (?:do i|can i|to) )?(?:move|transfer|switch|migrate)(?: jarvis| everything| my data)?(?: over)? to (?:a |my )?new (?:phone|iphone|device)|new phone|i got a new (?:phone|iphone)|pindah (?:ke )?(?:telefon|phone) baru)(?: jarvis| sir| tuan)*$/;
@@ -4485,7 +4718,7 @@ function twKlccFx(g,col,W,H,q,t,offs,BX,BY1){
 }
 /* v9.46: guided tour of KLCC (voice: "tour KLCC") */
 var TOUR={id:0,on:false};
-function twTourStop(say){TOUR.id++;TOUR.on=false;if(say)reply(LT("Tour ended, Sir.","Lawatan ditamatkan, Tuan.","Tour ended, Sir.",null,"Tour ended, Sir.","Tour ended, Sir."))}
+function twTourStop(say){TOUR.id++;TOUR.on=false;try{MST.id++;MST.on=false}catch(e){}if(say)reply(LT("Tour ended, Sir.","Lawatan ditamatkan, Tuan.","Tour ended, Sir.",null,"Tour ended, Sir.","Tour ended, Sir."))}
 function twTour(){
   if(!(HG.on&&HG.mode==="tower")){hcOpen(true);hcTower(false)}
   twWxLoad();
@@ -8781,7 +9014,7 @@ setTimeout(function(){try{var e=$("pry");if(e)e.addEventListener("click",functio
 setInterval(function(){try{prTick()}catch(x){}},15000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){try{prPaint()}catch(x){}},500)});
 function holoIntent(raw,n){
-  var w=n.split(" ").length;if(w>14)return null;var pri=prayIntent(n);if(pri)return pri;var h93=hv93Intent(n)||hv94Intent(n)||hv95Intent(n)||hv97Intent(n);if(h93)return h93;var lb=gdIntent(n)||labIntent(n);if(lb)return lb;
+  var w=n.split(" ").length;if(w>14)return null;var pri=prayIntent(n);if(pri)return pri;var h93=hv93Intent(n)||hv94Intent(n)||hv95Intent(n)||hv97Intent(n)||hv99Intent(n);if(h93)return h93;var lb=gdIntent(n)||labIntent(n);if(lb)return lb;
   var sk=skyIntent(n);if(sk)return sk;
   var so=solIntent(n);if(so)return so;
   var ob=orbIntent(n);if(ob)return ob;
@@ -8824,7 +9057,7 @@ function holoIntent(raw,n){
   if(new RegExp(JP+"(?:explain|summarize|summarise|break down|recap|whats happening in|what s happening in|how is|hows|how s) (?:the )?(?:crypto|coin) (?:market|markets)(?: today| right now| now)?$").test(n)||new RegExp(JP+"(?:crypto|coin) market (?:recap|summary|mood|update|overview)$").test(n))return{k:"explain"};
   if(/^(use|turn on|enable|activate|start|switch on)( my)? (hands?|hand control|hand tracking|gestures?)( control)?$|^(hologram|holo|ar) mode$|^(control|move) (it|the globe) with my hands?$/.test(n))return{k:"ar",on:true};
   if(HG.on&&/^(turn off|disable|stop|switch off)( my)? (hands?|hand control|hand tracking|gestures?)( control)?$|^hands off$/.test(n))return{k:"ar",on:false};
-  if(/^(?:stop|end|cancel|exit|skip) (?:the )?(?:guided |klcc )?(?:tour|lawatan)$/.test(n))return{k:"twtourstop"};
+  if(/^(?:stop|end|cancel|exit|skip) (?:the )?(?:guided |klcc |malaysia )?(?:tour|lawatan)$/.test(n))return{k:"twtourstop"};
   if((/\b(tour|guide me|guided|walk me through|walkthrough|show me around|take me around|lawatan|jelajah)\b/.test(n)&&/\b(klcc|petronas|twin towers?|menara berkembar|the towers?)\b/.test(n))||(HG.on&&HG.mode==="tower"&&/^(?:start |begin |give me )?(?:the |a )?(?:guided )?(?:tour|lawatan)$/.test(n)))return{k:"twtour"};
   if(/\b(klcc|petronas|twin towers?|menara berkembar|kuala lumpur city cent(?:re|er))\b/.test(n)&&(/^(show|open|display|bring up|launch|let me see|see|view|tunjuk|papar|take me|fly|go|visit|pull up|hologram|holo|zoom)\b|\bhologram\b/.test(n))&&!/\b(price|prices|stock|share|weather|news|ticket|tickets|opening hours|how tall|how high|history|directions|navigate|waze)\b/.test(n))return{k:"tower",kl:1,part:/sky ?bridge/.test(n)?"bridge":/\b(spire|crown|antenna|pinnacle|observation)\b/.test(n)?"top":"all"};
   if(/\b(menara 118|merdeka 118|merdeka118|menara118|118 tower|tower 118|kl 118|pnb 118|one one eight|one eighteen|menara one eighteen)\b/.test(n)&&/^(show|open|display|bring up|launch|tunjuk|papar|hologram|holo|view|take me|switch to|go to|fly to|let me see|see|visit|pull up|zoom)\b/.test(n)&&!/\b(price|prices|ticket|tickets|opening hours|history|directions|navigate|waze|news)\b/.test(n))return{k:"m118gone"};
@@ -8875,6 +9108,10 @@ function holoRun(h){
   if(h.k==="skygyro"){skyGyro(h.on);return}
   if(h.k==="skyground"){SKY.gnd=(SKY.gnd+1)%3;skySave();skyTsSync();reply(LLs(SKY.gnd===0?"Ground hidden.":SKY.gnd===1?"Ground on.":"Ground half transparent."));return}
   if(h.k==="skytonight"){if(!(HG.on&&HG.mode==="sky")){hcOpen(true);skyOpen({speak:false,tonight:true})}stlShow();reply(skyTonightSay());return}
+  if(h.k==="ckring"){hcClocks(true);return}
+  if(h.k==="mytour"){hcMyTour();return}
+  if(h.k==="mystates"){hcMyStates(true);return}
+  if(h.k==="mystate"){var mi=mysIdx(h.id);hcMyStates(false);if(mi>=0){hcMyFocus(mi);var mn=MYS[mi];reply(LLs(mn.n+", capital "+mn.c+". "+mn.f,mn.n+", ibu negeri "+mn.c+". "+mn.m))}return}
   if(h.k==="qibla"){hcQibla(true);return}
   if(h.k==="galaxy"){galOpen(true);return}
   if(h.k==="orbit"){hcOrbitGo(h.p,h.name);return}
@@ -8931,6 +9168,7 @@ function hcSelectAt(x,y){
   if(HG.mode==="sky"){skyTapAt(x,y);return}
   if(HG.lvHit&&HG.lv&&HG.lv.q&&HG.mode==="place"){var qb=lvPick(x,y);if(qb){lvQInfo(qb);return}}
   if(HG.lmHit&&HG.lm&&HG.mode==="place"){for(var li=0;li<HG.lmHit.length;li++){var lh=HG.lmHit[li];if(Math.hypot(lh.x-x,lh.y-y)<34){hcTower(true,"all",lh.b);return}}}
+  var mh=hcMyHit(x,y);if(mh>=0){hcMyFocus(mh);return}var ch=hcCkHit(x,y);if(ch>=0){hcCkFocus(ch);return}
   var best=null,bd=40,i,q;for(i=0;i<HG.cp.length;i++){q=HG.cp[i];var d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;best=q}}
   if(best){if(best.ex)hcFocus(best.ex);else hcPlace({t:"city",c:best.c},false)}
 }
@@ -9019,7 +9257,7 @@ function hcFrame(ts){
   if(!HG.idl)HG.ema=HG.ema*.93+dt*1000*.07;
   if(++HG.n>70&&HG.q<2&&HG.ema>(HG.ar?(HG.q?60:46):(HG.q?34:28))){HG.q++;HG.n=0;HG.ema=16;hcSize();if(!LITE&&!HG.hintLite){HG.hintLite=1;hcCap("a","TIP \u00b7 SAY \"LITE MODE\" FOR A SMOOTHER GLOBE")}}
   var tcy=HG.cyT;if(tcy<.45)tcy+=(.43-tcy)*Math.max(0,Math.min(1,(HG.zoom-2)/2));HG.cyF+=(tcy-HG.cyF)*Math.min(1,dt*4);HG.cy=HG.H*HG.cyF;
-  if(HG.cam)hcCamStep(ts);else if(HG.lv&&lvFollow(dt)){}else if((HG.net||HG.lv)&&HG.mode==="place"&&!HG.down&&!HG.tgt&&!HG.hDrag&&!HG.hZoom&&ts-HG.touch>2500&&(HG.vx*HG.vx+HG.vy*HG.vy)<.0004)HG.lon+=.05*TUNE.spin*dt;
+  if(HG.cam)hcCamStep(ts);else if(HG.lv&&lvFollow(dt)){}else if((HG.net||HG.lv||(HG.ck&&HG.ck.id===HG.cmd))&&HG.mode==="place"&&!HG.down&&!HG.tgt&&!HG.hDrag&&!HG.hZoom&&ts-HG.touch>2500&&(HG.vx*HG.vx+HG.vy*HG.vy)<.0004)HG.lon+=.05*TUNE.spin*dt;
   if(HG.orb)hcOrbStep(ts);
   if(HG.tgt&&!HG.down){
     var dl=HG.tgt.lon-HG.lon;dl=((dl+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;
@@ -9148,6 +9386,8 @@ function hcFrame(ts){
   if(HG.qb&&HG.mode==="place")hcQiblaDraw(g,t,cx,cy,R,c0,s0,cp,sp,W,H,pl,fsz,col);
   if(HG.orb&&HG.mode==="place")hcOrbDraw(g,t,cx,cy,R,c0,s0,cp,sp,col);
   if(HG.wl&&HG.mode==="place")hcWlDraw(g,t,cx,cy,R,c0,s0,cp,sp,W,H,col);
+  if(HG.ms&&HG.mode==="place")hcMsDraw(g,t,cx,cy,R,c0,s0,cp,sp,W,H,pl,fsz,col);
+  if(HG.ck&&HG.mode==="place")hcCkDraw(g,t,cx,cy,R,c0,s0,cp,sp,W,H,pl,fsz,col);
   if(TUNE.links&&!HG.ar&&HG.mode!=="tower"&&HG.mode!=="galaxy"&&!HG.desk)tuneLinks(g,ts,t,cx,cy,R,c0,s0,cp,sp);
   g.globalAlpha=1;
   if(HG.ar&&HG.hands.length){
@@ -9198,6 +9438,7 @@ function hcFrame(ts){
         if(HG.mode==="sky"){skyTapAt(e.clientX,e.clientY);HG.tapT=now;HG.vx=HG.vy=0;return}
         if(HG.lvHit&&HG.lv&&HG.lv.q&&HG.mode==="place"){var qb2=lvPick(e.clientX,e.clientY);if(qb2){lvQInfo(qb2);HG.tapT=now;HG.vx=HG.vy=0;return}}
         if(HG.lmHit&&HG.lm&&HG.mode==="place"){var lj,lq;for(lj=0;lj<HG.lmHit.length;lj++){lq=HG.lmHit[lj];if(Math.hypot(lq.x-e.clientX,lq.y-e.clientY)<34){hcTower(true,"all",lq.b);HG.tapT=now;HG.vx=HG.vy=0;return}}}
+        var mh2=hcMyHit(e.clientX,e.clientY);if(mh2>=0){hcMyFocus(mh2);HG.tapT=now;HG.vx=HG.vy=0;return}var ch2=hcCkHit(e.clientX,e.clientY);if(ch2>=0){hcCkFocus(ch2);HG.tapT=now;HG.vx=HG.vy=0;return}
         var best=null,bd=34,i,q;for(i=0;i<HG.cp.length;i++){q=HG.cp[i];var dd=Math.hypot(q.x-e.clientX,q.y-e.clientY);if(dd<bd){bd=dd;best=q}}
         if(best){if(best.ex)hcFocus(best.ex);else hcPlace({t:"city",c:best.c},false)}
         else if(now-HG.tapT<330){hcPlace({t:"city",c:HG.city[0]},false)}
