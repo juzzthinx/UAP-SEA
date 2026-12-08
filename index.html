@@ -1305,7 +1305,7 @@ var viz={state:"",a:0,bump:0,rip:[],lastRip:0};var PARTY={on:false,lv:0};
 var vc={ink:"#141414",red:"#d50000",dim:"#8b8680"};
 var vcv=$("viz"),vg=null,vsz=0,vRAF=0;
 function rgba(hex,a){var h=String(hex).trim().replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");var n=parseInt(h,16);if(isNaN(n))n=0;return"rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")"}
-function vizColors(){var s=getComputedStyle(document.documentElement);vc.ink=s.getPropertyValue("--t").trim()||vc.ink;vc.red=s.getPropertyValue("--c").trim()||vc.red;vc.dim=s.getPropertyValue("--dim").trim()||vc.dim;var n=document.documentElement.getAttribute("data-theme")==="night";vc.glow=n?10:0;vc.add=n;vc.hi=n?"#e9fffb":vc.red}
+function vizColors(){var s=getComputedStyle(document.documentElement);vc.ink=s.getPropertyValue("--t").trim()||vc.ink;vc.red=(typeof MOOD!=="undefined"&&MOOD&&MOOD.on&&Date.now()<MOOD.until&&MOOD.col)||s.getPropertyValue("--c").trim()||vc.red;vc.dim=s.getPropertyValue("--dim").trim()||vc.dim;var n=document.documentElement.getAttribute("data-theme")==="night";vc.glow=n?10:0;vc.add=n;vc.hi=n?"#e9fffb":vc.red}
 function vizSize(){var dpr=gestLive?1:Math.min(window.devicePixelRatio||1,2),w=vcv.clientWidth||170;vsz=w;vcv.width=Math.round(w*dpr);vcv.height=Math.round(w*dpr);vg=vcv.getContext("2d");vg.__dpr=dpr;vg.setTransform(dpr,0,0,dpr,0,0)}
 var VN=96;
 function vizFrame(ts){
@@ -1562,7 +1562,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.97";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v9.98";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -2509,6 +2509,61 @@ function scIntent(raw,n){
   S[ph]={p:ph,c:cm,n:0,t:Date.now()};scSave(S);
   return LT("Shortcut saved, Sir. Say "+ph+" and I will run: "+cm+".","Pintasan disimpan, Tuan. Sebut "+ph+" dan saya akan jalankan: "+cm+".")
 }
+
+/* ---------- v9.98: mood line, snooze chips, say it again in another language ---------- */
+var MOOD={on:false,m:"",col:"",until:0,rate:0,rate0:0};
+function moodSet(m){
+  var d={tired:{col:"#6f8dff",rate:.9},hype:{col:"#ffb02e",rate:1.1},calm:{col:"#6fe0b4",rate:.92}}[m];if(!d)return;
+  if(!MOOD.on)MOOD.rate0=cfg.rate;
+  MOOD.on=true;MOOD.m=m;MOOD.col=d.col;MOOD.until=Date.now()+45*60000;MOOD.rate=d.rate;
+  cfg.rate=Math.max(.7,Math.min(1.2,MOOD.rate0*d.rate));
+  try{vizColors()}catch(e){}
+}
+function moodClear(){
+  if(!MOOD.on)return false;
+  MOOD.on=false;MOOD.m="";if(MOOD.rate0)cfg.rate=MOOD.rate0;
+  try{vizColors()}catch(e){}return true;
+}
+setInterval(function(){if(MOOD.on&&Date.now()>MOOD.until)moodClear()},30000);
+function moodNote(){
+  if(!MOOD.on||Date.now()>MOOD.until)return"";
+  return {tired:"\n\nMOOD: He told you he is tired. Keep every reply to one or two short, soft sentences. No lists, no long explanations unless he asks.",
+          hype:"\n\nMOOD: He asked to be hyped up. Be punchy, confident and energetic, short lines, like a hype man before a stage show. Stay genuine, no cringe.",
+          calm:"\n\nMOOD: He told you he is stressed. Be steady, warm and slow. Short sentences, one clear next step at a time, no pressure. If he sounds seriously distressed, gently suggest he talk to someone he trusts."}[MOOD.m]||""
+}
+function moodPick(a){return a[Math.floor(Math.random()*a.length)]}
+function moodIntent(raw,n){
+  var m=null;
+  if(/^(?:i m |im |i am |i feel |i m feeling |i am feeling )(?:so |really |very |a bit |quite |kinda )?(?:tired|sleepy|exhausted|drained|wiped out|beat)$|^(?:saya |aku )?(?:penat|letih|mengantuk)$/.test(n))m="tired";
+  else if(/^(?:hype me up|pump me up|get me hyped|get me pumped|motivate me|boost me|i need (?:some )?(?:hype|motivation|energy)|bagi (?:saya |aku )?semangat|jom semangat)$/.test(n))m="hype";
+  else if(/^(?:calm me down|help me relax|relax me|help me calm down)$|^(?:i m |im |i am |i feel |i m feeling |i am feeling )(?:so |really |very |a bit |quite |kinda )?(?:stressed|stressed out|anxious|nervous|overwhelmed|tense)$|^(?:saya |aku )?(?:stres|tertekan|gelisah)$/.test(n))m="calm";
+  if(m){
+    moodSet(m);
+    if(m==="tired")return moodPick([LT("Understood, Sir. Easy tonight. I will keep things short and soft.","Faham, Tuan. Perlahan sahaja. Saya akan ringkas dan lembut.","明白了。放慢一点，我会简短轻声一些。",null,"Понял, сэр. Без спешки, коротко и тихо.","承知しました。ゆっくり、短く静かにいきます。"),LT("Rest a little, Sir. I will stay quiet and brief.","Rehatlah sedikit, Tuan. Saya akan senyap dan ringkas.","休息一下吧。我会安静简短。",null,"Отдохните, сэр. Буду тихим и кратким.","少し休んでください。静かに短くします。")]);
+    if(m==="hype")return moodPick([LT("Let us go, Sir. Energy up. Evolve.","Jom, Tuan. Tenaga naik. Evolve.","出发，先生。能量拉满，进化。",null,"Поехали, сэр. Энергия на максимум.","行きましょう。エネルギー全開です。"),LT("On your feet, Sir. Stage is waiting. Own it.","Bangun, Tuan. Pentas sedang menunggu. Kuasai ia.","站起来，先生。舞台在等你。",null,"Вставайте, сэр. Сцена ждёт.","立ってください。ステージが待っています。")]);
+    return moodPick([LT("Breathe with me, Sir. In for four, out for six. One thing at a time.","Bernafas bersama saya, Tuan. Tarik empat, hembus enam. Satu perkara sekali.","跟我呼吸，先生。吸四秒，呼六秒。一次做一件事。",null,"Дышите со мной, сэр. Вдох на четыре, выдох на шесть.","一緒に呼吸しましょう。4秒吸って、6秒吐きます。"),LT("Slow down, Sir. In for four, out for six. I am here, one step at a time.","Perlahan, Tuan. Tarik empat, hembus enam. Saya di sini, satu langkah sekali.","慢下来，先生。吸四秒，呼六秒。我在这儿，一步一步来。",null,"Помедленнее, сэр. Вдох на четыре, выдох на шесть.","ゆっくり。4秒吸って6秒吐いて。一歩ずつ。")])
+  }
+  if(/^(?:reset (?:my )?mood|mood (?:off|reset|normal)|normal mode|back to normal|i m (?:good|fine|okay|ok|better)|im (?:good|fine|okay|ok|better)|i feel (?:better|good|fine))$/.test(n)&&MOOD.on){
+    moodClear();return LT("Back to normal, Sir.","Kembali normal, Tuan.","恢复正常了。",null,"Вернулся в обычный режим, сэр.","通常に戻しました。")
+  }
+  return null
+}
+/* snooze chips under a fired reminder */
+function snzChips(it){
+  try{
+    qrClear();
+    var r=document.createElement("div");r.className="qrow";
+    var defs=[["10 MIN",10*60000],["1 HR",3600000]],now=new Date(Date.now()+28800000),h=now.getUTCHours()+now.getUTCMinutes()/60;
+    if(h<19.5){var t=new Date(Date.now()+28800000);t.setUTCHours(21,0,0,0);defs.push([LT("TONIGHT","MALAM INI","今晚",null,"ВЕЧЕРОМ","今夜"),t.getTime()-28800000-Date.now()])}
+    defs.forEach(function(d){var b=document.createElement("button");b.type="button";b.className="qc";b.textContent=d[0];
+      b.addEventListener("click",function(){
+        agAdd(it.t,Date.now()+d[1],"",false);lastFired=null;qrClear();
+        var w=d[1]>=3600000?(Math.round(d[1]/360000)/10+" hr"):(Math.round(d[1]/60000)+" min");
+        add("u","Snooze "+d[0].toLowerCase());reply(LT("Snoozed, Sir. I will remind you again in about "+w+".","Ditangguh, Tuan. Saya ingatkan semula dalam kira-kira "+w+".","已推迟。大约"+w+"后再提醒。",null,"Отложил, сэр. Напомню примерно через "+w+".","スヌーズしました。約"+w+"後にまたお知らせします。"))
+      });r.appendChild(b)});
+    var lg=$("log");lg.appendChild(r);lg.scrollTop=lg.scrollHeight
+  }catch(e){}
+}
 /* ---------- v9.87: new phone ---------- */
 var PHONE_RE=/^(?:(?:how (?:do i|can i|to) )?(?:move|transfer|switch|migrate)(?: jarvis| everything| my data)?(?: over)? to (?:a |my )?new (?:phone|iphone|device)|new phone|i got a new (?:phone|iphone)|pindah (?:ke )?(?:telefon|phone) baru)(?: jarvis| sir| tuan)*$/;
 function phoneMoveText(){return"Moving to a new phone is simple, Sir. One, open Settings here and tap SHARE BACKUP, then AirDrop it to the new phone. Two, on the new phone open my link, add it to the Home Screen, and open it from that icon. Three, in Settings tap RESTORE FROM FILE and pick the backup. I will read back what was restored so you can compare with this phone. Keep this phone untouched until it matches."}
@@ -2604,7 +2659,7 @@ function proFlush(){
   try{recLog(m)}catch(e){}
   if(m.k==="due"&&m.it)lastFired={it:m.it,ts:Date.now()};
   try{if(typeof unlockSpeech==="function")unlockSpeech()}catch(e){}
-  add("a",m.text);try{hist.push({role:"assistant",content:m.text});saveHist()}catch(e){}chime(m.k==="due"?"due":m.id);
+  add("a",m.text);try{hist.push({role:"assistant",content:m.text});saveHist()}catch(e){}chime(m.k==="due"?"due":m.id);if(m.k==="due"&&m.it&&typeof snzChips==="function")snzChips(m.it);
   if(!(m.auto&&proQuiet()))speak(m.text);
   try{if(typeof ringPulse==="function")ringPulse()}catch(e){}
 }
@@ -3014,6 +3069,7 @@ function special(text){
   var bpr=bpIntent(n);if(bpr)return{sync:R(bpr)};
   var cdr=cardIntent(raw);if(cdr)return{sync:R(cdr)};
   var scr=scIntent(raw,n);if(scr)return{sync:R(scr)};
+  var mdr=moodIntent(raw,n);if(mdr)return{sync:R(mdr)};
   var tnm=n.match(/^(?:turn |switch )?(?:the )?(?:time )?tint (on|off)$|^turn (on|off) (?:the )?(?:time )?tint$/);
   if(tnm){var on=(tnm[1]||tnm[2])==="on";sv("jv_tint",on?"1":"0");tintApply();return{sync:R(on?"Time tint on, Sir. The teal will shift gently through the day.":"Time tint off. The teal is fixed again.")}}
   var cI=calcIntent(raw,n);if(cI)return cI.fx?{fx:cI.fx}:{sync:R(cI.t)};
@@ -9665,6 +9721,12 @@ function send(text){
     if(la){speak(la)}else reply(LT("I have nothing to repeat yet, Sir.","Belum ada apa-apa untuk diulang, Tuan."));
     return
   }
+  var lgm=nx.match(/^(?:(?:say|repeat|tell me|give me|translate)(?: that| it| this| the last (?:reply|one))?(?: again)?|again|and|but|ulang(?: semula)?|cakap(?: lagi)?|sekali lagi)? ?(?:but |and )?(?:in|into|to|dalam|ke) (english|malay|bahasa melayu|bahasa malaysia|bahasa|bm|mandarin|chinese|japanese|russian|inggeris|bahasa inggeris)(?: please| sir| jarvis| tuan)*$/);
+  if(lgm&&hist.some(function(h){return h.role==="assistant"&&h.content})){
+    var lw=lgm[1],lk=/malay|melayu|malaysia|bahasa|bm/.test(lw)&&!/inggeris/.test(lw)?"ms":/mandarin|chinese/.test(lw)?"zh":/japanese/.test(lw)?"ja":/russian/.test(lw)?"ru":"en",
+        ln={en:"English",ms:"Malay",zh:"Mandarin Chinese",ja:"Japanese",ru:"Russian"}[lk];
+    curK=lk;text="Say your last reply again, translated into "+ln+". Give only the translation, nothing else.";
+  }
   if(/^(?:shorter|make it shorter|a shorter version|short version|the short version|in short|one line|just the short version|summari[sz]e (?:that|it)|ringkas|ringkaskan|pendekkan|lebih ringkas)(?: please| sir| jarvis| tuan)*$/.test(nx)&&hist.some(function(h){return h.role==="assistant"})){
     curK=userLang(text);text=LT("Shorter, please: say your last reply again in one short sentence.","Ringkaskan: ulang jawapan terakhir anda dalam satu ayat pendek.","请简短些：用一句话再说一遍你上一条回复。",null,"Короче, пожалуйста: повтори свой последний ответ одним коротким предложением.","短くお願いします。直前の返答を一文で言い直してください。")
   }
@@ -9844,7 +9906,7 @@ function runStream(msgs){
   if(cfg.speak==="1"){speechBegin();hold=saverActive();if(deepNow)queueSpeech(fillerLine(),hold?{device:true}:null)}
   var paintQ=0,lastSp=0;
   function paintNow(){paintQ=0;if(bub){fmt(bub,stripMem(acc));var lg=$("log");lg.scrollTop=lg.scrollHeight}}
-  streamBrain(msgs,systemPrompt()+(deepNow?DEEP_NOTE:"")+(CORR_RE.test(String((msgs[msgs.length-1]||{}).content||""))?CORR_NOTE:"")+(msgs.some(function(m){return m.img})?VIS_NOTE:""),function(t,all){
+  streamBrain(msgs,systemPrompt()+moodNote()+(deepNow?DEEP_NOTE:"")+(CORR_RE.test(String((msgs[msgs.length-1]||{}).content||""))?CORR_NOTE:"")+(msgs.some(function(m){return m.img})?VIS_NOTE:""),function(t,all){
     acc=all;
     if(!bub){bub=add("a","");if(cfg.speak!=="1")setState("think","replying...")}
     if(!paintQ){paintQ=1;requestAnimationFrame(paintNow)}
