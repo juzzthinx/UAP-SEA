@@ -1562,7 +1562,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v9.99";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.0";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -2790,6 +2790,7 @@ function hv99Intent(n){
   if(/^(?:(?:show|open|display|bring up|start|give me)(?: me)?(?: the| a)? )?(?:world clocks?|world time|time zones?|clock ring|time ring|world clock ring|globe clocks?|jam dunia)(?: ring| hologram| view)?$|^what time is it (?:around|across) the world$/.test(s))return{k:"ckring"};
   if(/^(?:(?:start|begin|give me|take me on|do|show)(?: me)?(?: the| a)? )?(?:malaysia tour|tour (?:of )?malaysia|malaysian tour|lawatan malaysia|jelajah malaysia)$/.test(s))return{k:"mytour"};
   if(/^(?:(?:show|open|display|bring up)(?: me)?(?: the)? )?(?:malaysia states|malaysian states|states of malaysia|all (?:the )?states|all (?:the )?malaysian states|negeri negeri malaysia|semua negeri)$/.test(s))return{k:"mystates"};
+  if(/^(?:hands full power|full power hands|hands at full power|reset hands|hands full speed)$/.test(s))return{k:"handsfull"};
   var m=s.match(/^(?:show|open|take me to|fly to|tunjuk|papar)(?: me)?(?: the)? (?:state of |negeri )?(selangor|perak|pahang|kedah|kelantan|terengganu|perlis|negeri sembilan|sabah|sarawak|labuan)(?: state| negeri)?$/)||s.match(/^(?:show|open|take me to|fly to|tunjuk|papar)(?: me)?(?: the)? (?:(?:state of |negeri )(johor|melaka|malacca|penang|pulau pinang|putrajaya|kuala lumpur)|(johor|melaka|malacca|penang|pulau pinang) state)$/);
   if(m){
     var nm=(m[1]||m[2]||m[3]||""),mp={selangor:"sel",perak:"prk",pahang:"phg",kedah:"kdh",kelantan:"ktn",terengganu:"trg",perlis:"pls","negeri sembilan":"ns",sabah:"sbh",sarawak:"swk",labuan:"lbn",johor:"jhr",melaka:"mlk",malacca:"mlk",penang:"png","pulau pinang":"png",putrajaya:"pj","kuala lumpur":"kl"};
@@ -9108,6 +9109,7 @@ function holoRun(h){
   if(h.k==="skygyro"){skyGyro(h.on);return}
   if(h.k==="skyground"){SKY.gnd=(SKY.gnd+1)%3;skySave();skyTsSync();reply(LLs(SKY.gnd===0?"Ground hidden.":SKY.gnd===1?"Ground on.":"Ground half transparent."));return}
   if(h.k==="skytonight"){if(!(HG.on&&HG.mode==="sky")){hcOpen(true);skyOpen({speak:false,tonight:true})}stlShow();reply(skyTonightSay());return}
+  if(h.k==="handsfull"){if(HG.on&&HG.ar){HG.arT0=performance.now();HG.eased=0;HG.eh={};HG.hSeen=0;reply(LLs("Hands back at full power, Sir. I will ease them again in a few minutes to keep the phone cool.","Tangan kembali berkuasa penuh, Tuan. Saya akan perlahankan semula dalam beberapa minit untuk menjaga telefon kekal sejuk."))}else reply(LLs("Hands are not on right now, Sir.","Mod tangan tidak aktif sekarang, Tuan."));return}
   if(h.k==="ckring"){hcClocks(true);return}
   if(h.k==="mytour"){hcMyTour();return}
   if(h.k==="mystates"){hcMyStates(true);return}
@@ -9216,7 +9218,7 @@ function hcAr(on){
   HG.arBusy=true;hcCap("a","Opening the camera for hand control\u2026");
   return camGet("user",480,360,24).then(function(st){
     HG.arBusy=false;if(!HG.on){st.getTracks().forEach(function(t){t.stop()});return false}
-    HG.stream=st;v.srcObject=st;v.play().catch(function(){});HG.ar=true;h.classList.add("ar");$("hHands").classList.add("on");HG.lastT=-1;
+    HG.stream=st;v.srcObject=st;v.play().catch(function(){});HG.ar=true;HG.arT0=performance.now();HG.eased=0;HG.eh={};HG.hSeen=0;h.classList.add("ar");$("hHands").classList.add("on");HG.lastT=-1;
     $("hHint").textContent="PINCH OR PALM TO SPIN \u00b7 2 HANDS ZOOM \u00b7 POINT + HOLD";hcSize();
     hcCap("a","Loading hand tracking\u2026");
     gLoad().then(function(){hcCap("a","Hands ready. Pinch or open your hand and move it to spin. Two hands to zoom. Point and hold to select.")}).catch(function(){hcCap("a","Hand tracking could not load. Check your internet connection, then tap HANDS again.");hcAr(false)});
@@ -9246,12 +9248,25 @@ function hcRingPath(g,rg,c0,s0,cp,sp,cx,cy,R){var mx=-2,k,xx,yy,zz,Z,Ln;g.beginP
   if(mx>-.05)g.closePath();return mx}
 function hcLbl(g,txt,x,y,right,pl,fs){if(!TUNE.lab)return false;var w=txt.length*fs*.74,l=right?x-w:x,r=right?x:x+w,i;for(i=0;i<pl.length;i++){var o=pl[i];if(Math.abs(o.y-y)<fs+3&&l<o.r+3&&r>o.l-3)return false}pl.push({l:l,r:r,y:y});g.textAlign=right?"right":"left";g.fillText(txt,x,y);g.textAlign="left";return true}
 function hcIdle(ts){HG.idl=false;if(HG.ar||HG.desk||HG.down||HG.cam||HG.tgt||HG.hDrag||HG.hZoom)return false;var i=ts-HG.touch;if(i<5000||HG.vx*HG.vx+HG.vy*HG.vy>.0004)return false;HG.idl=true;return ts-HG.last<(i>45000?44:30)}
+function hcGap(ts){
+  if(HG.hands&&HG.hands.length)HG.hSeen=ts;
+  return Math.max(HG.gap,[0,90,130][HG.eased|0],(ts-(HG.hSeen||0)>4000)?170:0)
+}
+function hcEase(ts){
+  if(!HG.ar||ts-(HG.eT||0)<1000)return;HG.eT=ts;
+  var m=(ts-(HG.arT0||ts))/60000,te=m>=6?2:m>=3?1:0;
+  if(te===(HG.eased|0))return;
+  HG.eased=te;HG.eh=HG.eh||{};
+  if(HG.q<te){HG.q=te;HG.n=0;hcSize()}
+  if(te&&!HG.eh[te]){HG.eh[te]=1;hcCap("a",te===1?"COOL-DOWN \u00b7 HANDS EASED A LITTLE TO KEEP THE PHONE COOL":"COOL-DOWN \u00b7 HANDS EASED MORE \u00b7 SAY \"HANDS FULL POWER\" TO RESET")}
+}
 function hcFrame(ts){
-  if(!HG.on)return;HG.raf=requestAnimationFrame(hcFrame);if((HG.ar&&ts-HG.last<28)||(HG.desk&&!HG.down&&ts-HG.last<33)||(LITE&&!HG.down&&ts-HG.last<30)||hcIdle(ts))return;var cp0=performance.now();
+  if(!HG.on)return;HG.raf=requestAnimationFrame(hcFrame);if((HG.ar&&ts-HG.last<[28,33,40][HG.eased|0])||(HG.desk&&!HG.down&&ts-HG.last<33)||(LITE&&!HG.down&&ts-HG.last<30)||hcIdle(ts))return;var cp0=performance.now();
   if(LITE&&HG.q<1){HG.q=1;HG.n=0;hcSize()}
   if((HG.fr&7)===0){var kw=HG.cv.clientWidth,kh=HG.cv.clientHeight;if(kw>40&&kh>40&&(Math.abs(kw-HG.W)>1||Math.abs(kh-HG.H)>1||Math.abs(HG.cv.width/HG.cv.height-kw/kh)>.01))hcSize()}
   var dt=Math.min(.05,Math.max(.001,(ts-HG.last)/1000));HG.last=ts;
-  if(HG.ar&&!SKY.ar&&gest.lm&&!document.hidden){var hv=$("hVid");if(hv.readyState>=2&&hv.currentTime!==HG.lastT&&ts-HG.lastDet>HG.gap){HG.lastDet=ts;HG.lastT=hv.currentTime;var h0=performance.now();try{hcHands(gest.lm.detectForVideo(hv,h0))}catch(e){}HG.gap=Math.max(50,Math.min(140,(performance.now()-h0)*1.8))}}
+  hcEase(ts);
+  if(HG.ar&&!SKY.ar&&gest.lm&&!document.hidden){var hv=$("hVid"),gp=hcGap(ts);if(hv.readyState>=2&&hv.currentTime!==HG.lastT&&ts-HG.lastDet>gp){HG.lastDet=ts;HG.lastT=hv.currentTime;var h0=performance.now();try{hcHands(gest.lm.detectForVideo(hv,h0))}catch(e){}HG.gap=Math.max(50,Math.min(140,(performance.now()-h0)*1.8))}}
   if(HG.pl||HG.pt2){var kk=Math.min(1,dt*14);HG.lon+=HG.pl*kk;HG.lat+=HG.pt2*kk;HG.pl*=1-kk;HG.pt2*=1-kk;if(Math.abs(HG.pl)<1e-5)HG.pl=0;if(Math.abs(HG.pt2)<1e-5)HG.pt2=0}
   if(HG.zt)HG.zoom+=(HG.zt-HG.zoom)*Math.min(1,dt*9);
   if(!HG.idl)HG.ema=HG.ema*.93+dt*1000*.07;
