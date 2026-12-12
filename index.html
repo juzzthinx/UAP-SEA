@@ -123,18 +123,33 @@ linear-gradient(#00d2be,#00d2be) bottom right/22px 1.5px no-repeat,linear-gradie
 #bMain{position:relative;width:100%;max-width:380px;margin:0 auto;transition:opacity .45s,transform .6s}
 #bMain .t{font-size:30px;letter-spacing:.34em;font-weight:400;line-height:1;margin:0 0 22px;text-shadow:0 0 22px rgba(0,210,190,.35)}
 #bMain .t small{display:block;margin-top:12px;font-size:6.5px;letter-spacing:.3em;color:var(--dim);text-shadow:none}
-#bCore{position:relative;height:132px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#bCore{position:relative;height:156px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #bCore::before,#bCore::after{content:"+";position:absolute;top:-9px;font-size:11px;line-height:1;color:var(--c)}
 #bCore::before{left:-4px}#bCore::after{right:-4px}
-#boot .go{position:relative;height:52px;padding:0 30px 0 34px;background:rgba(0,210,190,.06);border:1px solid rgba(0,210,190,.5);color:var(--c);font-family:inherit;font-size:9.5px;letter-spacing:.36em;animation:bpulse 2.4s ease-in-out infinite}
-#boot .go::before{content:"";position:absolute;inset:-5px;pointer-events:none;background:linear-gradient(var(--c),var(--c)) top left/9px 2px no-repeat,linear-gradient(var(--c),var(--c)) top left/2px 9px no-repeat,linear-gradient(var(--c),var(--c)) top right/9px 2px no-repeat,linear-gradient(var(--c),var(--c)) top right/2px 9px no-repeat,linear-gradient(var(--c),var(--c)) bottom left/9px 2px no-repeat,linear-gradient(var(--c),var(--c)) bottom left/2px 9px no-repeat,linear-gradient(var(--c),var(--c)) bottom right/9px 2px no-repeat,linear-gradient(var(--c),var(--c)) bottom right/2px 9px no-repeat}
-@keyframes bpulse{50%{box-shadow:0 0 26px rgba(0,210,190,.32),inset 0 0 16px rgba(0,210,190,.14)}}
-#bNum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .4s;pointer-events:none}
+#bReactor{position:absolute;left:50%;top:6px;width:128px;height:128px;margin-left:-64px;transition:transform .85s cubic-bezier(.5,0,.2,1),opacity .6s,filter .5s}
+#bReactor svg{position:absolute;inset:0;width:100%;height:100%}
+#bReactor .rb{animation:bsp 48s linear infinite reverse}
+#bReactor .rs{animation:bsp 26s linear infinite}
+#bReactor .ri{animation:bsp 14s linear infinite reverse}
+#boot.run #bReactor .rb{animation-duration:14s}#boot.run #bReactor .rs{animation-duration:6s}#boot.run #bReactor .ri{animation-duration:3s}
+@keyframes bsp{to{transform:rotate(360deg)}}
+#bReactor .rc{animation:bcore 2.6s ease-in-out infinite}
+#boot.run #bReactor .rc{animation-duration:.9s}
+@keyframes bcore{50%{opacity:.45}}
+#bRArc{filter:drop-shadow(0 0 4px #00d2be)}
+#bReactor .gl{transition:opacity .4s}
+#boot.run #bReactor .gl{opacity:0}
+#boot.ok #bReactor{filter:drop-shadow(0 0 14px rgba(0,210,190,.75))}
+#boot .go{position:absolute;inset:0;background:none;border:0;color:var(--c);font-family:inherit;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;-webkit-tap-highlight-color:transparent}
+#boot .go span{font-size:7.5px;letter-spacing:.34em;padding-left:.34em;animation:bpulse 2.2s ease-in-out infinite}
+@keyframes bpulse{50%{opacity:.4}}
+#bNum{position:absolute;left:0;right:0;top:6px;height:128px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .4s;pointer-events:none}
 #boot.run #bNum{opacity:1}
 #bNum div{display:flex;align-items:baseline}
-#bPct{font-size:50px;letter-spacing:.02em;text-shadow:0 0 20px rgba(0,210,190,.55);font-variant-numeric:tabular-nums}
-#bNum i{font-style:normal;font-size:12px;opacity:.65;margin-left:4px}
-#bSt{display:block;margin-top:10px;font-size:6.5px;letter-spacing:.3em;color:var(--c);white-space:nowrap}
+#bPct{font-size:34px;letter-spacing:.02em;text-shadow:0 0 18px rgba(0,210,190,.6);font-variant-numeric:tabular-nums}
+#bNum i{font-style:normal;font-size:9px;opacity:.65;margin-left:3px}
+#bSt{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:6.5px;letter-spacing:.3em;color:var(--c);white-space:nowrap;opacity:0;transition:opacity .4s}
+#boot.run #bSt{opacity:1}
 #bGauge{margin-top:18px}
 #bTicks{display:flex;justify-content:space-between;align-items:flex-end;height:24px}
 #bTicks i{display:block;width:1.5px;height:9px;background:#223e3b;transition:background .15s,box-shadow .15s}
@@ -160,7 +175,7 @@ linear-gradient(#00d2be,#00d2be) bottom right/22px 1.5px no-repeat,linear-gradie
 #boot.done .bhd,#boot.done .bsb,#boot.done .bft{opacity:0}
 #boot.done #bFlash{animation:bflash .75s ease-out forwards}
 @keyframes bflash{0%{opacity:1;transform:scaleX(0)}55%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1) scaleY(26)}}
-@media (max-height:700px){#bCore{height:100px}#bPct{font-size:40px}#bMain .t{font-size:24px;margin-bottom:14px}#bList{min-height:152px;margin-top:10px}#bGauge{margin-top:12px}}
+@media (max-height:700px){#bCore{height:118px}#bReactor{width:100px;height:100px;margin-left:-50px;top:4px}#bNum{height:100px;top:4px}#bPct{font-size:26px}#bMain .t{font-size:24px;margin-bottom:14px}#bList{min-height:152px;margin-top:10px}#bGauge{margin-top:12px}}
 
 /* ---------- v9.37 minimal interface (theme and settings untouched) ---------- */
 .sig{display:none}.hbtns{display:flex;gap:8px;align-items:center}
@@ -932,10 +947,23 @@ body.mnm .qrow{margin-left:0;justify-content:center}
   <div class="bhd"><span><b>&#9632;</b>AND-01 / REV A</span><span id="bVer"></span></div>
   <div class="bsb"><span id="bootSub">J.NAZREEN &middot; ANDROMEDA</span><span id="bClk">--:--:--</span></div>
   <div id="bMain">
-    <div class="t">JARVIS<small>PERSONAL INTELLIGENCE UNIT</small></div>
+    <div class="t">JARVIS<small>ANDROMEDA</small></div>
     <div id="bCore">
-      <button class="go" id="goBtn">INITIALIZE</button>
-      <div id="bNum"><div><span id="bPct">0</span><i>%</i></div><span id="bSt">STANDBY</span></div>
+      <div id="bReactor">
+        <svg class="rb" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="none" stroke="#00d2be" stroke-width="5" stroke-dasharray="1.5 8.5" opacity=".6"/><circle cx="100" cy="100" r="90" fill="none" stroke="#00d2be" stroke-width="1" opacity=".3"/></svg>
+        <svg class="rs" viewBox="0 0 200 200"><circle cx="100" cy="100" r="64" fill="none" stroke="#00d2be" stroke-width="9" pathLength="60" stroke-dasharray="8 2" opacity=".55"/><circle cx="100" cy="100" r="57" fill="none" stroke="#7ff5e8" stroke-width=".8" stroke-dasharray="2 5" opacity=".5"/></svg>
+        <svg class="ri" viewBox="0 0 200 200"><circle cx="100" cy="100" r="48" fill="none" stroke="#00d2be" stroke-width="1.4" stroke-dasharray="26 9" opacity=".7"/></svg>
+        <svg class="rm" viewBox="0 0 200 200"><defs><radialGradient id="bcg"><stop offset="0" stop-color="#d9fffa"/><stop offset=".35" stop-color="#3fe6d2"/><stop offset="1" stop-color="#00d2be" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="100" cy="100" r="80" fill="none" stroke="#12302d" stroke-width="4"/>
+          <circle id="bRArc" cx="100" cy="100" r="80" fill="none" stroke="#00d2be" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 100 100)"/>
+          <polygon points="100.00,66.00 129.44,83.00 129.44,117.00 100.00,134.00 70.56,117.00 70.56,83.00" fill="rgba(0,210,190,.07)" stroke="#00d2be" stroke-width="1.5"/>
+          <circle class="rc" cx="100" cy="100" r="24" fill="url(#bcg)"/>
+          <g class="gl" fill="none" stroke="#e8fffb" stroke-width="2.4" stroke-linecap="round"><path d="M93.7 91 A11 11 0 1 0 106.3 91"/><line x1="100" y1="87.5" x2="100" y2="99"/></g>
+        </svg>
+      </div>
+      <button class="go" id="goBtn"><span>TAP TO INITIALIZE</span></button>
+      <div id="bNum"><div><span id="bPct">0</span><i>%</i></div></div>
+      <span id="bSt">STANDBY</span>
     </div>
     <div id="bGauge"><div id="bTicks"></div><div id="bScale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
     <div id="bList"></div>
@@ -1604,7 +1632,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.03";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.05";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -10879,7 +10907,7 @@ var bIdle=0;
 $("goBtn").addEventListener("click",function(){
   if(booted)return;booted=true;
   ctx();unlockSpeech();
-  var B=bootEl,pct=$("bPct"),list=$("bList"),stl=$("bSt"),ticks=$("bTicks").children,NT=ticks.length,lit=0;
+  var B=bootEl,pct=$("bPct"),arc=$("bRArc"),list=$("bList"),stl=$("bSt"),ticks=$("bTicks").children,NT=ticks.length,lit=0;
   clearInterval(bIdle);for(var ti0=0;ti0<NT;ti0++)ticks[ti0].classList.remove("s");
   B.classList.add("run");$("goBtn").style.visibility="hidden";
   var gwv=null;
@@ -10927,7 +10955,7 @@ $("goBtn").addEventListener("click",function(){
   (function loop(){
     var target=done/rows.length*100;
     shown+=(target-shown)*.16;if(target-shown<.35)shown=target;
-    pct.textContent=Math.round(shown);var nl=Math.min(NT,Math.floor(shown/100*NT+.001));while(lit<nl){ticks[lit].classList.add("l");lit++}
+    pct.textContent=Math.round(shown);arc.style.strokeDashoffset=100-shown;var nl=Math.min(NT,Math.floor(shown/100*NT+.001));while(lit<nl){ticks[lit].classList.add("l");lit++}
     if(!fin&&done===rows.length&&shown>=99.9){fin=true;finish();return}
     requestAnimationFrame(loop);
   })();
