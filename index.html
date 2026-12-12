@@ -106,51 +106,61 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 #elList .vrow .nm{flex:1;text-align:left;border-radius:12px}
 .sheet input[type=range]{background:none;border:0;padding:0;height:34px;accent-color:var(--c)}
 .hint{font-size:13px;color:var(--dim);margin-top:7px;line-height:1.45}
-#boot{--bg:#050708;--c:#00d2be;--t:#e8fffb;--dim:#7fa5a0;--line:#173633;position:fixed;inset:0;z-index:30;color:var(--t);background:radial-gradient(110% 60% at 50% 42%,#0c2423 0%,#050708 64%),#050708;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .8s;overflow:hidden}
+#boot{--c:#00d2be;--t:#e4ecec;--dim:#6b8985;--line:#1a3330;position:fixed;inset:0;z-index:30;color:var(--t);background:#040606;display:flex;flex-direction:column;justify-content:center;padding:0 30px;transition:opacity .8s;overflow:hidden;font-family:"Michroma","Eurostile",sans-serif}
 #boot.out{opacity:0;pointer-events:none}
-#boot::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#00a896 25%,#7ff5e8 50%,#00a896 75%,transparent);box-shadow:0 0 18px #00d2be}
-#boot::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.016) 0 2px,transparent 2px 9px);pointer-events:none}
-#boot .bgrid{position:absolute;inset:0;pointer-events:none;opacity:.55;background:linear-gradient(rgba(0,210,190,.06) 1px,transparent 1px) 0 0/100% 30px,linear-gradient(90deg,rgba(0,210,190,.05) 1px,transparent 1px) 0 0/30px 100%;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 10%,transparent 68%);mask-image:radial-gradient(ellipse at 50% 45%,#000 10%,transparent 68%)}
-#boot .scan{position:absolute;left:0;right:0;top:-140px;height:140px;background:linear-gradient(180deg,transparent,rgba(0,210,190,.09),transparent);animation:bscan 4.6s linear infinite;pointer-events:none;will-change:transform}
-@keyframes bscan{to{transform:translateY(calc(100vh + 140px))}}
-#bootFrame{position:absolute;inset:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom)) 16px;pointer-events:none;opacity:.7;background:
+#boot::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 50% at 50% 46%,rgba(0,210,190,.09),transparent 72%),linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.024) 1px,transparent 1px) 0 0/26px 100%;-webkit-mask-image:radial-gradient(ellipse at 50% 48%,#000 14%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 48%,#000 14%,transparent 80%)}
+#boot .scan{position:absolute;left:0;right:0;top:-2px;height:1px;background:linear-gradient(90deg,transparent,rgba(0,210,190,.6),transparent);box-shadow:0 0 14px rgba(0,210,190,.5);animation:bscan 5.2s linear infinite;pointer-events:none;will-change:transform}
+@keyframes bscan{to{transform:translateY(100vh)}}
+#bootFrame{position:absolute;inset:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom)) 16px;pointer-events:none;opacity:.7;transition:transform .6s cubic-bezier(.5,0,.2,1),opacity .5s;background:
 linear-gradient(#00d2be,#00d2be) top left/22px 1.5px no-repeat,linear-gradient(#00d2be,#00d2be) top left/1.5px 22px no-repeat,
 linear-gradient(#00d2be,#00d2be) top right/22px 1.5px no-repeat,linear-gradient(#00d2be,#00d2be) top right/1.5px 22px no-repeat,
 linear-gradient(#00d2be,#00d2be) bottom left/22px 1.5px no-repeat,linear-gradient(#00d2be,#00d2be) bottom left/1.5px 22px no-repeat,
 linear-gradient(#00d2be,#00d2be) bottom right/22px 1.5px no-repeat,linear-gradient(#00d2be,#00d2be) bottom right/1.5px 22px no-repeat}
-#boot .bhd{position:absolute;left:34px;right:34px;top:max(36px,calc(env(safe-area-inset-top) + 20px));display:flex;justify-content:space-between;font-family:"Michroma","Eurostile",sans-serif;font-size:7px;letter-spacing:.26em;color:var(--dim)}
-#boot .t{position:relative;font-family:"Michroma","Eurostile",sans-serif;letter-spacing:.5em;font-size:22px;padding-left:.5em;text-shadow:0 0 24px rgba(0,210,190,.5);transition:opacity .4s}
-#boot .t::after{content:"";position:absolute;left:12%;right:12%;bottom:-11px;height:1px;background:linear-gradient(90deg,transparent,#00d2be,transparent)}
-#boot .sub{font-family:"Michroma","Eurostile",sans-serif;font-size:7.5px;letter-spacing:.26em;color:var(--dim);text-align:center;padding:0 20px;transition:opacity .4s}
-#reactor{position:relative;width:min(300px,76vw);aspect-ratio:1;margin:6px 0 2px;transition:transform .85s cubic-bezier(.5,0,.2,1),opacity .6s}
-#reactor::before{content:"";position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle,rgba(0,210,190,.18),transparent 70%);animation:bbr 3.2s ease-in-out infinite}
-@keyframes bbr{50%{transform:scale(1.12);opacity:.65}}
-#reactor svg{position:absolute;inset:0;width:100%;height:100%}
-.rl1{animation:bsp 34s linear infinite}.rl2{animation:bsp 20s linear infinite reverse}.rl3{animation:bsp 12s linear infinite}
-#boot.run .rl1{animation-duration:10s}#boot.run .rl2{animation-duration:6.5s}#boot.run .rl3{animation-duration:3.6s}
-@keyframes bsp{to{transform:rotate(360deg)}}
-#reactor .rarc{transform:rotate(-90deg)}
-#bArc{filter:drop-shadow(0 0 5px #00d2be)}
-#boot .go{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(0,210,190,.14),rgba(0,210,190,.03));border:1px solid var(--c);color:var(--c);font-family:"Michroma","Eurostile",sans-serif;letter-spacing:.26em;font-size:9px;padding:0 0 0 .26em;box-shadow:0 0 22px rgba(0,210,190,.22),inset 0 0 18px rgba(0,210,190,.12);animation:bpulse 2.2s ease-in-out infinite}
-@keyframes bpulse{50%{box-shadow:0 0 34px rgba(0,210,190,.5),inset 0 0 24px rgba(0,210,190,.22)}}
-#bNum{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+#boot .bhd{position:absolute;left:34px;right:34px;top:max(40px,calc(env(safe-area-inset-top) + 24px));display:flex;justify-content:space-between;align-items:baseline;font-size:8px;letter-spacing:.3em;transition:opacity .4s}
+#boot .bhd b{color:var(--c);font-weight:400;margin-right:8px}
+#bVer{color:var(--dim);letter-spacing:.2em}
+#boot .bsb{position:absolute;left:34px;right:34px;top:max(64px,calc(env(safe-area-inset-top) + 48px));display:flex;justify-content:space-between;font-size:6.5px;letter-spacing:.24em;color:var(--dim);padding-top:10px;border-top:1px solid var(--line);transition:opacity .4s}
+#bMain{position:relative;width:100%;max-width:380px;margin:0 auto;transition:opacity .45s,transform .6s}
+#bMain .t{font-size:30px;letter-spacing:.34em;font-weight:400;line-height:1;margin:0 0 22px;text-shadow:0 0 22px rgba(0,210,190,.35)}
+#bMain .t small{display:block;margin-top:12px;font-size:6.5px;letter-spacing:.3em;color:var(--dim);text-shadow:none}
+#bCore{position:relative;height:132px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#bCore::before,#bCore::after{content:"+";position:absolute;top:-9px;font-size:11px;line-height:1;color:var(--c)}
+#bCore::before{left:-4px}#bCore::after{right:-4px}
+#boot .go{position:relative;height:52px;padding:0 30px 0 34px;background:rgba(0,210,190,.06);border:1px solid rgba(0,210,190,.5);color:var(--c);font-family:inherit;font-size:9.5px;letter-spacing:.36em;animation:bpulse 2.4s ease-in-out infinite}
+#boot .go::before{content:"";position:absolute;inset:-5px;pointer-events:none;background:linear-gradient(var(--c),var(--c)) top left/9px 2px no-repeat,linear-gradient(var(--c),var(--c)) top left/2px 9px no-repeat,linear-gradient(var(--c),var(--c)) top right/9px 2px no-repeat,linear-gradient(var(--c),var(--c)) top right/2px 9px no-repeat,linear-gradient(var(--c),var(--c)) bottom left/9px 2px no-repeat,linear-gradient(var(--c),var(--c)) bottom left/2px 9px no-repeat,linear-gradient(var(--c),var(--c)) bottom right/9px 2px no-repeat,linear-gradient(var(--c),var(--c)) bottom right/2px 9px no-repeat}
+@keyframes bpulse{50%{box-shadow:0 0 26px rgba(0,210,190,.32),inset 0 0 16px rgba(0,210,190,.14)}}
+#bNum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .4s;pointer-events:none}
 #boot.run #bNum{opacity:1}
-#bPct{font-family:"Michroma","Eurostile",sans-serif;font-weight:400;font-size:38px;letter-spacing:.04em;text-shadow:0 0 18px rgba(0,210,190,.6)}
-#bNum i{font-style:normal;font-family:"Michroma","Eurostile",sans-serif;font-size:13px;opacity:.7;margin-left:3px}
-#bSt{display:block;margin-top:9px;font-family:"Michroma","Eurostile",sans-serif;font-size:7px;letter-spacing:.24em;color:var(--c);white-space:nowrap}
-#bList{width:min(290px,78vw);min-height:130px;transition:opacity .4s}
-.bl{display:flex;align-items:center;gap:10px;height:21px;font-family:"Michroma","Eurostile",sans-serif;font-size:7.5px;letter-spacing:.16em;color:var(--dim);opacity:0;transform:translateX(-12px);transition:opacity .3s,transform .3s}
-.bl.on{opacity:1;transform:none}
-.bl i{width:7px;height:7px;border-radius:50%;border:1px solid #1d4a45;flex:none}
-.bl span{flex:1}.bl em{font-style:normal}
+#bNum div{display:flex;align-items:baseline}
+#bPct{font-size:50px;letter-spacing:.02em;text-shadow:0 0 20px rgba(0,210,190,.55);font-variant-numeric:tabular-nums}
+#bNum i{font-style:normal;font-size:12px;opacity:.65;margin-left:4px}
+#bSt{display:block;margin-top:10px;font-size:6.5px;letter-spacing:.3em;color:var(--c);white-space:nowrap}
+#bGauge{margin-top:18px}
+#bTicks{display:flex;justify-content:space-between;align-items:flex-end;height:24px}
+#bTicks i{display:block;width:1.5px;height:9px;background:#223e3b;transition:background .15s,box-shadow .15s}
+#bTicks i.hf{height:14px}#bTicks i.mj{height:22px}
+#bTicks i.s{background:#4fa89f}
+#bTicks i.l{background:var(--c);box-shadow:0 0 6px rgba(0,210,190,.8)}
+#bScale{display:flex;justify-content:space-between;margin-top:7px;font-size:6px;letter-spacing:.1em;color:var(--dim)}
+#bList{margin-top:16px;min-height:160px}
+.bl{display:grid;grid-template-columns:22px 14px 1fr auto;align-items:center;height:22px;font-size:7px;letter-spacing:.18em;color:var(--dim);border-bottom:1px solid #0f1f1d;clip-path:inset(0 100% 0 0);transition:clip-path .38s steps(9),color .3s}
+.bl.on{clip-path:inset(0 0 0 0)}
+.bl b{font-weight:400;color:#3c5a56;font-size:6.5px}
+.bl i{width:6px;height:6px;border:1px solid #2a504b}
+.bl em{font-style:normal}
 .bl:not(.ok):not(.off) em::after{content:"\00b7\00b7\00b7";animation:bdots 1s steps(4) infinite}
 @keyframes bdots{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
-.bl.ok i{background:var(--c);border-color:var(--c);box-shadow:0 0 8px var(--c)}.bl.ok em{color:var(--c)}
+.bl.ok{color:var(--t)}.bl.ok i{background:var(--c);border-color:var(--c);box-shadow:0 0 7px var(--c)}.bl.ok em{color:var(--c)}
 .bl.off i{background:#f5c542;border-color:#f5c542}.bl.off em{color:#f5c542}
-#boot.ok #reactor{filter:drop-shadow(0 0 16px rgba(0,210,190,.7))}
-#boot.done #reactor{transform:scale(1.9);opacity:0}
-#boot.done #bList,#boot.done .t,#boot.done .sub{opacity:0}
-@media (max-height:700px){#reactor{width:230px}#bList{min-height:118px}#boot{gap:12px}}
+#boot .bft{position:absolute;left:34px;right:34px;bottom:max(40px,calc(env(safe-area-inset-bottom) + 26px));display:flex;justify-content:space-between;font-size:6px;letter-spacing:.22em;color:var(--dim);transition:opacity .4s}
+#bFlash{position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,transparent,#d9fffa 20%,#fff 50%,#d9fffa 80%,transparent);opacity:0;transform:scaleX(0);pointer-events:none}
+#boot.ok #bCore{border-color:rgba(0,210,190,.5)}
+#boot.done #bMain{opacity:0;transform:translateY(-8px) scale(.985)}
+#boot.done #bootFrame{transform:scale(.95);opacity:0}
+#boot.done .bhd,#boot.done .bsb,#boot.done .bft{opacity:0}
+#boot.done #bFlash{animation:bflash .75s ease-out forwards}
+@keyframes bflash{0%{opacity:1;transform:scaleX(0)}55%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1) scaleY(26)}}
+@media (max-height:700px){#bCore{height:100px}#bPct{font-size:40px}#bMain .t{font-size:24px;margin-bottom:14px}#bList{min-height:152px;margin-top:10px}#bGauge{margin-top:12px}}
 
 /* ---------- v9.37 minimal interface (theme and settings untouched) ---------- */
 .sig{display:none}.hbtns{display:flex;gap:8px;align-items:center}
@@ -918,19 +928,20 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 
 <div id="runBox"><div class="rbar"><button type="button" id="rClose">CLOSE</button><button type="button" id="rSave">SAVE</button><button type="button" id="rCopy">COPY</button></div><iframe id="rFrame" sandbox="allow-scripts allow-pointer-lock allow-modals allow-forms"></iframe></div>
 <div id="boot">
-  <div class="bgrid"></div><div class="scan"></div><div id="bootFrame"></div>
-  <div class="bhd"><span>BOOT SEQUENCE</span><span id="bVer"></span></div>
-  <div class="t">JARVIS</div>
-  <div class="sub" id="bootSub">J.NAZREEN &middot; ANDROMEDA</div>
-  <div id="reactor">
-    <svg class="rl1" viewBox="0 0 300 300"><circle cx="150" cy="150" r="144" fill="none" stroke="#00d2be" stroke-width="5" stroke-dasharray="1.4 9.6" opacity=".55"/><circle cx="150" cy="150" r="136" fill="none" stroke="#00d2be" stroke-width="1" opacity=".35"/></svg>
-    <svg class="rl2" viewBox="0 0 300 300"><circle cx="150" cy="150" r="122" fill="none" stroke="#00d2be" stroke-width="2.4" stroke-dasharray="64 16 8 16" opacity=".8"/><circle cx="150" cy="150" r="113" fill="none" stroke="#7ff5e8" stroke-width=".8" stroke-dasharray="2 6" opacity=".5"/></svg>
-    <svg class="rl3" viewBox="0 0 300 300"><circle cx="150" cy="150" r="98" fill="none" stroke="#00d2be" stroke-width="1.2" stroke-dasharray="30 10" opacity=".6"/></svg>
-    <svg class="rarc" viewBox="0 0 300 300"><defs><linearGradient id="bgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00a896"/><stop offset="1" stop-color="#9ffcf0"/></linearGradient></defs><circle cx="150" cy="150" r="84" fill="none" stroke="#12302d" stroke-width="5"/><circle id="bArc" cx="150" cy="150" r="84" fill="none" stroke="url(#bgd)" stroke-width="5" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8"/></svg>
-    <button class="go" id="goBtn">INITIALIZE</button>
-    <div id="bNum"><div><span id="bPct">0</span><i>%</i></div><span id="bSt">STANDBY</span></div>
+  <div class="scan"></div><div id="bootFrame"></div>
+  <div class="bhd"><span><b>&#9632;</b>AND-01 / REV A</span><span id="bVer"></span></div>
+  <div class="bsb"><span id="bootSub">J.NAZREEN &middot; ANDROMEDA</span><span id="bClk">--:--:--</span></div>
+  <div id="bMain">
+    <div class="t">JARVIS<small>PERSONAL INTELLIGENCE UNIT</small></div>
+    <div id="bCore">
+      <button class="go" id="goBtn">INITIALIZE</button>
+      <div id="bNum"><div><span id="bPct">0</span><i>%</i></div><span id="bSt">STANDBY</span></div>
+    </div>
+    <div id="bGauge"><div id="bTicks"></div><div id="bScale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
+    <div id="bList"></div>
   </div>
-  <div id="bList"></div>
+  <div class="bft"><span>KUALA LUMPUR &middot; 3.139&deg;N 101.687&deg;E</span><span>BUILD 10</span></div>
+  <div id="bFlash"></div>
 </div>
 
 <div id="andro"><video id="anV" playsinline muted autoplay></video><canvas id="anC"></canvas><div id="anR"></div><div class="anw"><div class="ant">ANDROMEDA</div><div class="ans">SEQUENCE</div><div id="anL"></div><div class="anb"><i id="anP"></i></div><div class="anh">TAP TO SKIP</div></div></div>
@@ -1052,7 +1063,38 @@ function add(cls,text,links){
   var lg0=$("log");lg0.appendChild(d);while(lg0.children.length>80)lg0.removeChild(lg0.firstChild);lg0.scrollTop=lg0.scrollHeight;return d;
 }
 function renderAll(){$("log").innerHTML="";if(!hist.length){add("s","Online. Say help to hear what I can do.")}hist.forEach(function(m){add(m.role==="user"?"u":"a",m.content)})}
-function saveHist(){hist=hist.slice(-32);sv("jv_hist",JSON.stringify(hist))}
+function saveHist(){try{sumTrack()}catch(e){}hist=hist.slice(-32);sv("jv_hist",JSON.stringify(hist));try{if(typeof BRN!=="undefined"&&BRN.mem)setTimeout(sumKick,6000)}catch(e){}}
+/* ---------- v10.03: long-chat memory (rolling summary of older messages) ---------- */
+var SUM={t:"",seq:0,cov:0},sumBusy=false;
+try{var _sj=JSON.parse(ld("jv_sum","null"));if(_sj&&typeof _sj.t==="string")SUM={t:_sj.t,seq:_sj.seq|0,cov:_sj.cov|0}}catch(e){}
+function sumSave(){sv("jv_sum",JSON.stringify(SUM))}
+function sumTag(){
+  var un=[],i;
+  for(i=0;i<hist.length;i++)if(typeof hist[i]._i!=="number")un.push(hist[i]);
+  if(!un.length)return;
+  var st=(un.length===hist.length&&SUM.seq>=hist.length)?SUM.seq-hist.length+1:SUM.seq+1;
+  un.forEach(function(m,j){Object.defineProperty(m,"_i",{value:st+j,writable:true,configurable:true,enumerable:false})});
+  SUM.seq=Math.max(SUM.seq,st+un.length-1);sumSave();
+}
+function sumTrack(){
+  if(!hist.length){if(SUM.t||SUM.seq||SUM.cov){SUM={t:"",seq:0,cov:0};sumSave()}return}
+  sumTag();
+}
+function sumKick(){
+  if(sumBusy||busy||!cfg.key||(typeof BRN!=="undefined"&&!BRN.mem))return;
+  var n=hist.length;if(n<=20)return;
+  var old=hist.slice(0,n-20).filter(function(m){return typeof m._i==="number"&&m._i>SUM.cov&&m.content});
+  if(old.length<8)return;
+  sumBusy=true;
+  var tr=old.map(function(m){return(m.role==="user"?"Nazreen: ":"Jarvis: ")+String(m.content).replace(/\s+/g," ").slice(0,400)}).join("\n"),top=old[old.length-1]._i;
+  var sys="You compress a conversation between Nazreen and his assistant Jarvis so Jarvis can remember it later. Merge the PREVIOUS SUMMARY with the NEW MESSAGES into one updated summary of at most 110 words. Keep decisions made, facts he stated, numbers, names, agreed tasks, open questions and his preferences. Drop greetings and filler. Plain sentences, no markdown, no lists. Output only the summary.";
+  callBrain([{role:"user",content:"PREVIOUS SUMMARY:\n"+(SUM.t||"(none)")+"\n\nNEW MESSAGES:\n"+tr}],sys).then(function(t){
+    t=String(t||"").replace(/\s+/g," ").trim().slice(0,900);
+    if(t.length>20){SUM.t=t;SUM.cov=top;sumSave()}
+  }).catch(function(){}).then(function(){sumBusy=false});
+}
+try{sumTag()}catch(e){}
+
 function saveTasks(){sv("jv_tasks",JSON.stringify(tasks))}
 
 /* ---------- audio ---------- */
@@ -1562,7 +1604,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.02";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.03";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -3295,6 +3337,149 @@ function calcIntent(raw,n){
   if(!isFinite(t))return{t:"I cannot divide by zero."};
   return{t:b.replace(/^(?:what(?:'s| is) |how much is |calculate |compute |calc |berapa |kira )/,"").replace(/\s+/g," ")+" is "+calcFmt(t)+"."}
 }
+/* ---------- v10.03: exact tools (dates, units, percent change, time zones) ---------- */
+var TL_M=["january","february","march","april","may","june","july","august","september","october","november","december"];
+var TL_D=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var TL_H={"christmas":[11,25],"christmas day":[11,25],"new year":[0,1],"new years":[0,1],"new years day":[0,1],"valentines":[1,14],"valentines day":[1,14],"merdeka":[7,31],"merdeka day":[7,31],"malaysia day":[8,16],"halloween":[9,31],"labour day":[4,1],"workers day":[4,1]};
+function tlMonth(w){w=String(w||"");for(var i=0;i<12;i++)if(w===TL_M[i]||w===TL_M[i].slice(0,3)||(i===8&&w==="sept"))return i;return-1}
+function tlMk(d,mo,y,fwd,t0){
+  if(!(d>=1&&d<=31))return null;
+  var yr=y?(y<100?2000+y:y):t0.getFullYear(),dt=new Date(yr,mo,d);
+  if(dt.getMonth()!==mo)return null;
+  if(!y){if(fwd===true&&dt<t0)dt=new Date(yr+1,mo,d);else if(fwd===false&&dt>t0)dt=new Date(yr-1,mo,d)}
+  return dt;
+}
+function tlDate(s,fwd){
+  s=String(s||"").toLowerCase().replace(/['’]/g,"").replace(/,/g," ").replace(/\b(\d{1,2})(?:st|nd|rd|th)\b/g,"$1").replace(/\b(?:the|of|on)\b/g," ").replace(/\s+/g," ").trim();
+  var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),m;
+  if(s==="today")return t0;
+  if(s==="tomorrow"||s==="esok")return new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+1);
+  if(s==="yesterday"||s==="semalam")return new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-1);
+  if(TL_H[s])return tlMk(TL_H[s][1],TL_H[s][0],null,fwd,t0);
+  if((m=s.match(/^(\d{1,2}) ([a-z]+)(?: (\d{4}))?$/))&&tlMonth(m[2])>=0)return tlMk(+m[1],tlMonth(m[2]),m[3]?+m[3]:null,fwd,t0);
+  if((m=s.match(/^([a-z]+) (\d{1,2})(?: (\d{4}))?$/))&&tlMonth(m[1])>=0)return tlMk(+m[2],tlMonth(m[1]),m[3]?+m[3]:null,fwd,t0);
+  if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)))return tlMk(+m[3],+m[2]-1,+m[1],fwd,t0);
+  if((m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?$/)))return tlMk(+m[1],+m[2]-1,m[3]?+m[3]:null,fwd,t0);
+  return null;
+}
+function tlFmt(d){var mn=TL_M[d.getMonth()];return TL_D[d.getDay()]+", "+d.getDate()+" "+mn.charAt(0).toUpperCase()+mn.slice(1)+" "+d.getFullYear()}
+function tlDiff(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5)}
+function tlSpan(n){
+  n=Math.abs(n);var s=n+(n===1?" day":" days");
+  if(n>=14){var w=Math.floor(n/7),r=n%7;s+=r?" (about "+w+" weeks and "+r+(r===1?" day":" days")+")":" (exactly "+w+" weeks)"}
+  return s;
+}
+function tlYear(x){return /\b\d{4}\b/.test(x)}
+var TL_UN=[
+ [["mm","millimetre","millimetres","millimeter","millimeters"],"l",.001,"millimetre","millimetres"],
+ [["cm","centimetre","centimetres","centimeter","centimeters"],"l",.01,"centimetre","centimetres"],
+ [["m","metre","metres","meter","meters"],"l",1,"metre","metres"],
+ [["km","kilometre","kilometres","kilometer","kilometers"],"l",1000,"kilometre","kilometres"],
+ [["in","inch","inches"],"l",.0254,"inch","inches"],
+ [["ft","foot","feet"],"l",.3048,"foot","feet"],
+ [["yd","yard","yards"],"l",.9144,"yard","yards"],
+ [["mi","mile","miles"],"l",1609.344,"mile","miles"],
+ [["mg","milligram","milligrams"],"m",1e-6,"milligram","milligrams"],
+ [["g","gram","grams"],"m",.001,"gram","grams"],
+ [["kg","kilogram","kilograms","kilo","kilos"],"m",1,"kilogram","kilograms"],
+ [["oz","ounce","ounces"],"m",.028349523,"ounce","ounces"],
+ [["lb","lbs","pound","pounds"],"m",.45359237,"pound","pounds"],
+ [["ml","millilitre","millilitres","milliliter","milliliters"],"v",.001,"millilitre","millilitres"],
+ [["l","litre","litres","liter","liters"],"v",1,"litre","litres"],
+ [["tsp","teaspoon","teaspoons"],"v",.00492892,"teaspoon","teaspoons"],
+ [["tbsp","tablespoon","tablespoons"],"v",.0147868,"tablespoon","tablespoons"],
+ [["cup","cups"],"v",.236588,"cup","cups"],
+ [["gal","gallon","gallons"],"v",3.78541,"US gallon","US gallons"],
+ [["kmh","kph","km/h","kilometres per hour","kilometers per hour"],"s",.277778,"kilometre per hour","kilometres per hour"],
+ [["mph","miles per hour"],"s",.44704,"mile per hour","miles per hour"],
+ [["m/s","metres per second","meters per second"],"s",1,"metre per second","metres per second"],
+ [["knot","knots"],"s",.514444,"knot","knots"],
+ [["sec","secs","second","seconds"],"t",1,"second","seconds"],
+ [["min","mins","minute","minutes"],"t",60,"minute","minutes"],
+ [["hr","hrs","hour","hours"],"t",3600,"hour","hours"],
+ [["day","days"],"t",86400,"day","days"],
+ [["week","weeks"],"t",604800,"week","weeks"],
+ [["c","celsius","centigrade"],"T",0,"degree Celsius","degrees Celsius"],
+ [["f","fahrenheit"],"T",1,"degree Fahrenheit","degrees Fahrenheit"],
+ [["k","kelvin"],"T",2,"kelvin","kelvin"]
+];
+function tlUnit(w){
+  w=String(w||"").toLowerCase().replace(/\bdegrees?\b/g,"").replace(/\b(?:a|an|of|the)\b/g," ").replace(/\s+/g," ").trim();
+  for(var i=0;i<TL_UN.length;i++)if(TL_UN[i][0].indexOf(w)>=0)return TL_UN[i];
+  return null;
+}
+function tlTemp(v,f,t){
+  var c=f===0?v:f===1?(v-32)*5/9:v-273.15;
+  return t===0?c:t===1?c*9/5+32:c+273.15;
+}
+function tlConv(amt,fu,tu){
+  if(!fu||!tu||fu[1]!==tu[1]||fu===tu)return null;
+  var res=fu[1]==="T"?tlTemp(amt,fu[2],tu[2]):amt*fu[2]/tu[2];
+  var nm=function(u,v){return Math.abs(v)===1?u[3]:u[4]};
+  return calcFmt(amt)+" "+nm(fu,amt)+" is "+calcFmt(res)+" "+nm(tu,parseFloat(calcFmt(res).replace(/,/g,"")))+".";
+}
+var TL_Z={"kuala lumpur":"Asia/Kuala_Lumpur","kl":"Asia/Kuala_Lumpur","malaysia":"Asia/Kuala_Lumpur","penang":"Asia/Kuala_Lumpur","johor bahru":"Asia/Kuala_Lumpur","london":"Europe/London","uk":"Europe/London","england":"Europe/London","tokyo":"Asia/Tokyo","japan":"Asia/Tokyo","osaka":"Asia/Tokyo","sydney":"Australia/Sydney","melbourne":"Australia/Melbourne","dubai":"Asia/Dubai","abu dhabi":"Asia/Dubai","makkah":"Asia/Riyadh","mecca":"Asia/Riyadh","madinah":"Asia/Riyadh","medina":"Asia/Riyadh","riyadh":"Asia/Riyadh","saudi arabia":"Asia/Riyadh","doha":"Asia/Qatar","new york":"America/New_York","nyc":"America/New_York","los angeles":"America/Los_Angeles","la":"America/Los_Angeles","san francisco":"America/Los_Angeles","chicago":"America/Chicago","toronto":"America/Toronto","vancouver":"America/Vancouver","mexico city":"America/Mexico_City","sao paulo":"America/Sao_Paulo","singapore":"Asia/Singapore","jakarta":"Asia/Jakarta","bangkok":"Asia/Bangkok","hanoi":"Asia/Bangkok","manila":"Asia/Manila","hong kong":"Asia/Hong_Kong","beijing":"Asia/Shanghai","shanghai":"Asia/Shanghai","china":"Asia/Shanghai","taipei":"Asia/Taipei","seoul":"Asia/Seoul","korea":"Asia/Seoul","delhi":"Asia/Kolkata","mumbai":"Asia/Kolkata","india":"Asia/Kolkata","dhaka":"Asia/Dhaka","karachi":"Asia/Karachi","istanbul":"Europe/Istanbul","moscow":"Europe/Moscow","paris":"Europe/Paris","france":"Europe/Paris","berlin":"Europe/Berlin","germany":"Europe/Berlin","amsterdam":"Europe/Amsterdam","rome":"Europe/Rome","madrid":"Europe/Madrid","cairo":"Africa/Cairo","lagos":"Africa/Lagos","nairobi":"Africa/Nairobi","johannesburg":"Africa/Johannesburg","auckland":"Pacific/Auckland","new zealand":"Pacific/Auckland","honolulu":"Pacific/Honolulu","brunei":"Asia/Brunei"};
+function tlTz(tz,d){
+  var p=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(d),o={};
+  p.forEach(function(x){o[x.type]=x.value});
+  return Date.UTC(+o.year,+o.month-1,+o.day,+o.hour%24,+o.minute,+o.second)/60000;
+}
+function tlTimeIn(name){
+  name=String(name||"").replace(/^the /,"").trim();
+  var z=TL_Z[name];if(!z)return null;
+  var d=new Date(),f=function(o){return new Intl.DateTimeFormat("en-US",Object.assign({timeZone:z},o)).format(d)};
+  var city=name.replace(/\b\w/g,function(c){return c.toUpperCase()});if(name==="uk")city="the UK";if(name==="nyc")city="New York";if(name==="la")city="Los Angeles";if(name==="kl")city="Kuala Lumpur";
+  var t="It is "+f({hour:"numeric",minute:"2-digit",hour12:true})+" on "+f({weekday:"long"})+" in "+city+".";
+  if(z==="Asia/Kuala_Lumpur")return t;
+  var diff=Math.round(tlTz(z,d)-tlTz("Asia/Kuala_Lumpur",d));
+  if(diff===0)return t+" That is the same time as Kuala Lumpur.";
+  var ab=Math.abs(diff),h=Math.floor(ab/60),mi=ab%60;
+  return t+" That is "+(h?h+(h===1?" hour":" hours"):"")+(h&&mi?" ":"")+(mi?mi+" minutes":"")+(diff<0?" behind":" ahead of")+(diff<0?" Kuala Lumpur.":" Kuala Lumpur.");
+}
+function toolIntent(raw,n){
+  var b=String(raw||"").toLowerCase().replace(/^\s*(?:hey |ok |okay )?jarvis[\s,.:]*/,"").replace(/[?!]+\s*$/,"").replace(/\.\s*$/,"").trim(),m,d,d2,k;
+  if(!b||b.length>120)return null;
+  var t0=new Date();t0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
+  /* days until */
+  m=b.match(/^(?:how (?:many|long) (?:days|weeks)|how long|days|berapa hari)(?: are there| is it| is there| left| more| remaining)?\s+(?:until|till|to|before|sampai|untuk)\s+(.+)$/);
+  if(m){d=tlDate(m[1],true);if(d){k=tlDiff(t0,d);return k===0?"That is today, Sir.":k>0?"There "+(k===1?"is ":"are ")+tlSpan(k)+" until "+tlFmt(d)+".":tlFmt(d)+" was "+tlSpan(k)+" ago."}}
+  /* days since */
+  m=b.match(/^(?:how (?:many|long) (?:days|weeks)|how long|days)(?: has it been| have passed| ago)?\s+since\s+(.+)$/);
+  if(m){d=tlDate(m[1],false);if(d){k=tlDiff(d,t0);return k===0?"That is today, Sir.":k>0?"It has been "+tlSpan(k)+" since "+tlFmt(d)+".":tlFmt(d)+" is "+tlSpan(k)+" away."}}
+  /* days between */
+  m=b.match(/^how (?:many|long) (?:days|weeks)?\s*(?:are there |is it )?between\s+(.+?)\s+and\s+(.+)$/);
+  if(m){var s1=m[1],s2=m[2];if(!tlYear(s1)&&tlYear(s2))s1+=" "+s2.match(/\b\d{4}\b/)[0];else if(tlYear(s1)&&!tlYear(s2))s2+=" "+s1.match(/\b\d{4}\b/)[0];
+    d=tlDate(s1,null);d2=tlDate(s2,null);if(d&&d2){k=Math.abs(tlDiff(d,d2));return tlSpan(k).replace(/^(\d+)/,"$1")+" between "+tlFmt(d<d2?d:d2)+" and "+tlFmt(d<d2?d2:d)+"."}}
+  /* weekday of a date */
+  m=b.match(/^what day (?:of the week )?(is|was|will)(?: it)?(?: be)?\s+(?:on\s+)?(.+)$/);
+  if(m){d=tlDate(m[2],m[1]!=="was");if(d)return tlFmt(d).replace(/^[A-Za-z]+, /,"")+(m[1]==="was"?" was a ":" is a ")+TL_D[d.getDay()]+"."}
+  /* date plus N */
+  m=b.match(/^(?:what(?:'s| is) )?(?:the )?date (?:is it |will it be )?(?:in )?(\d+)\s*(days?|weeks?|months?)(?: from now| from today| later| time)?$/)||b.match(/^what date (?:is it |will it be )?in (\d+)\s*(days?|weeks?|months?)$/);
+  if(m){var q=+m[1],u=m[2].charAt(0);d=u==="m"?new Date(t0.getFullYear(),t0.getMonth()+q,t0.getDate()):new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+q*(u==="w"?7:1));return "In "+q+" "+m[2].replace(/s?$/,q===1?"":"s")+" it will be "+tlFmt(d)+"."}
+  m=b.match(/^(?:what(?:'s| is) )?(\d+)\s*(days?|weeks?|months?)\s+(?:after|from)\s+(.+)$/);
+  if(m){var bd=tlDate(m[3],true);if(bd){var q2=+m[1],u2=m[2].charAt(0);d=u2==="m"?new Date(bd.getFullYear(),bd.getMonth()+q2,bd.getDate()):new Date(bd.getFullYear(),bd.getMonth(),bd.getDate()+q2*(u2==="w"?7:1));return q2+" "+m[2].replace(/s?$/,q2===1?"":"s")+" after "+tlFmt(bd)+" is "+tlFmt(d)+"."}}
+  /* percent change, share, reverse */
+  var bn=numify(b).replace(/(\d),(?=\d{3}\b)/g,"$1");
+  m=bn.match(/^(?:what(?:'s| is)? )?(?:the )?(?:percent|percentage|%)(?: change| increase| decrease| difference| growth)?\s*(?:from|between)\s+(-?[\d.]+)\s+(?:to|and)\s+(-?[\d.]+)$/);
+  if(m){var x=parseFloat(m[1]),y=parseFloat(m[2]);if(x===0)return"I cannot take a percentage change from zero, Sir.";var ch=(y-x)/Math.abs(x)*100;return ch===0?"No change, Sir. Both are "+calcFmt(x)+".":"From "+calcFmt(x)+" to "+calcFmt(y)+" is "+(ch>0?"an increase":"a decrease")+" of "+calcFmt(Math.abs(ch))+" percent."}
+  m=bn.match(/^what (?:percent|percentage) is ([\d.]+) of ([\d.]+)$/)||bn.match(/^([\d.]+) is what (?:percent|percentage) of ([\d.]+)$/);
+  if(m){var pa=parseFloat(m[1]),pb=parseFloat(m[2]);if(pb===0)return"I cannot divide by zero.";return calcFmt(pa)+" is "+calcFmt(pa/pb*100)+" percent of "+calcFmt(pb)+"."}
+  m=bn.match(/^what (?:percent|percentage) of ([\d.]+) is ([\d.]+)$/);
+  if(m){var pc=parseFloat(m[1]),pd=parseFloat(m[2]);if(pc===0)return"I cannot divide by zero.";return calcFmt(pd)+" is "+calcFmt(pd/pc*100)+" percent of "+calcFmt(pc)+"."}
+  m=bn.match(/^([\d.]+) is ([\d.]+)\s*(?:%|percent) of what$/);
+  if(m){var wa=parseFloat(m[1]),wp=parseFloat(m[2]);if(wp===0)return"I cannot divide by zero.";return"If "+calcFmt(wa)+" is "+calcFmt(wp)+" percent, the whole is "+calcFmt(wa/(wp/100))+"."}
+  m=bn.match(/^(increase|raise|reduce|decrease|cut|lower)\s+([\d.]+)\s+by\s+([\d.]+)\s*(?:%|percent)$/);
+  if(m){var base=parseFloat(m[2]),pp=parseFloat(m[3]),up=/^(?:increase|raise)$/.test(m[1]);return calcFmt(base)+(up?" increased by ":" reduced by ")+calcFmt(pp)+" percent is "+calcFmt(up?base*(1+pp/100):base*(1-pp/100))+"."}
+  /* unit conversion */
+  m=bn.match(/^(?:convert |what(?:'s| is) |how much is |berapa |tukar )?(-?[\d.]+)\s*(?:degrees? )?([a-z\/ ]+?)\s+(?:in|to|into|equals?|dalam|ke)\s+(?:degrees? )?([a-z\/ ]+)$/);
+  if(m){var cv=tlConv(parseFloat(m[1]),tlUnit(m[2]),tlUnit(m[3]));if(cv)return cv}
+  m=bn.match(/^how (?:many|much) ([a-z\/ ]+?) (?:is|are|in|is in|are in) (?:a |an |one )?(-?[\d.]+)?\s*([a-z\/ ]+)$/);
+  if(m){var cv2=tlConv(m[2]?parseFloat(m[2]):1,tlUnit(m[3]),tlUnit(m[1]));if(cv2)return cv2}
+  /* time in a city */
+  m=b.match(/^(?:what(?:'s| is) )?(?:the )?(?:current )?time(?: is it)?(?: right now| now)? in ([a-z ]+?)(?: right now| now| today)?$/)||b.match(/^what time is it in ([a-z ]+)$/)||b.match(/^jam berapa (?:sekarang )?(?:di|kat) ([a-z ]+)$/);
+  if(m){var tz=tlTimeIn(m[1]);if(tz)return tz}
+  return null;
+}
 /* ---------- weather and nav intents (async-capable) ---------- */
 function weatherIntent(raw,n){
   var w=n.split(" ").length;
@@ -3322,6 +3507,7 @@ function special(text){
   var tnm=n.match(/^(?:turn |switch )?(?:the )?(?:time )?tint (on|off)$|^turn (on|off) (?:the )?(?:time )?tint$/);
   if(tnm){var on=(tnm[1]||tnm[2])==="on";sv("jv_tint",on?"1":"0");tintApply();return{sync:R(on?"Time tint on, Sir. The teal will shift gently through the day.":"Time tint off. The teal is fixed again.")}}
   var cI=calcIntent(raw,n);if(cI)return cI.fx?{fx:cI.fx}:{sync:R(cI.t)};
+  var tlr=toolIntent(raw,n);if(tlr)return{sync:R(tlr)};
   if(!pendingNav&&(n==="yo"||/^(yo|oi)[ ,.!]+jarvis/i.test(raw)||/(^|\W)(morning|daily|race|my) brief(ing)?(\W|$)|^brief me|^(give me )?(the )?briefing|laporan harian|今日简报|简报/.test(n)))return{brief:true};
   if(pendingNav){
     pendingNav=false;
@@ -3494,7 +3680,7 @@ function endNote(){try{for(var i=hist.length-2;i>=0;i--){if(hist[i].role==="assi
 var CORR_NOTE="\n\nHE MAY BE CORRECTING YOU. If his message corrects you: admit it in five words or fewer, no grovelling, restate the corrected fact exactly as he gave it, then answer again properly, and save the corrected fact with a [[remember: ...]] tag. If it is not a correction, ignore this.";
 var CORR_RE=/^\s*(no|nope|wrong|not that|that'?s (not|wrong|incorrect)|incorrect|actually|i said|i meant|i mean|bukan|salah|tak betul|不是|不对|错了|нет|неправильно|違う|ちがう)(\W|$)|(you('| a)?re wrong|that is wrong|that's not right|not what i (said|asked|meant))/i;
 /* ===== BRAIN v2: empathy, wit, precision, articulation, lean fast path ===== */
-var BRN={hum:parseInt(ld("jv_hum","1"),10),lastHum:-99,cool:-99};
+var BRN={hum:parseInt(ld("jv_hum","1"),10),lastHum:-99,cool:-99,mem:ld("jv_sumon","1")!=="0"};
 if(!(BRN.hum>=0&&BRN.hum<=2))BRN.hum=1;
 var EMO_RE=/\b(i ?m|i am|im|feeling|i feel|feel like|so|really|too)\b[^.!?]{0,24}\b(sad|down|depressed|anxious|worried|scared|afraid|lonely|alone|overwhelmed|burn(?:ed|t)? out|burnout|exhausted|drained|hopeless|stressed|angry|furious|frustrated|hurt|heartbroken|disappointed|embarrassed|ashamed|lost|stuck|numb|empty|worthless|useless|failing)\b|\b(?:rough|bad|hard|terrible|awful) (?:day|week|night|time)\b|\b(?:can'?t do this|give up|giving up|fed up|breaking down|falling apart|tak larat|dah penat|sedih|tertekan|risau|kecewa|sunyi|putus asa|stress gila|down gila|rasa kosong)\b|难过|伤心|压力|焦虑|害怕|好累|崩溃|грустно|тревожно|устал|つらい|悲しい|不安/i;
 var WIN_RE=/\b(?:i did it|we did it|it works|it'?s working|finally (?:done|works|worked|finished|released|dropped)|got (?:the role|signed|booked|the gig|approved|accepted)|just (?:released|dropped|launched|finished|signed|wrapped)|we won|i won|i passed|i made it|alhamdulillah|syukur|berjaya|dah siap|lulus)\b|成功了|搞定|получилось|できた/i;
@@ -3527,7 +3713,8 @@ function brainNotes(t,deep,lean){
 }
 function brainIntent(raw,n){
   if(/^(?:brain (?:status|check|report)|how is your brain|check your brain)$/.test(n))
-    return LT("Brain two is online, Sir. Reasoning is on "+(cfg.reason==="fast"?"fast":cfg.reason==="deep"?"always deep":"auto")+", empathy is always listening, and humour is "+["off","normal","turned up"][BRN.hum]+".","Otak versi dua aktif, Tuan. Penaakulan "+(cfg.reason==="fast"?"pantas":cfg.reason==="deep"?"sentiasa mendalam":"automatik")+", empati sentiasa mendengar, dan humor "+["dimatikan","biasa","dinaikkan"][BRN.hum]+".","Brain two is online, Sir.",null,"Brain two is online, Sir.","Brain two is online, Sir.");
+    return LT("Brain two is online, Sir. Reasoning is on "+(cfg.reason==="fast"?"fast":cfg.reason==="deep"?"always deep":"auto")+", empathy is always listening, humour is "+["off","normal","turned up"][BRN.hum]+", and chat memory is "+(BRN.mem?(SUM.t?"holding a summary":"on"):"off")+".","Otak versi dua aktif, Tuan. Penaakulan "+(cfg.reason==="fast"?"pantas":cfg.reason==="deep"?"sentiasa mendalam":"automatik")+", empati sentiasa mendengar, dan humor "+["dimatikan","biasa","dinaikkan"][BRN.hum]+".","Brain two is online, Sir.",null,"Brain two is online, Sir.","Brain two is online, Sir.");
+  if(/^(?:chat|conversation) memory (?:on|off)$/.test(n)){BRN.mem=/ on$/.test(n);sv("jv_sumon",BRN.mem?"1":"0");return BRN.mem?LT("Chat memory on, Sir. I will keep a short summary of older messages.","Memori sembang dihidupkan, Tuan. Saya akan simpan ringkasan mesej lama.","Chat memory on, Sir.",null,"Chat memory on, Sir.","Chat memory on, Sir."):LT("Chat memory off, Sir. I will only use the recent messages.","Memori sembang dimatikan, Tuan. Saya guna mesej terkini sahaja.","Chat memory off, Sir.",null,"Chat memory off, Sir.","Chat memory off, Sir.")}
   if(/\b(?:humou?r|banter|jokes?)\b/.test(n)&&!/\b(?:tell|give|say|know|another|crack|hear|got|me)\b/.test(n)&&n.split(" ").length<=6){
     var lv=/\b(?:off|stop|no|none|serious|disable)\b/.test(n)?0:/\b(?:more|max|up|extra|high|funnier)\b/.test(n)?2:/\b(?:less|down|low|tone)\b/.test(n)?(BRN.hum>1?1:0):/\b(?:on|normal|default|back|enable)\b/.test(n)?1:-1;
     if(lv<0)return null;
@@ -3543,6 +3730,7 @@ function systemPrompt(lean){
   if(ot.length)s+="\n\nHIS OPEN TASKS:\n"+ot.map(function(x){return x.n+". "+x.t}).join("\n");
   if(wx&&Date.now()-wx.ts<3*3600000)s+="\n\nCURRENT WEATHER"+(wx.place?" in "+wx.place:"")+": "+wx.t+"C, "+wxDesc(wx,"en")+", high "+wx.hi+", low "+wx.lo+", rain chance "+wx.pop+"%.";
   s+="\n\nHe currently has the listening language set to "+({en:"English",ms:"Bahasa Malaysia",zh:"Mandarin",ru:"Russian",ja:"Japanese"})[lkey()]+". Reply in whatever language his latest message is in (English, Bahasa Malaysia, Mandarin, Russian or Japanese).";
+  if(SUM.t&&BRN.mem)s+="\n\nEARLIER IN THIS CONVERSATION (summary of older messages that are no longer in view; use it for continuity, never recite it):\n"+SUM.t;
   var mp=memPrompt();if(mp)s+="\n\nWHAT YOU HAVE LEARNED ABOUT HIM (lines starting with * are things he told you to remember, so honour them; use it all naturally, never recite it):\n"+mp;
   try{if(/trad|chio|paper|portfolio|crypto|bitcoin|btc|eth\b|position|stop loss|profit|loss|buy|sell|market|coin/i.test(lastUserText()))s+=chioCtx()}catch(e){}
   if(cfg.learn!=="0")s+=MEM_NOTE;
@@ -4023,7 +4211,7 @@ function memAutoSync(){
   clearTimeout(SY.t);SY.t=setTimeout(function(){syncMem().catch(function(){})},4000);
 }
 function syCollect(){
-  var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("jv_")===0&&!/^(jv_hist|jv_wx|jv_wxloc|jv_loc|jv_sycode|jv_syurl|jv_syts|jv_syauto|jv_mem|jv_memdel|jv_mnm|jv_snd|jv_sky|jv_orbs|jv_tune|jv_lite|jv_ringpos|jv_agenda|jv_prost)$/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}
+  var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("jv_")===0&&!/^(jv_hist|jv_sum|jv_wx|jv_wxloc|jv_loc|jv_sycode|jv_syurl|jv_syts|jv_syauto|jv_mem|jv_memdel|jv_mnm|jv_snd|jv_sky|jv_orbs|jv_tune|jv_lite|jv_ringpos|jv_agenda|jv_prost)$/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}
   return o;
 }
 function syPaint(){
@@ -4068,7 +4256,7 @@ if($("syMake")){
     SY.pullArm=0;syMsg("Getting settings...");
     syGet("s").then(function(r){
       if(!r||!r.data){syMsg("Nothing in the cloud yet. On your other device tap SEND SETTINGS TO CLOUD first.");return}
-      var n=0;Object.keys(r.data).forEach(function(k){if(k.indexOf("jv_")===0&&typeof r.data[k]==="string"&&!/^(jv_sycode|jv_syurl|jv_hist|jv_mem|jv_memdel|jv_mnm|jv_snd|jv_sky|jv_orbs|jv_tune|jv_lite|jv_ringpos|jv_agenda|jv_prost)$/.test(k)){sv(k,r.data[k]);n++}});
+      var n=0;Object.keys(r.data).forEach(function(k){if(k.indexOf("jv_")===0&&typeof r.data[k]==="string"&&!/^(jv_sycode|jv_syurl|jv_hist|jv_sum|jv_mem|jv_memdel|jv_mnm|jv_snd|jv_sky|jv_orbs|jv_tune|jv_lite|jv_ringpos|jv_agenda|jv_prost)$/.test(k)){sv(k,r.data[k]);n++}});
       syMsg("Got "+n+" settings. Reloading...");setTimeout(function(){location.reload()},700);
     },function(e){syMsg(syErr(e))});
   });
@@ -10035,6 +10223,7 @@ function send(text){
     if(la){speak(la)}else reply(LT("I have nothing to repeat yet, Sir.","Belum ada apa-apa untuk diulang, Tuan."));
     return
   }
+  var dispTxt=null,disp0=text;
   var lgm=nx.match(/^(?:(?:say|repeat|tell me|give me|translate)(?: that| it| this| the last (?:reply|one))?(?: again)?|again|and|but|ulang(?: semula)?|cakap(?: lagi)?|sekali lagi)? ?(?:but |and )?(?:in|into|to|dalam|ke) (english|malay|bahasa melayu|bahasa malaysia|bahasa|bm|mandarin|chinese|japanese|russian|inggeris|bahasa inggeris)(?: please| sir| jarvis| tuan)*$/);
   if(lgm&&hist.some(function(h){return h.role==="assistant"&&h.content})){
     var lw=lgm[1],lk=/malay|melayu|malaysia|bahasa|bm/.test(lw)&&!/inggeris/.test(lw)?"ms":/mandarin|chinese/.test(lw)?"zh":/japanese/.test(lw)?"ja":/russian/.test(lw)?"ru":"en",
@@ -10044,6 +10233,11 @@ function send(text){
   if(/^(?:shorter|make it shorter|a shorter version|short version|the short version|in short|one line|just the short version|summari[sz]e (?:that|it)|ringkas|ringkaskan|pendekkan|lebih ringkas)(?: please| sir| jarvis| tuan)*$/.test(nx)&&hist.some(function(h){return h.role==="assistant"})){
     curK=userLang(text);text=LT("Shorter, please: say your last reply again in one short sentence.","Ringkaskan: ulang jawapan terakhir anda dalam satu ayat pendek.","请简短些：用一句话再说一遍你上一条回复。",null,"Короче, пожалуйста: повтори свой последний ответ одним коротким предложением.","短くお願いします。直前の返答を一文で言い直してください。")
   }
+  if(/^(?:double ?check(?: that| it| this)?|check (?:that|it) again|verify(?: that| it| this)?|are you sure(?: about that| about it)?|you sure|are you certain|is that (?:right|correct|true)|is that for real|pastikan(?: tu| itu)?|betul ke|semak (?:semula|balik)(?: tu| itu)?)(?: please| sir| jarvis| tuan| bro| broski)*$/.test(nx)&&hist.some(function(h){return h.role==="assistant"&&h.content})){
+    curK=userLang(text);
+    text="Double-check your last answer, step by step. Redo any arithmetic. "+((liveSupported()&&cfg.live!=="off")?"If it involves facts that can be checked online, search the web to verify them. ":"Check each fact against what you know. ")+"Then reply in one or two short spoken sentences: begin with Confirmed or Correction, then give the reason. If you cannot verify a part, say which part.";
+  }
+  if(text!==disp0)dispTxt=disp0;
   if(eyes.on){
     var en=norm(text);
     if(/^(close|exit|stop|back|tutup|close eyes|close the camera|turn off the camera)$/.test(en)){add("u",text);eyesClose();reply(LT("Camera off.","Kamera ditutup.","摄像头已关闭。",null,"Камера выключена.","カメラをオフにしました。"));return}
@@ -10184,7 +10378,7 @@ function send(text){
   }
   busy=true;
   hist.push({role:"user",content:text});
-  add("u",text);
+  add("u",dispTxt||text);
   var msgs=hist.slice(-20);
   while(msgs.length&&msgs[0].role!=="user")msgs.shift();
   var liveYes=false;try{if(YES_RE.test(norm(text))){var la=null;for(var hi=hist.length-2;hi>=0;hi--){if(hist[hi].role==="assistant"){la=String(hist[hi].content||"");break}}liveYes=!!la&&/\?\s*$/.test(la.trim().replace(/,?\s*sir\s*\?$/i,"?"))&&/(search|look (it |that )?up|pull (up )?(the )?(latest|results)|find out|check (it )?online|browse|the web)/i.test(la)}}catch(e){}
@@ -10673,18 +10867,29 @@ try{wakeMode=new URLSearchParams(location.search).get("wake")==="1"}catch(e){}
 if(wakeMode){$("goBtn").textContent="YO JARVIS"}
 var booted=false,bootEl=$("boot");
 try{$("bVer").textContent=VER}catch(e){}
+var bIdle=0;
+(function(){
+  var tk=$("bTicks"),N=41,i,el;
+  for(i=0;i<N;i++){el=document.createElement("i");if(i%10===0)el.className="mj";else if(i%5===0)el.className="hf";tk.appendChild(el)}
+  var ck=$("bClk");function u(){var d=new Date();ck.textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)}u();
+  var ci=setInterval(function(){if(bootEl.style.display==="none"||bootEl.classList.contains("out")){clearInterval(ci);return}u()},1000);
+  var k=0,dir=1,kids=tk.children;
+  bIdle=setInterval(function(){kids[k].classList.remove("s");k+=dir;if(k>=N-1)dir=-1;if(k<=0)dir=1;kids[k].classList.add("s")},45);
+})();
 $("goBtn").addEventListener("click",function(){
   if(booted)return;booted=true;
   ctx();unlockSpeech();
-  var B=bootEl,pct=$("bPct"),arc=$("bArc"),list=$("bList"),stl=$("bSt"),CIRC=527.8;
+  var B=bootEl,pct=$("bPct"),list=$("bList"),stl=$("bSt"),ticks=$("bTicks").children,NT=ticks.length,lit=0;
+  clearInterval(bIdle);for(var ti0=0;ti0<NT;ti0++)ticks[ti0].classList.remove("s");
   B.classList.add("run");$("goBtn").style.visibility="hidden";
   var gwv=null;
   var gw=getWeather(false).then(function(w){gwv=w;return w},function(){return null});
   function race(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(undefined)},ms)})])}
-  var STEPS=["INITIALIZING","LOADING CORE","LINKING BRAIN","SYNCING SENSORS","SYSTEMS ONLINE"];
+  var STEPS=["INITIALIZING","LOADING CORE","LINKING BRAIN","ARMING REASONING","LOADING VOICE","LOADING MEMORY","SYNCING SENSORS"];
   var rows=[
     {l:"CORE SYSTEMS",p:function(){return Promise.resolve(1)},v:function(){return"ONLINE"}},
     {l:"BRAIN LINK",p:function(){return cfg.key?warmNet(true):Promise.resolve(1)},v:function(r){return !cfg.key?"COMMAND MODE":(PROV[cfg.prov].name.toUpperCase()+(r===false?" OFFLINE":" LINKED"))},bad:function(r){return r===false}},
+    {l:"REASONING",p:function(){return Promise.resolve(1)},v:function(){return"BRAIN 2 \u00b7 "+String(cfg.reason||"auto").toUpperCase()}},
     {l:"VOICE ENGINE",p:function(){return Promise.resolve(1)},v:function(){var c=cloudProv();return c==="fish"?"FISH AUDIO":c==="eleven"?"ELEVENLABS":"DEVICE VOICE"}},
     {l:"MEMORY",p:function(){return Promise.resolve(1)},v:function(){return mem.length+(mem.length===1?" ITEM":" ITEMS")+(syOn()?" \u00b7 SYNC":"")}},
     {l:"WEATHER",p:function(){return race(gw,3200)},v:function(r){return r?"LIVE":"OFFLINE"},bad:function(r){return !r}},
@@ -10692,20 +10897,20 @@ $("goBtn").addEventListener("click",function(){
   ];
   var done=0,shown=0,fin=false;
   rows.forEach(function(r,i){
-    var d=document.createElement("div");d.className="bl";d.innerHTML="<i></i><span></span><em></em>";d.children[1].textContent=r.l;list.appendChild(d);
+    var d=document.createElement("div");d.className="bl";d.innerHTML="<b>"+(i<9?"0":"")+(i+1)+"</b><i></i><span></span><em></em>";d.children[2].textContent=r.l;list.appendChild(d);
     setTimeout(function(){
-      d.classList.add("on");stl.textContent=STEPS[Math.min(i,3)];
+      d.classList.add("on");stl.textContent=STEPS[Math.min(i,STEPS.length-1)];
       var t0=performance.now();
       r.p().catch(function(){return undefined}).then(function(res){
         var wait=Math.max(0,360-(performance.now()-t0));
         setTimeout(function(){
-          var txt=r.v(res);d.children[2].textContent=txt;d.classList.add(r.bad&&r.bad(res)?"off":"ok");done++;
+          var txt=r.v(res);d.children[3].textContent=txt;d.classList.add(r.bad&&r.bad(res)?"off":"ok");done++;
         },wait);
       });
     },i*230);
   });
   function finish(){
-    stl.textContent=STEPS[4];B.classList.add("ok");
+    stl.textContent="SYSTEMS ONLINE";B.classList.add("ok");
     setTimeout(function(){
       B.classList.add("done");
       setTimeout(function(){
@@ -10722,7 +10927,7 @@ $("goBtn").addEventListener("click",function(){
   (function loop(){
     var target=done/rows.length*100;
     shown+=(target-shown)*.16;if(target-shown<.35)shown=target;
-    pct.textContent=Math.round(shown);arc.style.strokeDashoffset=CIRC*(1-shown/100);
+    pct.textContent=Math.round(shown);var nl=Math.min(NT,Math.floor(shown/100*NT+.001));while(lit<nl){ticks[lit].classList.add("l");lit++}
     if(!fin&&done===rows.length&&shown>=99.9){fin=true;finish();return}
     requestAnimationFrame(loop);
   })();
