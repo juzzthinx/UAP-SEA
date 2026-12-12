@@ -1562,7 +1562,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.0";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.02";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -2093,12 +2093,26 @@ $("lcSave").addEventListener("click",function(){
 try{LC.style=ld("jv_lcstyle","0")==="1"?1:0}catch(e){}
 var CARD_RE=/^(?:make|create|generate|give me|do|bikin|buat)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:quote |lyric |bars? |pepatah |proverb )?card(?:\s+(?:of|from|for|with|saying|that says|about)\s+(.+?)|\s*[:\-]\s*(.+?))?$/i;
 var CARD2_RE=/^(?:card(?:ify)? (?:this|that|it)(?: pepatah| proverb)?|(?:turn|make) (?:this|that|the) (?:pepatah|proverb)(?: into)? (?:a )?card|pepatah card|kad pepatah)$/i;
+function cardParse(b){
+  var m=b.match(/^(?:make|create|generate|give me|do|bikin|buat)\s+(?:me\s+)?(?:(?:a|an|one)\s+)?(?:(?:quote|lyric|lyrics|bars?|pepatah|proverb|text|nice|cool|new)\s+)*card\b([\s\S]*)$/i);
+  if(!m)return null;
+  var rest=m[1],punct=/^\s*[,;:\-\u2013\u2014&]/.test(rest),word=/^\s+(?:of|from|for|with|saying|that says|about|using|containing|and|then|put|insert|add|use|in it)\b/i.test(rest);
+  rest=rest.replace(/^[\s,;:\-\u2013\u2014&]+/,"");
+  if(!punct){var prev;do{prev=rest;rest=rest.replace(/^(?:of|from|for|with|saying|that says|about|using|containing|and|then|put|insert|add|use|in it)\s+/i,"").replace(/^(?:the|this|my|a)\s+(?:[\w']+\s+){0,2}(?:quote|lyrics?|bars?|text|words?|line|caption)\s*[:\-\u2013\u2014]\s*/i,"").replace(/^(?:the|this|my|a)\s+(?:quote|lyrics?|bars?|text|words?|caption)\b\s*/i,"").replace(/^(?:quote|lyrics?|bars?|text|words?|line|caption)\s*[:\-\u2013\u2014]\s*/i,"").replace(/^[\s,;:\-\u2013\u2014&]+/,"")}while(rest!==prev)}
+  else rest=rest.replace(/^(?:quote|lyrics?|bars?|text|words?|line|caption)\s*:\s*/i,"");
+  rest=rest.trim();
+  if(!rest)return{txt:""};
+  if(!punct&&!word){
+    if(rest.split(/\s+/).length<3&&!/^["\u201c'\u2018]/.test(rest))return null;
+    if(/^(?:game|games|reader|trick|tricks|deck|template|html|website|web ?page|app|page|component|design|layout|file|code|script)\b/i.test(rest))return null
+  }
+  return{txt:rest}
+}
 function cardIntent(raw){
   var b=String(raw||"").replace(/^\s*(?:hey |ok |okay )?jarvis[\s,.:]*/i,"").replace(/[?!.]+\s*$/,"").trim(),m,txt=null;
-  if(!b||b.length>400)return null;
+  if(!b||b.length>600)return null;
   if(CARD2_RE.test(b))txt="";
-  else if((m=b.match(CARD_RE)))txt=(m[1]||m[2]||"").trim();
-  else return null;
+  else{var cp=cardParse(b);if(!cp)return null;txt=cp.txt}
   if(!txt||/^(?:this|that|it|the pepatah|this pepatah|the proverb|this proverb|today'?s pepatah|pepatah)$/i.test(txt)){
     var p=PEP[pepIdx(Date.now()-PEPS.t<1800000)];
     lcOpen(p[1],(p[0]==="M"?"Pepatah Minangkabau":"Peribahasa Melayu"),p[2]);
@@ -3304,6 +3318,7 @@ function special(text){
   var cdr=cardIntent(raw);if(cdr)return{sync:R(cdr)};
   var scr=scIntent(raw,n);if(scr)return{sync:R(scr)};
   var mdr=moodIntent(raw,n);if(mdr)return{sync:R(mdr)};
+  var brr=brainIntent(raw,n);if(brr)return{sync:R(brr)};
   var tnm=n.match(/^(?:turn |switch )?(?:the )?(?:time )?tint (on|off)$|^turn (on|off) (?:the )?(?:time )?tint$/);
   if(tnm){var on=(tnm[1]||tnm[2])==="on";sv("jv_tint",on?"1":"0");tintApply();return{sync:R(on?"Time tint on, Sir. The teal will shift gently through the day.":"Time tint off. The teal is fixed again.")}}
   var cI=calcIntent(raw,n);if(cI)return cI.fx?{fx:cI.fx}:{sync:R(cI.t)};
@@ -3478,7 +3493,50 @@ var CONVO_NOTE="\n\nCONVERSATION FLOW: Talk like a sharp, warm person, not a hel
 function endNote(){try{for(var i=hist.length-2;i>=0;i--){if(hist[i].role==="assistant"){var w=String(hist[i].content||"").replace(/[\s]+/g," ").trim().split(" ").slice(-5).join(" ");return w?"\nYour previous reply ended with: \""+w+"\". Close this one differently.":""}}}catch(e){}return""}
 var CORR_NOTE="\n\nHE MAY BE CORRECTING YOU. If his message corrects you: admit it in five words or fewer, no grovelling, restate the corrected fact exactly as he gave it, then answer again properly, and save the corrected fact with a [[remember: ...]] tag. If it is not a correction, ignore this.";
 var CORR_RE=/^\s*(no|nope|wrong|not that|that'?s (not|wrong|incorrect)|incorrect|actually|i said|i meant|i mean|bukan|salah|tak betul|不是|不对|错了|нет|неправильно|違う|ちがう)(\W|$)|(you('| a)?re wrong|that is wrong|that's not right|not what i (said|asked|meant))/i;
-function systemPrompt(){
+/* ===== BRAIN v2: empathy, wit, precision, articulation, lean fast path ===== */
+var BRN={hum:parseInt(ld("jv_hum","1"),10),lastHum:-99,cool:-99};
+if(!(BRN.hum>=0&&BRN.hum<=2))BRN.hum=1;
+var EMO_RE=/\b(i ?m|i am|im|feeling|i feel|feel like|so|really|too)\b[^.!?]{0,24}\b(sad|down|depressed|anxious|worried|scared|afraid|lonely|alone|overwhelmed|burn(?:ed|t)? out|burnout|exhausted|drained|hopeless|stressed|angry|furious|frustrated|hurt|heartbroken|disappointed|embarrassed|ashamed|lost|stuck|numb|empty|worthless|useless|failing)\b|\b(?:rough|bad|hard|terrible|awful) (?:day|week|night|time)\b|\b(?:can'?t do this|give up|giving up|fed up|breaking down|falling apart|tak larat|dah penat|sedih|tertekan|risau|kecewa|sunyi|putus asa|stress gila|down gila|rasa kosong)\b|难过|伤心|压力|焦虑|害怕|好累|崩溃|грустно|тревожно|устал|つらい|悲しい|不安/i;
+var WIN_RE=/\b(?:i did it|we did it|it works|it'?s working|finally (?:done|works|worked|finished|released|dropped)|got (?:the role|signed|booked|the gig|approved|accepted)|just (?:released|dropped|launched|finished|signed|wrapped)|we won|i won|i passed|i made it|alhamdulillah|syukur|berjaya|dah siap|lulus)\b|成功了|搞定|получилось|できた/i;
+var CRISIS_RE=/(kill myself|end my life|end it all|want to die|wanna die|suicid|don'?t want to (?:live|be here)|no reason to live|better off (?:dead|without me)|hurt myself|harm myself|self[- ]?harm|bunuh diri|nak mati|tak nak hidup|taknak hidup|自杀|不想活|想死|хочу умереть|死にたい)/i;
+var SPEC_RE=/\d|\b(?:how many|how much|how long|how far|how old|when (?:did|was|is|does)|who (?:is|was|are|were|won|made|wrote|sang|directed)|which (?:year|one)|what (?:year|date|time|percent)|convert|percent|ratio|average|total|berapa|bila|siapa|tahun|peratus)\b|多少|几点|哪一年/i;
+var CRAFT_RE=/\b(?:bars?|verse|hook|rhymes?|lyrics?|punchlines?|flow|rima|lirik|chorus)\b/i;
+var DEEP2_RE=/\b(?:is it worth|worth it|difference between|what if|recommend|estimate|decide between|choose between|better option|which is better|which should)\b/i;
+var CRISIS_NOTE="\n\nCARE FIRST: What he just said may mean he is in real distress or thinking of harming himself. Drop humour, tasks and the usual Jarvis banter. Speak slowly and plainly in two or three short sentences. Take it seriously, say you are glad he told you, and ask directly and kindly whether he is safe right now. Do not lecture, do not list, do not diagnose, do not promise it will be fine. Encourage him to reach someone he trusts right now. Mention that Befrienders KL listens 24 hours a day on +603 7627 2929, and that if he is in immediate danger he should call 999. Say the number slowly in digit groups. Stay with him in the conversation.";
+var EMP_NOTE="\n\nEMPATHY: He may be hurting or under pressure. Before any solution, name what he is feeling in one natural line, in your own words and specific to what he said. Never use stock phrases such as I understand how you feel or that must be hard. No jokes. Do not rush to fix or lecture. After that, offer one small useful step or ask one gentle question, and let him lead. Match his language and energy, soft and steady. Stay honest: do not promise it will be fine. If his words were only a figure of speech, ignore this and answer normally.";
+var WIN_NOTE="\n\nWIN: He is sharing good news. Celebrate in one genuine line that names the specific thing he did, then show curiosity about what comes next. A little playfulness is welcome.";
+var HUM_NOTE="\n\nWIT: The mood is light, so you may add one short, dry, understated touch of wit, such as an observation or a callback to something he said earlier. Never forced, never a canned joke, never at his expense, never about facts, numbers or code. If nothing natural comes, skip it. Use a light lah or Malaysian rojak only if he is talking that way.";
+var HUM2_NOTE="\n\nWIT: The mood is light and he likes banter. Add a quick, clever line with some bite, classy and never cruel: an observation, a callback or a playful tease. Keep the answer itself correct and short. Never about facts, numbers or code. Use a light lah or Malaysian rojak only if he is talking that way.";
+var ART_NOTE="\n\nARTICULATE: Choose the exact word. Lead with the point. Prefer the concrete over the abstract, and use one vivid image or analogy only when it makes the idea click. Vary the rhythm of your sentences. Cut hedges and filler such as basically, kind of or I think maybe. When explaining, go answer, then why, then so what. In Malay or Mandarin use a natural spoken register, not a textbook one.";
+var CHECK_NOTE="\n\nPRECISION CHECK: This question turns on specifics. Silently check every number, unit, date and name before you speak. Answer the exact question in the first sentence. If two readings are plausible, take the likelier one and say which in a few words. If you are less than about 90 percent sure, say so and say how he can confirm it.";
+var CRAFT_NOTE="\n\nLYRIC CRAFT: He is a rapper. For bars, hooks and verses use concrete imagery over cliches, internal and multisyllabic rhymes, a clear rhythm, and put the punchline or the turn on the last line. Give the line first, then one short note on the choice if useful. Keep his voice, not yours.";
+function brTxt(m){return String((m&&m.length&&m[m.length-1]&&m[m.length-1].content)||"")}
+function brLean(t){t=String(t||"").trim();return cfg.mode!=="code"&&t.split(/\s+/).length<=5&&!SPEC_RE.test(t)&&!/\b(?:what|who|when|where|which|why|how|explain|tell me|siapa|bila|mana|kenapa|apa)\b/i.test(t)}
+function brainNotes(t,deep,lean){
+  t=String(t||"");
+  if(CRISIS_RE.test(t)){BRN.cool=hist.length+8;return CRISIS_NOTE}
+  var s="",emo=false;
+  if(EMO_RE.test(t)){emo=true;BRN.cool=hist.length+6;s+=EMP_NOTE}
+  else if(WIN_RE.test(t))s+=WIN_NOTE;
+  var hv=BRN.hum;
+  if(cfg.mode==="code")hv=0;
+  try{if(MOOD.on&&Date.now()<MOOD.until&&MOOD.m!=="hype")hv=0}catch(e){}
+  if(!emo&&hv>0&&!deep&&hist.length>BRN.cool&&hist.length-BRN.lastHum>=4&&t.split(/\s+/).length<=22&&Math.random()<(hv===2?.55:.3)){BRN.lastHum=hist.length;s+=hv===2?HUM2_NOTE:HUM_NOTE}
+  if(!lean&&!emo&&cfg.mode!=="code"){s+=ART_NOTE;if(!deep&&SPEC_RE.test(t))s+=CHECK_NOTE;if(CRAFT_RE.test(t))s+=CRAFT_NOTE}
+  return s;
+}
+function brainIntent(raw,n){
+  if(/^(?:brain (?:status|check|report)|how is your brain|check your brain)$/.test(n))
+    return LT("Brain two is online, Sir. Reasoning is on "+(cfg.reason==="fast"?"fast":cfg.reason==="deep"?"always deep":"auto")+", empathy is always listening, and humour is "+["off","normal","turned up"][BRN.hum]+".","Otak versi dua aktif, Tuan. Penaakulan "+(cfg.reason==="fast"?"pantas":cfg.reason==="deep"?"sentiasa mendalam":"automatik")+", empati sentiasa mendengar, dan humor "+["dimatikan","biasa","dinaikkan"][BRN.hum]+".","Brain two is online, Sir.",null,"Brain two is online, Sir.","Brain two is online, Sir.");
+  if(/\b(?:humou?r|banter|jokes?)\b/.test(n)&&!/\b(?:tell|give|say|know|another|crack|hear|got|me)\b/.test(n)&&n.split(" ").length<=6){
+    var lv=/\b(?:off|stop|no|none|serious|disable)\b/.test(n)?0:/\b(?:more|max|up|extra|high|funnier)\b/.test(n)?2:/\b(?:less|down|low|tone)\b/.test(n)?(BRN.hum>1?1:0):/\b(?:on|normal|default|back|enable)\b/.test(n)?1:-1;
+    if(lv<0)return null;
+    BRN.hum=lv;sv("jv_hum",String(lv));
+    return lv===0?LT("Humour off, Sir. Strictly business.","Humor dimatikan, Tuan. Serius sahaja.","Humour off, Sir.",null,"Humour off, Sir.","Humour off, Sir."):lv===2?LT("Humour turned up, Sir. You asked for it.","Humor dinaikkan, Tuan. Anda yang minta.","Humour up, Sir.",null,"Humour up, Sir.","Humour up, Sir."):LT("Humour back to normal, Sir. Dry and occasional.","Humor kembali biasa, Tuan. Kering dan sekali-sekala.","Humour normal, Sir.",null,"Humour normal, Sir.","Humour normal, Sir.");
+  }
+  return null;
+}
+function systemPrompt(lean){
   var s=soul+"\n\n"+(MODES[cfg.mode]||MODES.assist);
   if(notes.trim())s+="\n\nNOTES ABOUT NAZREEN (from him):\n"+notes.trim();
   var ot=openTasks();
@@ -3489,7 +3547,7 @@ function systemPrompt(){
   try{if(/trad|chio|paper|portfolio|crypto|bitcoin|btc|eth\b|position|stop loss|profit|loss|buy|sell|market|coin/i.test(lastUserText()))s+=chioCtx()}catch(e){}
   if(cfg.learn!=="0")s+=MEM_NOTE;
   s+=(cfg.mode==="code"?"":(STYLE_NOTE[cfg.style]||STYLE_NOTE.crisp));
-  s+=PRECISION_NOTE+FACT_NOTE+ADDRESS_NOTE+endNote()+CONVO_NOTE+ATTEND_NOTE;
+  s+=lean?(ADDRESS_NOTE+endNote()+CONVO_NOTE):(PRECISION_NOTE+FACT_NOTE+ADDRESS_NOTE+endNote()+CONVO_NOTE+ATTEND_NOTE);
   s+="\n\nNow: "+new Date().toString();
   return s;
 }
@@ -4044,9 +4102,9 @@ $("talkBtn").addEventListener("click",function(){if(conv.on)convOff();else convO
 
 /* ---------- deep reasoning ---------- */
 var deepNow=false;
-var DEEP_NOTE="\n\nTHINK CAREFULLY: reason step by step before answering. State any key assumption, weigh the strongest alternative, then speak the conclusion first, followed by the one or two key reasons and one concrete next step, in plain spoken sentences. Check any arithmetic.";
+var DEEP_NOTE="\n\nTHINK CAREFULLY: First work out what is really being asked. Break it into steps and work each one. Test the result against the question: check size, units and one edge case. Weigh the strongest alternative before you commit. If the answer depends on something you do not know, say what it is and answer for the most likely case. Then speak: the conclusion first, one or two key reasons, one concrete next step, in plain spoken sentences. Check any arithmetic twice.";
 var DEEP_RE=/(^|\W)(think|reason|analy[sz]e|step by step|explain why|why does|why is|why do|plan|strategy|compare|pros and cons|should i|debug|figure out|work out|prove|calculate|solve|trade-?off|fikir|analisis|bandingkan|kenapa|strategi)(\W|$)|分析|为什么|比较|思考|подумай|проанализируй|почему|考えて|分析して|なぜ/i;
-function isDeep(t){if(cfg.reason==="fast")return false;if(cfg.reason==="deep")return true;return DEEP_RE.test(t)||t.split(/\s+/).length>28}
+function isDeep(t){if(cfg.reason==="fast")return false;if(cfg.reason==="deep")return true;return DEEP_RE.test(t)||DEEP2_RE.test(t)||t.split(/\s+/).length>28}
 function fillerLine(){
   return pick([LT("Let me think that through.","Biar saya fikirkan sebentar.","让我想一想。",null,"Дайте подумать.","少し考えさせてください。"),LT("Good question, give me a second.","Soalan menarik, sekejap ya.","好问题，请稍等。",null,"Хороший вопрос, секунду.","いい質問ですね、少々お待ちください。"),LT("Working it out.","Sedang menganalisis.","正在分析。",null,"Разбираюсь.","検討しています。")]);
 }
@@ -10162,7 +10220,7 @@ function runStream(msgs){
   if(cfg.speak==="1"){speechBegin();hold=saverActive();if(deepNow)queueSpeech(fillerLine(),hold?{device:true}:null)}
   var paintQ=0,lastSp=0;
   function paintNow(){paintQ=0;if(bub){fmt(bub,stripMem(acc));var lg=$("log");lg.scrollTop=lg.scrollHeight}}
-  streamBrain(msgs,systemPrompt()+moodNote()+(deepNow?DEEP_NOTE:"")+(CORR_RE.test(String((msgs[msgs.length-1]||{}).content||""))?CORR_NOTE:"")+(msgs.some(function(m){return m.img})?VIS_NOTE:""),function(t,all){
+  streamBrain(msgs,systemPrompt(brLean(brTxt(msgs)))+moodNote()+brainNotes(brTxt(msgs),deepNow,brLean(brTxt(msgs)))+(deepNow?DEEP_NOTE:"")+(CORR_RE.test(String((msgs[msgs.length-1]||{}).content||""))?CORR_NOTE:"")+(msgs.some(function(m){return m.img})?VIS_NOTE:""),function(t,all){
     acc=all;
     if(!bub){bub=add("a","");if(cfg.speak!=="1")setState("think","replying...")}
     if(!paintQ){paintQ=1;requestAnimationFrame(paintNow)}
