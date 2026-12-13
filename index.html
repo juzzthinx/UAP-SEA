@@ -1703,7 +1703,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.07";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.08";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -2259,7 +2259,7 @@ function cardIntent(raw){
     lcOpen(p[1],(p[0]==="M"?"Pepatah Minangkabau":"Peribahasa Melayu"),p[2]);
     return LT("Card ready, Sir. Tap SAVE to keep it, or STYLE to change the look.","Kad sedia, Tuan. Ketik SAVE untuk simpan, atau STYLE untuk tukar gaya.")
   }
-  lcOpen(txt.replace(/^["“]|["”]$/g,""),"Juzzthin","");
+  lcOpen(txt.replace(/^["“]|["”]$/g,""),"Juzzthin","");try{barAdd(txt.replace(/^["“]|["”]$/g,""))}catch(e){}
   return LT("Card ready, Sir. Tap SAVE to keep it, or STYLE to change the look.","Kad sedia, Tuan. Ketik SAVE untuk simpan, atau STYLE untuk tukar gaya.")
 }
 /* time-of-day tint */
@@ -3779,7 +3779,27 @@ function endNote(){try{for(var i=hist.length-2;i>=0;i--){if(hist[i].role==="assi
 var CORR_NOTE="\n\nHE MAY BE CORRECTING YOU. If his message corrects you: admit it in five words or fewer, no grovelling, restate the corrected fact exactly as he gave it, then answer again properly, and save the corrected fact with a [[remember: ...]] tag. If it is not a correction, ignore this.";
 var CORR_RE=/^\s*(no|nope|wrong|not that|that'?s (not|wrong|incorrect)|incorrect|actually|i said|i meant|i mean|bukan|salah|tak betul|不是|不对|错了|нет|неправильно|違う|ちがう)(\W|$)|(you('| a)?re wrong|that is wrong|that's not right|not what i (said|asked|meant))/i;
 /* ===== BRAIN v2: empathy, wit, precision, articulation, lean fast path ===== */
-var BRN={hum:parseInt(ld("jv_hum","1"),10),lastHum:-99,cool:-99,mem:ld("jv_sumon","1")!=="0"};
+var BRN={hum:parseInt(ld("jv_hum","1"),10),lastHum:-99,cool:-99,mem:ld("jv_sumon","1")!=="0",rj:(function(){var v=parseInt(ld("jv_rojak","1"),10);return v===0||v===2?v:1})()};
+/* v10.08 style learning + rojak */
+var BARS=[];try{BARS=JSON.parse(ld("jv_bars","[]"))||[]}catch(e){BARS=[]}if(!Array.isArray(BARS))BARS=[];
+var STY={t:ld("jv_sty",""),n:parseInt(ld("jv_styn","0"),10)||0,on:ld("jv_styon","1")!=="0",busy:false};
+function barsSave(){sv("jv_bars",JSON.stringify(BARS.slice(-120)))}
+function barAdd(t){t=String(t||"").replace(/[ \t]+\n/g,"\n").trim().slice(0,600);if(t.length<6)return false;var k=t.toLowerCase();if(BARS.some(function(x){return x.t.toLowerCase()===k}))return false;BARS.push({t:t,ts:Date.now()});if(BARS.length>120)BARS=BARS.slice(-120);barsSave();return true}
+function styLearn(){
+  if(STY.busy)return;STY.busy=true;
+  var set=BARS.slice(-40).map(function(x,i){return(i+1)+". "+x.t.replace(/\s*\n+\s*/g," / ")}).join("\n").slice(0,6000),n0=BARS.length;
+  var sys="You are a rap and songwriting analyst. From the lines below, written by Malaysian rapper Nazreen (stage name Juzzthin), write a compact STYLE PROFILE of at most 130 words in plain sentences, with no headings or bullets, addressed to a ghostwriter who must imitate him. Cover: the language mix (English, Bahasa Malaysia, rojak) and how he switches, rhyme habits (end, internal, multisyllabic), rhythm and line length, recurring imagery, themes and attitude, signature words, and what he avoids. Describe only patterns actually visible in the lines. Quote at most a few words. Do not invent biography.";
+  callBrain([{role:"user",content:"HIS LINES:\n"+set}],sys).then(function(t){
+    t=String(t||"").replace(/\s+/g," ").trim().slice(0,1100);
+    if(t.length>40){STY.t=t;STY.n=n0;sv("jv_sty",t);sv("jv_styn",String(n0));add("a",LT("Style learned from "+n0+" bars, Sir. From now on, when you ask me for bars, hooks or rhymes I will write in your voice. Say \"my style\" to hear the profile.","Gaya dipelajari daripada "+n0+" bar, Tuan. Bila Tuan minta bar, hook atau rima, saya tulis dalam gaya Tuan. Sebut \"my style\" untuk dengar profil."))}
+    else add("a",LT("I could not read a clear style from those bars yet, Sir. Save a few more and try again.","Saya belum nampak gaya yang jelas, Tuan. Simpan lebih banyak bar dan cuba lagi."))
+  }).catch(function(){add("a",LT("I could not reach the brain to study your style, Sir. Your bars are safe; try again in a moment.","Saya tak dapat hubungi otak untuk kaji gaya Tuan. Bar Tuan selamat; cuba sebentar lagi."))}).then(function(){STY.busy=false});
+}
+var EN_F=" the is are you your my to and it this that what how can for with just so but not we me do does did will would should have has be of in on at about like want need let make get ";
+function rojakMix(t){var w=(String(t).toLowerCase().match(/[a-z']+/g)||[]),m=0,e=0;w.forEach(function(x){if(MSW.indexOf(" "+x+" ")>-1)m++;if(EN_F.indexOf(" "+x+" ")>-1)e++});return m>=1&&e>=2}
+var SLANG_RE=/\b(?:ambo|demo|gapo|kawe|mung|bakpo|ghoyak|oghang|ndak|indak|bana|kito|apo|waang|depa|usah|camne|camno|wei|weh|woi|syok|mantap|padu|kantoi|lepak|mamak|gempak|takde|xde|xtau)\b/i;
+var ROJAK_NOTE="\n\nROJAK: He is mixing Malay and English (Manglish, bahasa rojak). Answer in the same natural mix, matching his ratio and energy the way a KL friend would, with a light lah, kan, je or tau only where it sounds natural, never forced or caricatured. Keep facts and numbers exact. Understand regional speech without comment: Kelantan (ambo, demo, gapo, bakpo, kawe, mung), Minang and Negeri Sembilan (ambo, awak, apo, ndak, bana, kito, oghang, usah), and KL or Johor slang (wei, power, gempak, padu, kantoi, lepak, takde). If he sounds low, drop the banter and stay warm. If he writes pure English or pure Malay, reply in that language instead.";
+function rojakNote(t){if(BRN.rj===0)return"";return(BRN.rj===2||rojakMix(t)||SLANG_RE.test(t))?ROJAK_NOTE:""}
 if(!(BRN.hum>=0&&BRN.hum<=2))BRN.hum=1;
 var EMO_RE=/\b(i ?m|i am|im|feeling|i feel|feel like|so|really|too)\b[^.!?]{0,24}\b(sad|down|depressed|anxious|worried|scared|afraid|lonely|alone|overwhelmed|burn(?:ed|t)? out|burnout|exhausted|drained|hopeless|stressed|angry|furious|frustrated|hurt|heartbroken|disappointed|embarrassed|ashamed|lost|stuck|numb|empty|worthless|useless|failing)\b|\b(?:rough|bad|hard|terrible|awful) (?:day|week|night|time)\b|\b(?:can'?t do this|give up|giving up|fed up|breaking down|falling apart|tak larat|dah penat|sedih|tertekan|risau|kecewa|sunyi|putus asa|stress gila|down gila|rasa kosong)\b|难过|伤心|压力|焦虑|害怕|好累|崩溃|грустно|тревожно|устал|つらい|悲しい|不安/i;
 var WIN_RE=/\b(?:i did it|we did it|it works|it'?s working|finally (?:done|works|worked|finished|released|dropped)|got (?:the role|signed|booked|the gig|approved|accepted)|just (?:released|dropped|launched|finished|signed|wrapped)|we won|i won|i passed|i made it|alhamdulillah|syukur|berjaya|dah siap|lulus)\b|成功了|搞定|получилось|できた/i;
@@ -3808,11 +3828,37 @@ function brainNotes(t,deep,lean){
   try{if(MOOD.on&&Date.now()<MOOD.until&&MOOD.m!=="hype")hv=0}catch(e){}
   if(!emo&&hv>0&&!deep&&hist.length>BRN.cool&&hist.length-BRN.lastHum>=4&&t.split(/\s+/).length<=22&&Math.random()<(hv===2?.55:.3)){BRN.lastHum=hist.length;s+=hv===2?HUM2_NOTE:HUM_NOTE}
   if(!lean&&!emo&&cfg.mode!=="code"){s+=ART_NOTE;if(!deep&&SPEC_RE.test(t))s+=CHECK_NOTE;if(CRAFT_RE.test(t))s+=CRAFT_NOTE}
+  if(lean&&!emo&&cfg.mode!=="code"&&CRAFT_RE.test(t))s+=CRAFT_NOTE;
+  if(!emo&&cfg.mode!=="code"&&CRAFT_RE.test(t)&&STY.on&&STY.t)s+="\n\nHIS STYLE (learned from his own saved bars; write in this voice and imitate these habits, but never copy his lines): "+STY.t;
+  try{s+=rojakNote(t)}catch(e){}
   return s;
 }
 function brainIntent(raw,n){
+  var rb=String(raw||"").replace(/^\s*(?:hey |ok |okay )?jarvis[\s,.:]*/i,"").trim(),sm;
+  if(rb.length<=640&&(sm=rb.match(/^(?:save|add|keep|store|log)\s+(?:this|these|my|the|a|new)?\s*(?:new\s+)?(?:bars?|verses?|hooks?|lyrics?|rhymes?|punchlines?)(?:\s+(?:to|in|into) my bars)?\s*[:\-\u2013\u2014,&\n]\s*([\s\S]{6,})$/i))){
+    var added=barAdd(sm[1]),bc=BARS.length;
+    return added?LT("Saved, Sir. That is "+(bc===1?"your first bar":"bar "+bc+" in your bank")+"."+(bc>=8&&!STY.t?" Say \"learn my style\" when you are ready.":""),"Disimpan, Tuan. Itu bar ke-"+bc+" dalam simpanan."+(bc>=8&&!STY.t?" Sebut \"learn my style\" bila Tuan sedia.":"")):LT("I already have that one, Sir.","Yang itu dah ada, Tuan.")
+  }
+  if(/^save (?:this|these|my) (?:bars?|verse|hook|lyrics?)$/.test(n))return LT("Say it after a colon, Sir. For example: save this bar: your line here.","Sebut selepas titik bertindih, Tuan. Contoh: save this bar: baris Tuan di sini.");
+  if(/^(?:show |read |open |what are )?my (?:bars|bar bank|lyrics bank)$/.test(n)){
+    if(!BARS.length)return LT("Your bar bank is empty, Sir. Say: save this bar: your line. Cards you make from your own words are saved too.","Simpanan bar kosong, Tuan. Sebut: save this bar: baris Tuan. Kad daripada ayat Tuan juga disimpan.");
+    return LT("You have "+BARS.length+" bar"+(BARS.length===1?"":"s")+" saved, Sir. Latest: "+BARS.slice(-3).map(function(x){return"\u201c"+x.t.replace(/\s*\n+\s*/g," / ").slice(0,70)+"\u201d"}).join("  ")+(STY.t?"":" Say \"learn my style\" once you have a few more."),"Tuan ada "+BARS.length+" bar disimpan. Terkini: "+BARS.slice(-3).map(function(x){return"\u201c"+x.t.replace(/\s*\n+\s*/g," / ").slice(0,70)+"\u201d"}).join("  "))
+  }
+  if(/^(?:forget|clear|delete|wipe) (?:all )?my (?:bars|bar bank)$/.test(n)){var cn=BARS.length;BARS=[];barsSave();return LT("Cleared "+cn+" bars, Sir. Your learned style profile stays; say \"forget my style\" to remove it too.","Dipadam "+cn+" bar, Tuan. Profil gaya kekal; sebut \"forget my style\" untuk padam juga.")}
+  if(/^(?:learn|study|analy[sz]e|update|refresh|relearn) (?:my )?(?:style|bars|flow|writing)$|^learn how i (?:write|rap)$/.test(n)){
+    if(BARS.length<5)return LT("I need at least 5 saved bars to read your style, Sir. You have "+BARS.length+". Say: save this bar: your line.","Saya perlukan sekurang-kurangnya 5 bar untuk kaji gaya Tuan. Tuan ada "+BARS.length+". Sebut: save this bar: baris Tuan.");
+    if(!cfg.key)return LT("I need a brain linked to study your style, Sir. Your bars are saved and waiting.","Saya perlukan otak AI untuk kaji gaya Tuan. Bar Tuan disimpan dan menunggu.");
+    if(STY.busy)return LT("Still studying, Sir. One moment.","Masih mengkaji, Tuan. Sebentar.");
+    styLearn();return LT("Studying your "+BARS.length+" bars, Sir. One moment.","Mengkaji "+BARS.length+" bar Tuan. Sebentar.")
+  }
+  if(/^(?:what(?: is|s) my style|my style|read my style|show my style|my writing style)$/.test(n))return STY.t?LT("Here is what I have learned, Sir. "+STY.t,"Ini yang saya pelajari, Tuan. "+STY.t):LT("I have not learned your style yet, Sir. Save at least 5 bars, then say \"learn my style\".","Saya belum belajar gaya Tuan. Simpan sekurang-kurangnya 5 bar, kemudian sebut \"learn my style\".");
+  if(/^(?:forget|reset|clear|delete) my style$/.test(n)){STY.t="";STY.n=0;sv("jv_sty","");sv("jv_styn","0");return LT("Style profile cleared, Sir. Your saved bars are untouched.","Profil gaya dipadam, Tuan. Bar yang disimpan tidak diusik.")}
+  if(/^(?:style learning (on|off)|turn (on|off) style learning)$/.test(n)){var so=/ on$|^turn on /.test(n);STY.on=so;sv("jv_styon",so?"1":"0");return so?LT("Style learning on, Sir. I will write bars in your voice.","Pembelajaran gaya dihidupkan, Tuan."):LT("Style learning off, Sir. The profile is kept but not used.","Pembelajaran gaya dimatikan, Tuan. Profil disimpan tetapi tidak digunakan.")}
+  var rjm=n.match(/^(?:rojak mode (on|off|auto)|(?:turn )?(on|off) rojak(?: mode)?|(?:turn )?rojak (on|off)|rojak auto)$/);
+  if(rjm){var rv=rjm[1]||rjm[2]||rjm[3]||"auto";BRN.rj=rv==="on"?2:rv==="off"?0:1;sv("jv_rojak",String(BRN.rj));
+    return BRN.rj===2?LT("Rojak mode on, Sir. I will talk the way you do, lah.","Mod rojak hidup, Tuan. Saya cakap macam Tuan, lah."):BRN.rj===0?LT("Rojak mode off, Sir. Proper English or Malay only.","Mod rojak mati, Tuan. Bahasa biasa sahaja."):LT("Rojak mode on auto, Sir. When you mix, I mix.","Mod rojak automatik, Tuan. Bila Tuan campur, saya campur.")}
   if(/^(?:brain (?:status|check|report)|how is your brain|check your brain)$/.test(n))
-    return LT("Brain two is online, Sir. Reasoning is on "+(cfg.reason==="fast"?"fast":cfg.reason==="deep"?"always deep":"auto")+", empathy is always listening, humour is "+["off","normal","turned up"][BRN.hum]+", and chat memory is "+(BRN.mem?(SUM.t?"holding a summary":"on"):"off")+".","Otak versi dua aktif, Tuan. Penaakulan "+(cfg.reason==="fast"?"pantas":cfg.reason==="deep"?"sentiasa mendalam":"automatik")+", empati sentiasa mendengar, dan humor "+["dimatikan","biasa","dinaikkan"][BRN.hum]+".","Brain two is online, Sir.",null,"Brain two is online, Sir.","Brain two is online, Sir.");
+    return LT("Brain two is online, Sir. Reasoning is on "+(cfg.reason==="fast"?"fast":cfg.reason==="deep"?"always deep":"auto")+", empathy is always listening, humour is "+["off","normal","turned up"][BRN.hum]+", chat memory is "+(BRN.mem?(SUM.t?"holding a summary":"on"):"off")+", rojak mode is "+["off","auto","on"][BRN.rj]+", and "+(STY.t?"I have learned your style from "+STY.n+" bars":"I have "+BARS.length+" bars saved")+".","Otak versi dua aktif, Tuan. Penaakulan "+(cfg.reason==="fast"?"pantas":cfg.reason==="deep"?"sentiasa mendalam":"automatik")+", empati sentiasa mendengar, dan humor "+["dimatikan","biasa","dinaikkan"][BRN.hum]+".","Brain two is online, Sir.",null,"Brain two is online, Sir.","Brain two is online, Sir.");
   if(/^(?:chat|conversation) memory (?:on|off)$/.test(n)){BRN.mem=/ on$/.test(n);sv("jv_sumon",BRN.mem?"1":"0");return BRN.mem?LT("Chat memory on, Sir. I will keep a short summary of older messages.","Memori sembang dihidupkan, Tuan. Saya akan simpan ringkasan mesej lama.","Chat memory on, Sir.",null,"Chat memory on, Sir.","Chat memory on, Sir."):LT("Chat memory off, Sir. I will only use the recent messages.","Memori sembang dimatikan, Tuan. Saya guna mesej terkini sahaja.","Chat memory off, Sir.",null,"Chat memory off, Sir.","Chat memory off, Sir.")}
   if(/\b(?:humou?r|banter|jokes?)\b/.test(n)&&!/\b(?:tell|give|say|know|another|crack|hear|got|me)\b/.test(n)&&n.split(" ").length<=6){
     var lv=/\b(?:off|stop|no|none|serious|disable)\b/.test(n)?0:/\b(?:more|max|up|extra|high|funnier)\b/.test(n)?2:/\b(?:less|down|low|tone)\b/.test(n)?(BRN.hum>1?1:0):/\b(?:on|normal|default|back|enable)\b/.test(n)?1:-1;
