@@ -437,7 +437,7 @@ radial-gradient(circle,#00d2be 0 1.7px,transparent 2.3px) left 7px bottom 7px/9p
 #bReactor .nd.ok{animation:none;background:#00d2be;border-color:#9ffcf0;box-shadow:0 0 8px #00d2be}
 #bReactor .nd.off{animation:none;background:#f5c542;border-color:#f5c542;box-shadow:0 0 8px rgba(245,197,66,.6)}
 #bNum{left:0;right:0;top:0;width:auto;margin:0;height:80px;justify-content:center;align-items:flex-end;z-index:2}
-#bPct{font:400 64px/1 "DIN Condensed","DIN Alternate","Bahnschrift","Arial Narrow",Arial,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(0,210,190,.35)}
+#bPct{font:200 60px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(0,210,190,.35)}
 #bNum i{font-size:13px;opacity:.5;margin-left:5px;margin-bottom:8px}
 #boot .go{padding-bottom:4px}
 .cc{margin:-34px auto 0;border:0;outline:0;background:none;padding:0;overflow:visible;height:16px;opacity:0;transition:opacity .3s}
@@ -462,7 +462,10 @@ radial-gradient(circle,#00d2be 0 1.7px,transparent 2.3px) left 7px bottom 7px/9p
 @keyframes bspinC{to{transform:rotate(360deg)}}
 #bCArc{stroke:#00d2be;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 4px #00d2be)}
 #bCirc .ck{stroke:#7ff5e8;stroke-width:1.2;opacity:.7}
-#boot.fin #bCirc,#boot.done #bCirc,#boot.out #bCirc{opacity:0}
+#bCirc{transition:opacity .5s,transform .9s cubic-bezier(.6,0,.2,1)}
+#boot.fin #bCirc,#boot.done #bCirc,#boot.out #bCirc{opacity:0;transform:scale(.15)}
+#bCore{top:30px}
+#bCh{position:relative;top:30px}
 
 
 /* ---------- v9.37 minimal interface (theme and settings untouched) ---------- */
@@ -1920,7 +1923,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.15";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.16";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
