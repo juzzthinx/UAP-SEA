@@ -977,6 +977,41 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 .pryr{display:flex;gap:6px;margin-top:12px}
 .pryr button{flex:1;background:none;border:1px solid var(--cardb);color:var(--dim);border-radius:999px;padding:11px 0;font-family:"Michroma","Eurostile",sans-serif;font-size:6.5px;letter-spacing:.1em}
 .pryr button.on{border-color:var(--c);color:var(--c)}
+
+/* v10.30 minimal F1 grid start, Andromeda Labs, black-silver-teal */
+#bReactor{top:90px!important;width:244px!important;height:24px!important;margin-left:-122px!important}
+#bReactor .sq{align-items:center}
+#bReactor .nd{position:relative;width:16px!important;height:26px!important;border:1px solid #2c4a47;border-radius:2px;background:#040707!important;box-shadow:none}
+#bReactor .nd::before,#bReactor .nd::after{content:"";position:absolute;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#0b1514;border:1px solid #274542;transition:background .12s,box-shadow .12s,border-color .12s}
+#bReactor .nd::before{top:4px}#bReactor .nd::after{top:14px}
+#boot:not(.run) #bReactor .nd{animation:none}
+#boot:not(.run) #bReactor .nd::before,#boot:not(.run) #bReactor .nd::after{animation:bpodI 3.6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes bpodI{0%,100%{border-color:#274542}40%{border-color:#a9c6c2;box-shadow:0 0 5px rgba(190,230,225,.4)}}
+#bReactor .nd.wk{animation:none!important;border-color:#a9c6c2}
+#bReactor .nd.wk::before,#bReactor .nd.wk::after{animation:bpodW .5s steps(2) infinite;border-color:#a9c6c2}
+@keyframes bpodW{50%{background:rgba(0,210,190,.55);box-shadow:0 0 6px rgba(0,210,190,.6)}}
+#bReactor .nd.ok{background:#040707!important;box-shadow:none;border-color:#4f8f87}
+#bReactor .nd.ok::before,#bReactor .nd.ok::after{animation:none;background:#00d2be;border-color:#9ffcf0;box-shadow:0 0 7px #00d2be,0 0 16px rgba(0,210,190,.4)}
+#bReactor .nd.off{background:#040707!important;box-shadow:none;border-color:#8a6c1c}
+#bReactor .nd.off::before,#bReactor .nd.off::after{animation:none;background:#f5c542;border-color:#f5c542;box-shadow:0 0 7px rgba(245,197,66,.7)}
+#boot.lo #bReactor .nd::before,#boot.lo #bReactor .nd::after{transition:none;animation:none;background:#050b0b;border-color:#14302c;box-shadow:none}
+#boot.lo #bReactor .nd{border-color:#14302c}
+#bReactor .ln .trk{stroke:#243234}
+#bCirc .ct{stroke:#26302f}
+#bCirc .cd{stroke:#8a999b}
+#bCirc .ck{stroke:#cfd9da}
+#bPct{background:linear-gradient(180deg,#ffffff 0%,#b4c0c2 55%,#eef3f3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}
+#boot.lo #bCArc{stroke:#fff;filter:drop-shadow(0 0 7px #fff)}
+#boot .bhd b{color:var(--c)}
+#boot .go span{color:#cfd9da}
+#bCh{top:38px}
+#bCirc .od{fill:#bff7f1;filter:drop-shadow(0 0 3px #00d2be)}
+#boot.run:not(.ok) #bCirc{animation:bbreath 3.4s ease-in-out infinite}
+@keyframes bbreath{0%,100%{filter:drop-shadow(0 0 0 rgba(0,210,190,0))}50%{filter:drop-shadow(0 0 7px rgba(0,210,190,.32))}}
+#bReactor .sq{z-index:1}
+#bReactor::after{content:"";position:absolute;top:50%;left:0;width:72px;height:1px;margin-top:-.5px;background:linear-gradient(90deg,transparent,#bff7f1,transparent);opacity:0}
+#boot.run:not(.ok) #bReactor::after{opacity:.85;animation:bsweep 2.6s ease-in-out infinite}
+@keyframes bsweep{0%{transform:translateX(-72px)}100%{transform:translateX(172px)}}
 </style>
 </head>
 <body>
@@ -1250,20 +1285,20 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 <div id="boot">
   <div id="bDoorT"></div><div id="bDoorB"></div>
   <div class="scan"></div><div id="bootFrame"></div>
-  <div class="bhd"><span><b>&#9632;</b><em id="bHdT">AND-01 / REV A</em></span><span id="bVer"></span></div>
-  <div class="bsb"><span id="bootSub">J.NAZREEN &middot; ANDROMEDA</span><span id="bClk">--:--:--</span></div>
+  <div class="bhd"><span><b>&#9632;</b><em id="bHdT">ANDROMEDA LABS</em></span><span id="bVer"></span></div>
+  <div class="bsb"><span id="bootSub">MOTORSPORT &middot; J.NAZREEN</span><span id="bClk">--:--:--</span></div>
   <div id="bMain">
     <div id="bOrn"><i></i><span>ANDROMEDA PRESENTS</span><i></i></div>
     <div class="t">JARVIS<small>ANDROMEDA</small></div>
     <div id="bCore">
       <div id="bShock"></div>
-      <svg id="bCirc" viewBox="0 0 156 156"><circle class="ct" cx="78" cy="78" r="68"/><g class="cr"><circle cx="78" cy="78" r="73" class="cd"/></g><circle id="bCArc" cx="78" cy="78" r="68" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 78 78)"/><path class="ck" d="M78 1v6M155 78h-6M78 155v-6M1 78h6"/></svg>
+      <svg id="bCirc" viewBox="0 0 156 156"><circle class="ct" cx="78" cy="78" r="68"/><g class="cr"><circle cx="78" cy="78" r="73" class="cd"/><circle class="od" cx="78" cy="5" r="1.7"/></g><circle id="bCArc" cx="78" cy="78" r="68" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 78 78)"/><path class="ck" d="M78 1v6M155 78h-6M78 155v-6M1 78h6"/></svg>
       <div id="bReactor">
         <svg class="rb" viewBox="0 0 4 4"><circle cx="2" cy="2" r="1.5" fill="none" stroke="#00d2be" stroke-width=".3" stroke-dasharray=".6 .6"/></svg><svg class="ri" viewBox="0 0 4 4"><circle cx="2" cy="2" r="1.5" fill="none" stroke="#00d2be" stroke-width=".3" stroke-dasharray=".6 .6"/></svg>
         <svg class="ln" viewBox="0 0 240 4" preserveAspectRatio="none"><path class="trk" d="M0 2H240"/><path id="bRArc" d="M120 2H240" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><path id="bRArc2" d="M120 2H0" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
         <div class="sq"><i class="nd" style="--d:0.48s"></i><i class="nd" style="--d:0.32s"></i><i class="nd" style="--d:0.16s"></i><i class="nd" style="--d:0.00s"></i><i class="nd" style="--d:0.16s"></i><i class="nd" style="--d:0.32s"></i><i class="nd" style="--d:0.48s"></i></div>
       </div>
-      <button class="go" id="goBtn"><span>TAP TO BEGIN</span></button>
+      <button class="go" id="goBtn"><span>TAP FOR GRID START</span></button>
       <div id="bNum"><div><span id="bPct">0</span><i>%</i></div></div>
       <span id="bSt">STANDBY</span>
     </div>
@@ -1271,7 +1306,7 @@ body.mnm .qrow{margin-left:0;justify-content:center}
     <div id="bGauge"><div id="bTicks"></div><div id="bScale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
     <div id="bList"></div>
   </div>
-  <div class="bft"><span>KUALA LUMPUR &middot; 3.139&deg;N 101.687&deg;E</span><span>BUILD 10</span></div>
+  <div class="bft"><span>KUALA LUMPUR &middot; 3.139&deg;N 101.687&deg;E</span><span>F1 &middot; 2026</span></div>
   <div id="bFlash"></div>
   <div id="bRulL" class="rul"><i></i></div><div id="bRulR" class="rul"><i></i></div>
   <div id="bWord"><b>JARVIS</b><i>ANDROMEDA</i><u></u></div>
@@ -1937,7 +1972,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.28";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.31";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -11680,7 +11715,7 @@ $("goBtn").addEventListener("click",function(){
   var B=bootEl,pct=$("bPct"),arc=$("bRArc"),list=$("bList"),stl=$("bSt"),ticks=$("bTicks").children,NT=ticks.length,lit=0;
   clearInterval(bIdle);for(var ti0=0;ti0<NT;ti0++)ticks[ti0].classList.remove("s");
   B.classList.add("run");$("goBtn").style.visibility="hidden";
-  try{$("bHdT").textContent="SEQUENCE ACTIVE"}catch(e){}
+  try{$("bHdT").textContent="FORMATION LAP"}catch(e){}
   var mks=B.querySelectorAll(".rul i");
   var cc=$("bCh"),chK=cc.querySelector(".cc-k"),chN=cc.querySelector(".cc-n"),chS=cc.querySelector(".cc-s"),chCur=-1;
   function chIn(k,n,sub){chK.textContent=k;chN.textContent=n;chS.textContent=sub;cc.classList.remove("ok2","bad");var w=cc.firstChild;w.classList.remove("sw");void w.offsetWidth;w.classList.add("sw")}
@@ -11734,13 +11769,13 @@ $("goBtn").addEventListener("click",function(){
     setTimeout(function(){B.classList.add("out");setTimeout(function(){B.style.display="none"},1000)},1100);
   }
   function finish(){
-    stl.textContent="SYSTEMS ONLINE";B.classList.add("ok");chIn("","ALL SYSTEMS NOMINAL","");cc.classList.add("ok2");try{sndN(1040,0,.09,.04,"sine",0,.003);sndN(1560,.11,.12,.04,"sine",0,.003)}catch(er){}try{$("bHdT").textContent="ALL SYSTEMS NOMINAL"}catch(e){}
+    stl.textContent="SYSTEMS ONLINE";B.classList.add("ok");setTimeout(function(){B.classList.add("lo");try{sndN(95,0,.7,.06,"sawtooth",460,.02);sndN(190,0,.7,.03,"sawtooth",900,.02)}catch(er){}},500);chIn("","","");cc.classList.add("ok2");try{sndN(1040,0,.09,.04,"sine",0,.003);sndN(1560,.11,.12,.04,"sine",0,.003)}catch(er){}try{$("bHdT").textContent="ANDROMEDA LABS"}catch(e){}
     setTimeout(function(){
       try{var vh=window.innerHeight;$("bWord").style.top=(vh/2-(vh<=700?72.5:76.5))+"px"}catch(e){}
       B.classList.add("fin");
       B.addEventListener("click",openDoors);
       setTimeout(openDoors,1600);
-    },500);
+    },780);
   }
   var lift=$("bLift"),lf=0;
   (function loop(){
