@@ -1005,9 +1005,15 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 #boot .bhd b{color:var(--c)}
 #boot .go span{color:#cfd9da}
 #bCh{top:38px}
+#bPct{font-size:40px!important}
+#bNum i{font-size:10px!important;margin-bottom:0!important}
+#bNum{align-items:center!important;height:72px!important;top:0!important}
+#bCArc,#bRArc,#bRArc2{filter:none!important}
+#bCArcG{stroke:#00d2be;stroke-width:5;stroke-linecap:round;opacity:.16;fill:none}
+#bCirc,#bReactor,#bNum,.scan{will-change:transform}
 #bCirc .od{fill:#bff7f1;filter:drop-shadow(0 0 3px #00d2be)}
 #boot.run:not(.ok) #bCirc{animation:bbreath 3.4s ease-in-out infinite}
-@keyframes bbreath{0%,100%{filter:drop-shadow(0 0 0 rgba(0,210,190,0))}50%{filter:drop-shadow(0 0 7px rgba(0,210,190,.32))}}
+@keyframes bbreath{0%,100%{opacity:.7}50%{opacity:1}}
 #bReactor .sq{z-index:1}
 #bReactor::after{content:"";position:absolute;top:50%;left:0;width:72px;height:1px;margin-top:-.5px;background:linear-gradient(90deg,transparent,#bff7f1,transparent);opacity:0}
 #boot.run:not(.ok) #bReactor::after{opacity:.85;animation:bsweep 2.6s ease-in-out infinite}
@@ -1286,13 +1292,13 @@ body.mnm .qrow{margin-left:0;justify-content:center}
   <div id="bDoorT"></div><div id="bDoorB"></div>
   <div class="scan"></div><div id="bootFrame"></div>
   <div class="bhd"><span><b>&#9632;</b><em id="bHdT">ANDROMEDA LABS</em></span><span id="bVer"></span></div>
-  <div class="bsb"><span id="bootSub">MOTORSPORT &middot; J.NAZREEN</span><span id="bClk">--:--:--</span></div>
+  <div class="bsb"><span id="bootSub">MOTORSPORT</span><span id="bClk">--:--:--</span></div>
   <div id="bMain">
     <div id="bOrn"><i></i><span>ANDROMEDA PRESENTS</span><i></i></div>
     <div class="t">JARVIS<small>ANDROMEDA</small></div>
     <div id="bCore">
       <div id="bShock"></div>
-      <svg id="bCirc" viewBox="0 0 156 156"><circle class="ct" cx="78" cy="78" r="68"/><g class="cr"><circle cx="78" cy="78" r="73" class="cd"/><circle class="od" cx="78" cy="5" r="1.7"/></g><circle id="bCArc" cx="78" cy="78" r="68" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 78 78)"/><path class="ck" d="M78 1v6M155 78h-6M78 155v-6M1 78h6"/></svg>
+      <svg id="bCirc" viewBox="0 0 156 156"><circle class="ct" cx="78" cy="78" r="68"/><g class="cr"><circle cx="78" cy="78" r="73" class="cd"/><circle class="od" cx="78" cy="5" r="1.7"/></g><circle id="bCArcG" cx="78" cy="78" r="68" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 78 78)"/><circle id="bCArc" cx="78" cy="78" r="68" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 78 78)"/><path class="ck" d="M78 1v6M155 78h-6M78 155v-6M1 78h6"/></svg>
       <div id="bReactor">
         <svg class="rb" viewBox="0 0 4 4"><circle cx="2" cy="2" r="1.5" fill="none" stroke="#00d2be" stroke-width=".3" stroke-dasharray=".6 .6"/></svg><svg class="ri" viewBox="0 0 4 4"><circle cx="2" cy="2" r="1.5" fill="none" stroke="#00d2be" stroke-width=".3" stroke-dasharray=".6 .6"/></svg>
         <svg class="ln" viewBox="0 0 240 4" preserveAspectRatio="none"><path class="trk" d="M0 2H240"/><path id="bRArc" d="M120 2H240" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><path id="bRArc2" d="M120 2H0" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
@@ -1972,7 +1978,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.31";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.32";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -9360,6 +9366,7 @@ function f1Motes(){
   return m
 }
 function gdSize(){
+  GD.szN=(GD.szN||0)+1;if(GD.W&&GD.dpr&&GD.szN%20)return;
   var el=$("gd"),rc=el.getBoundingClientRect(),W=Math.round(rc.width||innerWidth),H=Math.round(rc.height||innerHeight),d=Math.min(window.devicePixelRatio||1,(LITE||GD.fast)?1:1.5),c=$("gdC"),bb=$("gdBar").getBoundingClientRect();
   GD.barTop=bb.top-rc.top;
   if(GD.W===W&&GD.H===H&&GD.dpr===d&&Math.abs((GD.barSeen||0)-GD.barTop)<1)return;
@@ -9443,7 +9450,7 @@ function f1Frame(ts){
   if(LITE){GD.skip=!GD.skip;if(GD.skip)return}
   var dt=Math.min(.1,(ts-(GD.lastF||ts))/1000),t=ts/1000;GD.lastF=ts;
   GD.ft=(GD.ft||16)*.93+dt*1000*.07;GD.fn=(GD.fn||0)+1;
-  if(!GD.fast&&GD.fn>90&&GD.ft>36){GD.fast=true;GD.dpr=0}
+  if(!GD.fast&&GD.fn>45&&GD.ft>26){GD.fast=true;GD.dpr=0}
   gdSize();
   var g=$("gdC").getContext("2d"),W=GD.W,H=GD.H,col=GD.lvc||GD.col,RGB=GD.lvr||"46,230,214",E=GD.E,i,j,a;
   g.setTransform(GD.dpr,0,0,GD.dpr,0,0);g.globalAlpha=1;g.clearRect(0,0,W,H);
@@ -9704,7 +9711,7 @@ function f1Frame(ts){
   }
   callouts(CO,(1-XE)*(TKE>.3?0:1));callouts(ELB,XE);
   /* HUD: speed, gear, shift lights, spec */
-  var sp=Math.round(GD.spd),top0=(parseFloat(getComputedStyle($("gd").querySelector(".gdtop")).top)||16)+44,gear=Math.max(1,Math.min(8,1+Math.floor(sp/42)));
+  var sp=Math.round(GD.spd),top0=(GD.t0c!=null&&GD.szN%20?GD.t0c:(GD.t0c=(parseFloat(getComputedStyle($("gd").querySelector(".gdtop")).top)||16)+44)),gear=Math.max(1,Math.min(8,1+Math.floor(sp/42)));
   g.textAlign="left";g.textBaseline="alphabetic";g.fillStyle="#e8fffc";g.globalAlpha=.95;
   g.font='200 40px -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif';g.fillText(String(sp).padStart(3,"0"),16,top0+34);
   var nw=g.measureText("000").width;g.font="500 7px Michroma,ui-monospace,monospace";g.fillStyle=col;g.fillText("KPH",16+nw+6,top0+34);
@@ -11777,11 +11784,12 @@ $("goBtn").addEventListener("click",function(){
       setTimeout(openDoors,1600);
     },780);
   }
-  var lift=$("bLift"),lf=0;
+  var lift=$("bLift"),lf=0,lsh=-1,ag=$("bCArcG");
   (function loop(){
     var target=done/rows.length*100;lf+=(Math.min(6,done)-lf)*.09;if(lift)lift.style.transform="translateY("+(-lf*34).toFixed(2)+"px)";
     shown+=(target-shown)*.16;if(target-shown<.35)shown=target;
-    pct.textContent=Math.round(shown);arc.style.strokeDashoffset=100-shown;var a3=$("bCArc");if(a3)a3.style.strokeDashoffset=100-shown;var a2=$("bRArc2");if(a2)a2.style.strokeDashoffset=100-shown;mks[0].style.top=shown+"%";mks[1].style.top=shown+"%";var nl=Math.min(NT,Math.floor(shown/100*NT+.001));while(lit<nl){ticks[lit].classList.add("l");lit++}
+    if(shown!==lsh){lsh=shown;if(ag)ag.style.strokeDashoffset=100-shown;
+    pct.textContent=Math.round(shown);arc.style.strokeDashoffset=100-shown;var a3=$("bCArc");if(a3)a3.style.strokeDashoffset=100-shown;var a2=$("bRArc2");if(a2)a2.style.strokeDashoffset=100-shown;mks[0].style.top=shown+"%";mks[1].style.top=shown+"%";var nl=Math.min(NT,Math.floor(shown/100*NT+.001));while(lit<nl){ticks[lit].classList.add("l");lit++}}
     if(!fin&&done===rows.length&&shown>=99.9){fin=true;finish();return}
     requestAnimationFrame(loop);
   })();
