@@ -1937,7 +1937,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.25";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.26";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -9188,8 +9188,12 @@ function f1DemoStep(dt,t){
 }
 function f1Detect(ts,W,H){
   var v=$("f1V");
-  if(!(GD.hd&&gest.lm&&v.readyState>=2&&v.videoWidth&&v.currentTime!==GD.hLast&&ts-(GD.hDet||0)>(LITE?85:48)))return;
-  GD.hDet=ts;GD.hLast=v.currentTime;var res=null;try{res=gest.lm.detectForVideo(v,ts)}catch(e){}
+  if(!(GD.hd&&GD.hRdy&&gest.lm&&v.readyState>=2&&v.videoWidth&&v.currentTime!==GD.hLast&&ts-(GD.hDet||0)>(GD.hGap||110)))return;
+  GD.hDet=ts;GD.hLast=v.currentTime;var res=null,t0=performance.now();try{res=gest.lm.detectForVideo(v,t0)}catch(e){}
+  var cost=performance.now()-t0;
+  /* adaptive: leave the main thread at least 2/3 free; give up if the phone cannot keep up */
+  GD.hGap=Math.max(100,Math.min(400,cost*3));
+  if(cost>160){GD.hSlow=(GD.hSlow||0)+1;if(GD.hSlow>=4){f1HandsOff();var hb=$("gdH");if(hb)hb.textContent="HANDS";try{reply("Hand tracking is too heavy for this phone, so I switched it off.")}catch(e){}return}}else if(GD.hSlow>0)GD.hSlow-=.25;
   var sc=Math.max(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*sc)/2,oy=(H-v.videoHeight*sc)/2;
   f1HandsProc(res,function(p){return[W-(ox+p.x*v.videoWidth*sc),oy+p.y*v.videoHeight*sc]},W,H)
 }
@@ -9221,14 +9225,28 @@ function f1HandsProc(res,map,W,H){
 function f1HandsOn(){
   if(GD.hd)return;GD.hd=1;var b=$("gdH");if(b)b.textContent="HANDS ON";
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){GD.hd=0;if(b)b.textContent="HANDS";return}
-  camGet("user",480,360,24).then(function(st){
-    if(!GD.on||!GD.hd){try{st.getTracks().forEach(function(x){x.stop()})}catch(e){}return}
-    GD.hst=st;var v=$("f1V");v.srcObject=st;v.play().catch(function(){});$("gd").classList.add("cam");
-    GD.hErr=0;gLoad().catch(function(){GD.hErr=1})
-  }).catch(function(){GD.hd=0;GD.hErr=2;var b2=$("gdH");if(b2)b2.textContent="HANDS"})
+  GD.hRdy=0;GD.hSlow=0;GD.hGap=140;if(b)b.textContent="STARTING";var tk=(GD.hTok=(GD.hTok||0)+1);
+  function live(){return GD.on&&GD.hd&&GD.hTok===tk}
+  function fail(){if(tk!==GD.hTok)return;GD.hd=0;GD.hErr=2;f1HandsOff();var b2=$("gdH");if(b2)b2.textContent="HANDS"}
+  setTimeout(function(){
+    if(!live())return;
+    camGet("user",320,240,15).then(function(st){
+      if(!live()){try{st.getTracks().forEach(function(x){x.stop()})}catch(e){}return}
+      GD.hst=st;var v=$("f1V");v.srcObject=st;v.play().catch(function(){});$("gd").classList.add("cam");
+      var b3=$("gdH");if(b3)b3.textContent="LOADING";GD.hErr=0;
+      /* let the camera settle and a few frames paint before the heavy model load */
+      setTimeout(function(){
+        if(!live())return;
+        gLoad().then(function(){
+          if(!live())return;
+          setTimeout(function(){if(!live())return;GD.hRdy=1;var b4=$("gdH");if(b4)b4.textContent="HANDS ON"},350)
+        }).catch(function(){GD.hErr=1;if(live()){f1HandsOff();var b5=$("gdH");if(b5)b5.textContent="HANDS";try{reply("Hand tracking could not load. Check your connection and try HANDS again.")}catch(e){}}})
+      },700)
+    }).catch(fail)
+  },60)
 }
 function f1HandsOff(){
-  GD.hd=0;GD.hs=null;GD.h2=null;GD.hg=null;var b=$("gdH");if(b)b.textContent="HANDS";
+  GD.hd=0;GD.hRdy=0;GD.hTok=(GD.hTok||0)+1;GD.hs=null;GD.h2=null;GD.hg=null;var b=$("gdH");if(b)b.textContent="HANDS";
   if(GD.hst){try{GD.hst.getTracks().forEach(function(x){x.stop()})}catch(e){}GD.hst=null}
   try{$("f1V").srcObject=null}catch(e){}
   $("gd").classList.remove("cam")
