@@ -1978,7 +1978,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.32";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.33";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -2004,7 +2004,7 @@ function parseLinks(){
    .filter(function(x){return x.name&&/^https?:\/\//i.test(x.url)});
 }
 function openTasks(){return tasks.map(function(t,i){return{t:t.t,d:t.d,n:i+1}}).filter(function(x){return !x.d})}
-function maxT(){return deepNow?(cfg.prov==="groq"?3000:1500):(cfg.mode==="code"?1500:(cfg.prov==="groq"?1000:450))}
+function maxT(){return deepNow?(cfg.prov==="groq"?3000:1500):(cfg.mode==="code"?1500:(cfg.prov==="groq"?800:450))}
 function addTimer(ms,label){
   var o={end:Date.now()+ms,label:label||""};
   o.tid=setTimeout(function(){
@@ -4093,7 +4093,7 @@ var ART_NOTE="\n\nARTICULATE: Choose the exact word. Lead with the point. Prefer
 var CHECK_NOTE="\n\nPRECISION CHECK: This question turns on specifics. Silently check every number, unit, date and name before you speak. Answer the exact question in the first sentence. If two readings are plausible, take the likelier one and say which in a few words. If you are less than about 90 percent sure, say so and say how he can confirm it.";
 var CRAFT_NOTE="\n\nLYRIC CRAFT: He is a rapper. For bars, hooks and verses use concrete imagery over cliches, internal and multisyllabic rhymes, a clear rhythm, and put the punchline or the turn on the last line. Give the line first, then one short note on the choice if useful. Keep his voice, not yours.";
 function brTxt(m){return String((m&&m.length&&m[m.length-1]&&m[m.length-1].content)||"")}
-function brLean(t){t=String(t||"").trim();return cfg.mode!=="code"&&t.split(/\s+/).length<=5&&!SPEC_RE.test(t)&&!/\b(?:what|who|when|where|which|why|how|explain|tell me|siapa|bila|mana|kenapa|apa)\b/i.test(t)}
+function brLean(t){t=String(t||"").trim();return cfg.mode!=="code"&&t.split(/\s+/).length<=7&&!SPEC_RE.test(t)&&!/\b(?:what|who|when|where|which|why|how|explain|tell me|siapa|bila|mana|kenapa|apa)\b/i.test(t)}
 function brainNotes(t,deep,lean){
   t=String(t||"");
   if(CRISIS_RE.test(t)){BRN.cool=hist.length+8;return CRISIS_NOTE}
@@ -4191,7 +4191,29 @@ function callBrain(msgs,sys){
   body={model:cfg.model,max_tokens:maxT(),messages:[{role:"system",content:sys}].concat(vm(msgs,"oai"))};
   return post(url,headers,body).then(function(j){return ((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"").trim()});
 }
+var FBM={m:"",u:0},GFB=["llama-3.3-70b-versatile","openai/gpt-oss-20b","llama-3.1-8b-instant"];
 function streamBrain(msgs,sys,onDelta){
+  var started=false,hasImg=msgs.some(function(m){return m.img});
+  function wd(t,all){started=true;onDelta(t,all)}
+  var ov=(cfg.prov==="groq"&&!hasImg&&FBM.m&&Date.now()<FBM.u)?FBM.m:null;
+  return streamBrainOnce(msgs,sys,wd,ov).catch(function(e){
+    var m=String(e&&e.message||e);
+    if(cfg.prov!=="groq"||hasImg||started||!/rate limit|tokens per minute|too many requests|\b429\b|quota|over capacity|overloaded/i.test(m))throw e;
+    var cur=ov||mdl(),list=GFB.filter(function(x){return x!==cur&&x!==cfg.model});
+    function nx(i){
+      if(i>=list.length)throw e;
+      return streamBrainOnce(msgs,sys,wd,list[i]).then(function(r){
+        if(!(FBM.m===list[i]&&Date.now()<FBM.u))add("s","// main model busy, using a backup for now");
+        FBM={m:list[i],u:Date.now()+55000};return r;
+      },function(e2){
+        if(started)throw e2;
+        return nx(i+1)
+      })
+    }
+    return nx(0)
+  });
+}
+function streamBrainOnce(msgs,sys,onDelta,mOver){
   var p=cfg.prov,url,headers={"content-type":"application/json"},body,pickT;
   if(p==="claude"){
     url="https://api.anthropic.com/v1/messages";
@@ -4216,8 +4238,8 @@ function streamBrain(msgs,sys,onDelta){
     if(!base)return Promise.reject(new Error("Add a base URL in CONFIG for the custom brain."));
     url=base+"/chat/completions";
     headers["authorization"]="Bearer "+cfg.key;
-    body={model:(cfg.prov==="groq"&&msgs.some(function(m){return m.img}))?cfg.vis:mdl(),max_tokens:maxT(),messages:[{role:"system",content:sys}].concat(vm(msgs,"oai")),stream:true};
-    if(cfg.prov==="groq"&&/gpt-oss/i.test(cfg.model)){var lm=String((msgs[msgs.length-1]||{}).content||"");body.reasoning_effort=deepNow?"high":((lm.split(/\s+/).length<=5&&!/\d/.test(lm))?"low":"medium")}
+    body={model:mOver||((cfg.prov==="groq"&&msgs.some(function(m){return m.img}))?cfg.vis:mdl()),max_tokens:maxT(),messages:[{role:"system",content:sys}].concat(vm(msgs,"oai")),stream:true};
+    if(cfg.prov==="groq"&&/gpt-oss/i.test(body.model)){var lm=String((msgs[msgs.length-1]||{}).content||"");body.reasoning_effort=deepNow?"high":((lm.split(/\s+/).length<=5&&!/\d/.test(lm))?"low":"medium")}
     body.temperature=deepNow?0.2:0.25;
     pickT=function(o){
       if(o.error)throw new Error(typeof o.error==="string"?o.error:(o.error.message||"Stream error"));
@@ -11217,8 +11239,9 @@ function send(text){
   busy=true;
   hist.push({role:"user",content:text});
   add("u",dispTxt||text);
-  var msgs=hist.slice(-20);
+  var msgs=hist.slice(BRN.mem&&SUM.t?-12:-20);
   while(msgs.length&&msgs[0].role!=="user")msgs.shift();
+  msgs=msgs.map(function(m,ix){return(ix<msgs.length-2&&m.role==="assistant"&&typeof m.content==="string"&&m.content.length>650)?Object.assign({},m,{content:m.content.slice(0,650)+"..."}):m});
   var liveYes=false;try{if(YES_RE.test(norm(text))){var la=null;for(var hi=hist.length-2;hi>=0;hi--){if(hist[hi].role==="assistant"){la=String(hist[hi].content||"");break}}liveYes=!!la&&/\?\s*$/.test(la.trim().replace(/,?\s*sir\s*\?$/i,"?"))&&/(search|look (it |that )?up|pull (up )?(the )?(latest|results)|find out|check (it )?online|browse|the web)/i.test(la)}}catch(e){}
   if(liveYes||liveWanted(text)){
     setState("think","searching the web...");
