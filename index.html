@@ -1018,6 +1018,37 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 #bReactor::after{content:"";position:absolute;top:50%;left:0;width:72px;height:1px;margin-top:-.5px;background:linear-gradient(90deg,transparent,#bff7f1,transparent);opacity:0}
 #boot.run:not(.ok) #bReactor::after{opacity:.85;animation:bsweep 2.6s ease-in-out infinite}
 @keyframes bsweep{0%{transform:translateX(-72px)}100%{transform:translateX(172px)}}
+/* v10.35 OUT LAP start-up: the circuit draws itself as the progress line */
+#bCirc,#bReactor,#bShock{display:none!important}
+#bTrk{position:absolute;left:100px;top:36px;width:190px;height:190px;margin:-95px 0 0 -95px;overflow:visible;pointer-events:none;transition:transform .85s cubic-bezier(.5,0,.2,1),opacity .6s}
+#bTrk path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#bTrk .tb{stroke:rgba(0,210,190,.22);stroke-width:2.2}
+#bTrk .tg{stroke:#00d2be;stroke-width:7;opacity:.12}
+#bTrk .tp{stroke:#00d2be;stroke-width:2.2;transition:stroke .15s}
+#bTrk .sf{stroke:#e8fffc;stroke-width:2.2;stroke-linecap:butt}
+#bTrk .cp{fill:#071312;stroke:#2e5a54;stroke-width:1.2;transition:fill .25s,stroke .25s}
+#bTrk .cp.wk{stroke:#e8fffc;animation:bcpw .5s ease-in-out infinite alternate}
+#bTrk .cp.ok{fill:#00d2be;stroke:#9ffcf0}
+#bTrk .cp.off{fill:#f5c542;stroke:#f5c542}
+#bTrk .cg{fill:url(#bTrkG);animation:bcpw 1.3s ease-in-out infinite alternate}
+#bTrk .cd{fill:#e8fffc}
+#boot.run #bTrk .cg{animation:none}
+#boot.lo #bTrk .tp{stroke:#fff}
+#boot.lo #bTrk .cg{transform-box:fill-box;transform-origin:center;animation:blof .6s ease-out}
+#boot.fin #bTrk{transform:scale(.15);opacity:0}
+#bCh{transform:translateY(22px)}
+#bNum{left:auto;right:0;width:130px;justify-content:center}
+#bPct{font-size:40px}
+@keyframes bcpw{from{opacity:.45}to{opacity:1}}
+@keyframes blof{0%{transform:scale(1)}40%{transform:scale(3)}100%{transform:scale(1)}}
+/* v10.36 minimal circuit look */
+#bTrk .tg{display:none}
+#bTrk .tb{stroke:rgba(0,210,190,.16);stroke-width:1.1}
+#bTrk .tp{stroke-width:1.3}
+#bTrk .sf{stroke-width:1.2}
+#bTrk .cp{stroke-width:.9}
+#bTrk .cg{r:6}
+#bTrk .cd{r:1.9}
 </style>
 </head>
 <body>
@@ -1298,13 +1329,14 @@ body.mnm .qrow{margin-left:0;justify-content:center}
     <div class="t">JARVIS<small>ANDROMEDA</small></div>
     <div id="bCore">
       <div id="bShock"></div>
+      <svg id="bTrk" viewBox="0 0 190 190"><defs><radialGradient id="bTrkG"><stop offset="0" stop-color="#7ff5e8" stop-opacity=".9"/><stop offset="1" stop-color="#00d2be" stop-opacity="0"/></radialGradient></defs><path class="tb" id="bTb"/><path class="tg" id="bTg" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><path class="tp" id="bTp" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><path class="sf" id="bSf"/><g id="bCps"></g><circle class="cg" id="bCg" r="11" cx="95" cy="95"/><circle class="cd" id="bCd" r="2.4" cx="95" cy="95"/></svg>
       <svg id="bCirc" viewBox="0 0 156 156"><circle class="ct" cx="78" cy="78" r="68"/><g class="cr"><circle cx="78" cy="78" r="73" class="cd"/><circle class="od" cx="78" cy="5" r="1.7"/></g><circle id="bCArcG" cx="78" cy="78" r="68" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 78 78)"/><circle id="bCArc" cx="78" cy="78" r="68" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 78 78)"/><path class="ck" d="M78 1v6M155 78h-6M78 155v-6M1 78h6"/></svg>
       <div id="bReactor">
         <svg class="rb" viewBox="0 0 4 4"><circle cx="2" cy="2" r="1.5" fill="none" stroke="#00d2be" stroke-width=".3" stroke-dasharray=".6 .6"/></svg><svg class="ri" viewBox="0 0 4 4"><circle cx="2" cy="2" r="1.5" fill="none" stroke="#00d2be" stroke-width=".3" stroke-dasharray=".6 .6"/></svg>
         <svg class="ln" viewBox="0 0 240 4" preserveAspectRatio="none"><path class="trk" d="M0 2H240"/><path id="bRArc" d="M120 2H240" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><path id="bRArc2" d="M120 2H0" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
         <div class="sq"><i class="nd" style="--d:0.48s"></i><i class="nd" style="--d:0.32s"></i><i class="nd" style="--d:0.16s"></i><i class="nd" style="--d:0.00s"></i><i class="nd" style="--d:0.16s"></i><i class="nd" style="--d:0.32s"></i><i class="nd" style="--d:0.48s"></i></div>
       </div>
-      <button class="go" id="goBtn"><span>TAP FOR GRID START</span></button>
+      <button class="go" id="goBtn"><span>TAP TO ROLL OUT</span></button>
       <div id="bNum"><div><span id="bPct">0</span><i>%</i></div></div>
       <span id="bSt">STANDBY</span>
     </div>
@@ -1978,7 +2010,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.34";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.37";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -9378,7 +9410,7 @@ function f1Detect(ts,W,H){
   GD.hDet=ts;GD.hLast=v.currentTime;var res=null,t0=performance.now();try{res=gest.lm.detectForVideo(v,t0)}catch(e){}
   var cost=performance.now()-t0;
   /* adaptive: leave the main thread at least 2/3 free; give up if the phone cannot keep up */
-  GD.hGap=Math.max(100,Math.min(400,cost*3));
+  GD.hGap=Math.max(150,Math.min(450,cost*3.5));
   if(cost>160){GD.hSlow=(GD.hSlow||0)+1;if(GD.hSlow>=4){f1HandsOff();var hb=$("gdH");if(hb)hb.textContent="HANDS";try{reply("Hand tracking is too heavy for this phone, so I switched it off.")}catch(e){}return}}else if(GD.hSlow>0)GD.hSlow-=.25;
   var sc=Math.max(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*sc)/2,oy=(H-v.videoHeight*sc)/2;
   f1HandsProc(res,function(p){return[W-(ox+p.x*v.videoWidth*sc),oy+p.y*v.videoHeight*sc]},W,H)
@@ -9411,7 +9443,7 @@ function f1HandsProc(res,map,W,H){
 function f1HandsOn(){
   if(GD.hd)return;GD.hd=1;var b=$("gdH");if(b)b.textContent="HANDS ON";
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){GD.hd=0;if(b)b.textContent="HANDS";return}
-  GD.hRdy=0;GD.hSlow=0;GD.hGap=140;if(b)b.textContent="STARTING";var tk=(GD.hTok=(GD.hTok||0)+1);
+  GD.hRdy=0;GD.hSlow=0;GD.hGap=160;GD.fast0=GD.fast?1:0;GD.fast=true;GD.dpr=0;if(b)b.textContent="STARTING";var tk=(GD.hTok=(GD.hTok||0)+1);
   function live(){return GD.on&&GD.hd&&GD.hTok===tk}
   function fail(){if(tk!==GD.hTok)return;GD.hd=0;GD.hErr=2;f1HandsOff();var b2=$("gdH");if(b2)b2.textContent="HANDS"}
   setTimeout(function(){
@@ -9432,7 +9464,7 @@ function f1HandsOn(){
   },60)
 }
 function f1HandsOff(){
-  GD.hd=0;GD.hRdy=0;GD.hTok=(GD.hTok||0)+1;GD.hs=null;GD.h2=null;GD.hg=null;var b=$("gdH");if(b)b.textContent="HANDS";
+  GD.hd=0;GD.hRdy=0;GD.hTok=(GD.hTok||0)+1;GD.hs=null;GD.h2=null;GD.hg=null;if(GD.fast0===0){GD.fast=false;GD.dpr=0}GD.fast0=null;var b=$("gdH");if(b)b.textContent="HANDS";
   if(GD.hst){try{GD.hst.getTracks().forEach(function(x){x.stop()})}catch(e){}GD.hst=null}
   try{$("f1V").srcObject=null}catch(e){}
   $("gd").classList.remove("cam")
@@ -9525,6 +9557,7 @@ function f1Frame(ts){
   if(!GD.on)return;GD.raf=requestAnimationFrame(f1Frame);
   if(performance.now()-GD.t0>1500&&(HG.on||XR.on||gest.on||eyes.on||AND.on||AND.arm||LAB.on)){gdClose(false);return}
   if(LITE){GD.skip=!GD.skip;if(GD.skip)return}
+  if(GD.hd){GD.hsk=((GD.hsk||0)+1)%(GD.hRdy?2:4);if(GD.hsk)return}
   var dt=Math.min(.1,(ts-(GD.lastF||ts))/1000),t=ts/1000;GD.lastF=ts;
   GD.ft=(GD.ft||16)*.93+dt*1000*.07;GD.fn=(GD.fn||0)+1;
   if(!GD.fast&&GD.fn>45&&GD.ft>26){GD.fast=true;GD.dpr=0}
@@ -11817,13 +11850,42 @@ var bIdle=0;
   var k=0,dir=1,kids=tk.children;
   bIdle=setInterval(function(){kids[k].classList.remove("s");k+=dir;if(k>=N-1)dir=-1;if(k<=0)dir=1;kids[k].classList.add("s")},45);
 })();
+var BT={p:null,L:1,cps:[],ok:0};
+function bTrkInit(){
+  try{
+    var T=SEPT,n=T.length/2,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,j;
+    for(j=0;j<n;j++){x0=Math.min(x0,T[j*2]);x1=Math.max(x1,T[j*2]);z0=Math.min(z0,T[j*2+1]);z1=Math.max(z1,T[j*2+1])}
+    var sc=164/Math.max(x1-x0,z1-z0),ox=95-(x0+x1)/2*sc,oy=95-(z0+z1)/2*sc,d="",px,py;
+    var Q=[];for(j=0;j<n;j+=2)Q.push([T[j*2]*sc+ox,T[j*2+1]*sc+oy]);
+    var m=Q.length,mx=function(a,b){return((a[0]+b[0])/2).toFixed(1)+" "+((a[1]+b[1])/2).toFixed(1)};
+    d="M"+mx(Q[m-1],Q[0]);
+    for(j=0;j<m;j++){var c=Q[j],nx=Q[(j+1)%m];d+="Q"+c[0].toFixed(1)+" "+c[1].toFixed(1)+" "+mx(c,nx)}
+    d+="Z";
+    ["bTb","bTg","bTp"].forEach(function(id){$(id).setAttribute("d",d)});
+    var tb=$("bTb"),L=tb.getTotalLength(),a=tb.getPointAtLength(0),b=tb.getPointAtLength(3),dx=b.x-a.x,dy=b.y-a.y,dl=Math.hypot(dx,dy)||1;
+    BT.p=tb;BT.L=L;BT.g=$("bCg");BT.d=$("bCd");BT.tp=$("bTp");BT.tg=$("bTg");
+    $("bSf").setAttribute("d","M"+(a.x-dy/dl*6).toFixed(1)+" "+(a.y+dx/dl*6).toFixed(1)+"L"+(a.x+dy/dl*6).toFixed(1)+" "+(a.y-dx/dl*6).toFixed(1));
+    var gg=$("bCps"),k,h="";
+    for(k=0;k<7;k++){var q=tb.getPointAtLength(L*Math.min(.999,(k+1)/7));h+='<circle class="cp" cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="2.1"/>'}
+    gg.innerHTML=h;BT.cps=gg.children;
+    BT.g.setAttribute("cx",a.x);BT.g.setAttribute("cy",a.y);BT.d.setAttribute("cx",a.x);BT.d.setAttribute("cy",a.y)
+  }catch(e){BT.p=null}
+}
+function bTrkSet(sh){
+  if(!BT.p)return;
+  var o=100-sh;BT.tp.style.strokeDashoffset=o;BT.tg.style.strokeDashoffset=o;
+  var q=BT.p.getPointAtLength(BT.L*Math.min(.9995,sh/100));
+  BT.g.setAttribute("cx",q.x.toFixed(1));BT.g.setAttribute("cy",q.y.toFixed(1));BT.d.setAttribute("cx",q.x.toFixed(1));BT.d.setAttribute("cy",q.y.toFixed(1))
+}
+function bCp(i,c){var e=BT.cps[i];if(!e)return;e.classList.remove("wk");e.classList.add(c)}
+bTrkInit();
 $("goBtn").addEventListener("click",function(){
   if(booted)return;booted=true;
   ctx();unlockSpeech();
   var B=bootEl,pct=$("bPct"),arc=$("bRArc"),list=$("bList"),stl=$("bSt"),ticks=$("bTicks").children,NT=ticks.length,lit=0;
   clearInterval(bIdle);for(var ti0=0;ti0<NT;ti0++)ticks[ti0].classList.remove("s");
   B.classList.add("run");$("goBtn").style.visibility="hidden";
-  try{$("bHdT").textContent="FORMATION LAP"}catch(e){}
+  try{$("bHdT").textContent="OUT LAP"}catch(e){}
   var mks=B.querySelectorAll(".rul i");
   var cc=$("bCh"),chK=cc.querySelector(".cc-k"),chN=cc.querySelector(".cc-n"),chS=cc.querySelector(".cc-s"),chCur=-1;
   function chIn(k,n,sub){chK.textContent=k;chN.textContent=n;chS.textContent=sub;cc.classList.remove("ok2","bad");var w=cc.firstChild;w.classList.remove("sw");void w.offsetWidth;w.classList.add("sw")}
@@ -11854,12 +11916,12 @@ $("goBtn").addEventListener("click",function(){
   rows.forEach(function(r,i){
     var d=list.children[i]||document.createElement("div");d.className="bl";d.innerHTML="<b>"+ROM[i]+"</b><i></i><span></span><em></em>";d.children[2].textContent=r.l;if(!d.parentNode)list.appendChild(d);
     setTimeout(function(){
-      d.classList.add("on");stl.textContent=STEPS[Math.min(i,STEPS.length-1)];chCur=i;chIn("0"+(i+1),r.l,"");try{RC.querySelectorAll(".nd")[i].classList.add("wk")}catch(er){}
+      d.classList.add("on");stl.textContent=STEPS[Math.min(i,STEPS.length-1)];chCur=i;chIn("0"+(i+1),r.l,"");try{RC.querySelectorAll(".nd")[i].classList.add("wk");bCp(i,"wk")}catch(er){}
       var t0=performance.now();
       r.p().catch(function(){return undefined}).then(function(res){
         var wait=Math.max(0,280-(performance.now()-t0));
         setTimeout(function(){
-          var txt=r.v(res);d.children[3].textContent=txt;var bd=r.bad&&r.bad(res);d.classList.add(bd?"off":"ok");if(chCur===i){chS.textContent=txt;cc.classList.add(bd?"bad":"ok2")}var nd=RC.querySelectorAll(".nd")[i];if(nd){nd.classList.remove("wk");var dt=nd.querySelector(".dt"),sp=nd.querySelector(".stp");if(dt)dt.textContent=txt;if(sp)sp.textContent=bd?"HELD":"APPROVED";nd.classList.add(bd?"off":"ok");try{sndN(1560,0,.07,.045,"sine",1040,.003)}catch(er){}}done++;
+          var txt=r.v(res);d.children[3].textContent=txt;var bd=r.bad&&r.bad(res);d.classList.add(bd?"off":"ok");if(chCur===i){chS.textContent=txt;cc.classList.add(bd?"bad":"ok2")}var nd=RC.querySelectorAll(".nd")[i];if(nd){nd.classList.remove("wk");var dt=nd.querySelector(".dt"),sp=nd.querySelector(".stp");if(dt)dt.textContent=txt;if(sp)sp.textContent=bd?"HELD":"APPROVED";nd.classList.add(bd?"off":"ok");bCp(i,bd?"off":"ok");try{sndN(1560,0,.07,.045,"sine",1040,.003)}catch(er){}}done++;
         },wait);
       });
     },i*440);
@@ -11890,7 +11952,7 @@ $("goBtn").addEventListener("click",function(){
     var target=done/rows.length*100;lf+=(Math.min(6,done)-lf)*.09;if(lift)lift.style.transform="translateY("+(-lf*34).toFixed(2)+"px)";
     shown+=(target-shown)*.16;if(target-shown<.35)shown=target;
     if(shown!==lsh){lsh=shown;if(ag)ag.style.strokeDashoffset=100-shown;
-    pct.textContent=Math.round(shown);arc.style.strokeDashoffset=100-shown;var a3=$("bCArc");if(a3)a3.style.strokeDashoffset=100-shown;var a2=$("bRArc2");if(a2)a2.style.strokeDashoffset=100-shown;mks[0].style.top=shown+"%";mks[1].style.top=shown+"%";var nl=Math.min(NT,Math.floor(shown/100*NT+.001));while(lit<nl){ticks[lit].classList.add("l");lit++}}
+    pct.textContent=Math.round(shown);arc.style.strokeDashoffset=100-shown;var a3=$("bCArc");if(a3)a3.style.strokeDashoffset=100-shown;var a2=$("bRArc2");if(a2)a2.style.strokeDashoffset=100-shown;bTrkSet(shown);mks[0].style.top=shown+"%";mks[1].style.top=shown+"%";var nl=Math.min(NT,Math.floor(shown/100*NT+.001));while(lit<nl){ticks[lit].classList.add("l");lit++}}
     if(!fin&&done===rows.length&&shown>=99.9){fin=true;finish();return}
     requestAnimationFrame(loop);
   })();
