@@ -1729,7 +1729,7 @@ function speak(text){
 function speakReady(all,from){
   var rest=all.slice(from),re=/(?:[.!?…。！？]+["')\]]*\s)|\n|[。！？]/g,m,last=0;
   while((m=re.exec(rest)))last=re.lastIndex;
-  if(!last&&sp.first&&rest.length>=26){var m2=/[,;:\u2014\uff0c\uff1b]\s/g,x2,cut=0;while((x2=m2.exec(rest))){if(x2.index>=12){cut=m2.lastIndex;break}}if(cut)last=cut}
+  if(!last&&sp.first&&rest.length>=20){var m2=/[,;:\u2014\uff0c\uff1b]\s/g,x2,cut=0;while((x2=m2.exec(rest))){if(x2.index>=9){cut=m2.lastIndex;break}}if(cut)last=cut}
   if(!last&&rest.length>240){last=rest.lastIndexOf(" ");if(last<1)last=0}
   if(last>0){sp.first=false;queueSpeech(rest.slice(0,last));return from+last}
   return from;
@@ -2010,7 +2010,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.37";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.38";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -4124,8 +4124,12 @@ var HUM2_NOTE="\n\nWIT: The mood is light and he likes banter. Add a quick, clev
 var ART_NOTE="\n\nARTICULATE: Choose the exact word. Lead with the point. Prefer the concrete over the abstract, and use one vivid image or analogy only when it makes the idea click. Vary the rhythm of your sentences. Cut hedges and filler such as basically, kind of or I think maybe. When explaining, go answer, then why, then so what. In Malay or Mandarin use a natural spoken register, not a textbook one.";
 var CHECK_NOTE="\n\nPRECISION CHECK: This question turns on specifics. Silently check every number, unit, date and name before you speak. Answer the exact question in the first sentence. If two readings are plausible, take the likelier one and say which in a few words. If you are less than about 90 percent sure, say so and say how he can confirm it.";
 var CRAFT_NOTE="\n\nLYRIC CRAFT: He is a rapper. For bars, hooks and verses use concrete imagery over cliches, internal and multisyllabic rhymes, a clear rhythm, and put the punchline or the turn on the last line. Give the line first, then one short note on the choice if useful. Keep his voice, not yours.";
+var IDEA_RE=/\b(?:ideas?|brainstorm|thoughts?|think(?:ing)? (?:of|about)|what (?:if|should|do you think)|do you think|should (?:i|we)|concepts?|name (?:for|my|this)|suggest(?:ions?)?|creative|inspire|inspiration|angles?|improve|upgrade|any(?:thing)? (?:new|else)|what(?:'s| is) next|cadangan|fikir|pendapat|macam mana nak)\b|想法|点子|主意/i;
+var SPARK_STRONG="\n\nSPARK (creative partner): He wants ideas or your thinking. Do not hand him a neutral list. Give your own honest take first in one sentence, then two or three distinct ideas, each a short vivid sentence, specific to his world (rap and writing, acting, Andromeda, F12, Kuala Lumpur, the things he and you build). Make one of them unexpected, joining two things that do not usually go together. Finish by saying which one you would pick and why, in a few words. Spoken style, no lists or markdown. If something he proposes is weak, say so kindly and offer the stronger version.";
+var SPARK_LIGHT="\n\nSPARK: If something he said genuinely sparks a thought, add one short original idea or honest take after your answer, starting with Idea, Thought or What if. Be specific to him, never generic advice. If nothing real comes, skip it.";
+BRN.spk=ld("jv_spark","1")!=="0";BRN.lastSp=-99;
 function brTxt(m){return String((m&&m.length&&m[m.length-1]&&m[m.length-1].content)||"")}
-function brLean(t){t=String(t||"").trim();return cfg.mode!=="code"&&t.split(/\s+/).length<=7&&!SPEC_RE.test(t)&&!/\b(?:what|who|when|where|which|why|how|explain|tell me|siapa|bila|mana|kenapa|apa)\b/i.test(t)}
+function brLean(t){t=String(t||"").trim();return cfg.mode!=="code"&&t.split(/\s+/).length<=10&&!SPEC_RE.test(t)&&!/\b(?:what|who|when|where|which|why|how|explain|tell me|siapa|bila|mana|kenapa|apa)\b/i.test(t)}
 function brainNotes(t,deep,lean){
   t=String(t||"");
   if(CRISIS_RE.test(t)){BRN.cool=hist.length+8;return CRISIS_NOTE}
@@ -4139,6 +4143,10 @@ function brainNotes(t,deep,lean){
   if(!lean&&!emo&&cfg.mode!=="code"){s+=ART_NOTE;if(!deep&&SPEC_RE.test(t))s+=CHECK_NOTE;if(CRAFT_RE.test(t))s+=CRAFT_NOTE}
   if(lean&&!emo&&cfg.mode!=="code"&&CRAFT_RE.test(t))s+=CRAFT_NOTE;
   if(!emo&&cfg.mode!=="code"&&CRAFT_RE.test(t)&&STY.on&&STY.t)s+="\n\nHIS STYLE (learned from his own saved bars; write in this voice and imitate these habits, but never copy his lines): "+STY.t;
+  if(BRN.spk&&!emo&&cfg.mode!=="code"){
+    if(IDEA_RE.test(t)){BRN.lastSp=hist.length;s+=SPARK_STRONG}
+    else if(!lean&&!SPEC_RE.test(t)&&t.split(/\s+/).length>=4&&hist.length-BRN.lastSp>=3&&Math.random()<.4){BRN.lastSp=hist.length;s+=SPARK_LIGHT}
+  }
   try{s+=rojakNote(t)}catch(e){}
   return s;
 }
@@ -4163,6 +4171,8 @@ function brainIntent(raw,n){
   if(/^(?:what(?: is|s) my style|my style|read my style|show my style|my writing style)$/.test(n))return STY.t?LT("Here is what I have learned, Sir. "+STY.t,"Ini yang saya pelajari, Tuan. "+STY.t):LT("I have not learned your style yet, Sir. Save at least 5 bars, then say \"learn my style\".","Saya belum belajar gaya Tuan. Simpan sekurang-kurangnya 5 bar, kemudian sebut \"learn my style\".");
   if(/^(?:forget|reset|clear|delete) my style$/.test(n)){STY.t="";STY.n=0;sv("jv_sty","");sv("jv_styn","0");return LT("Style profile cleared, Sir. Your saved bars are untouched.","Profil gaya dipadam, Tuan. Bar yang disimpan tidak diusik.")}
   if(/^(?:style learning (on|off)|turn (on|off) style learning)$/.test(n)){var so=/ on$|^turn on /.test(n);STY.on=so;sv("jv_styon",so?"1":"0");return so?LT("Style learning on, Sir. I will write bars in your voice.","Pembelajaran gaya dihidupkan, Tuan."):LT("Style learning off, Sir. The profile is kept but not used.","Pembelajaran gaya dimatikan, Tuan. Profil disimpan tetapi tidak digunakan.")}
+  var spm=n.match(/^(?:(?:spark|ideas?|creative)(?: mode)? (on|off)|(?:turn )?(on|off) (?:spark|ideas?|creative)(?: mode)?|(stop) (?:giving )?ideas)$/);
+  if(spm){var sv2=(spm[1]||spm[2]||spm[3]);BRN.spk=sv2==="on";sv("jv_spark",BRN.spk?"1":"0");return BRN.spk?LT("Spark on, Sir. I will bring ideas and honest takes.","Spark dihidupkan, Tuan. Saya akan bawa idea dan pandangan jujur."):LT("Spark off, Sir. I will only answer what you ask.","Spark dimatikan, Tuan. Saya jawab apa yang ditanya sahaja.")}
   var rjm=n.match(/^(?:rojak mode (on|off|auto)|(?:turn )?(on|off) rojak(?: mode)?|(?:turn )?rojak (on|off)|rojak auto)$/);
   if(rjm){var rv=rjm[1]||rjm[2]||rjm[3]||"auto";BRN.rj=rv==="on"?2:rv==="off"?0:1;sv("jv_rojak",String(BRN.rj));
     return BRN.rj===2?LT("Rojak mode on, Sir. I will talk the way you do, lah.","Mod rojak hidup, Tuan. Saya cakap macam Tuan, lah."):BRN.rj===0?LT("Rojak mode off, Sir. Proper English or Malay only.","Mod rojak mati, Tuan. Bahasa biasa sahaja."):LT("Rojak mode on auto, Sir. When you mix, I mix.","Mod rojak automatik, Tuan. Bila Tuan campur, saya campur.")}
@@ -4271,8 +4281,8 @@ function streamBrainOnce(msgs,sys,onDelta,mOver){
     url=base+"/chat/completions";
     headers["authorization"]="Bearer "+cfg.key;
     body={model:mOver||((cfg.prov==="groq"&&msgs.some(function(m){return m.img}))?cfg.vis:mdl()),max_tokens:maxT(),messages:[{role:"system",content:sys}].concat(vm(msgs,"oai")),stream:true};
-    if(cfg.prov==="groq"&&/gpt-oss/i.test(body.model)){var lm=String((msgs[msgs.length-1]||{}).content||"");body.reasoning_effort=deepNow?"high":((lm.split(/\s+/).length<=5&&!/\d/.test(lm))?"low":"medium")}
-    body.temperature=deepNow?0.2:0.25;
+    if(cfg.prov==="groq"&&/gpt-oss/i.test(body.model)){var lm=String((msgs[msgs.length-1]||{}).content||"");body.reasoning_effort=deepNow?"high":(((SPEC_RE.test(lm)&&lm.split(/\s+/).length>5)||cfg.mode==="code")?"medium":"low")}
+    body.temperature=deepNow?0.2:((BRN.spk&&cfg.mode!=="code"&&IDEA_RE.test(String((msgs[msgs.length-1]||{}).content||"")))?0.7:0.3);
     pickT=function(o){
       if(o.error)throw new Error(typeof o.error==="string"?o.error:(o.error.message||"Stream error"));
       var c=o.choices&&o.choices[0];
