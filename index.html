@@ -1049,9 +1049,13 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 #bTrk .cp{stroke-width:.9}
 #bTrk .cg{r:6}
 #bTrk .cd{r:1.9}
+/* v10.39 offline badge */
+#offB{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:60;font:500 8px Michroma,ui-monospace,monospace;letter-spacing:.14em;color:#f5c542;border:1px solid #f5c542;border-radius:999px;padding:4px 10px;background:rgba(2,10,12,.72);display:none;pointer-events:none}
+#offB.on{display:block}
 </style>
 </head>
 <body>
+<div id="offB">OFFLINE</div>
 <div class="sbar"></div>
 <header>
   <div class="brand">JARVIS<small>J.NAZREEN &middot; <span id="ver"></span></small></div>
@@ -1292,6 +1296,8 @@ body.mnm .qrow{margin-left:0;justify-content:center}
   <button type="button" class="mini" id="bkExport">DOWNLOAD BACKUP FILE</button>
   <button type="button" class="mini" id="bkShare">SHARE BACKUP (AIRDROP / FILES)</button>
   <button type="button" class="mini" id="bkCopy">COPY BACKUP TEXT</button>
+  <button type="button" class="mini" id="bkSnap">RESTORE LATEST AUTO SNAPSHOT</button>
+  <div class="hint" id="bkSnapInfo">Auto snapshots: checking...</div>
   <label>Restore: paste backup text here</label>
   <textarea id="bkText" class="sm"></textarea>
   <button type="button" class="mini" id="bkRestore">RESTORE FROM TEXT</button>
@@ -2010,7 +2016,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.38";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.39";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -4171,6 +4177,9 @@ function brainIntent(raw,n){
   if(/^(?:what(?: is|s) my style|my style|read my style|show my style|my writing style)$/.test(n))return STY.t?LT("Here is what I have learned, Sir. "+STY.t,"Ini yang saya pelajari, Tuan. "+STY.t):LT("I have not learned your style yet, Sir. Save at least 5 bars, then say \"learn my style\".","Saya belum belajar gaya Tuan. Simpan sekurang-kurangnya 5 bar, kemudian sebut \"learn my style\".");
   if(/^(?:forget|reset|clear|delete) my style$/.test(n)){STY.t="";STY.n=0;sv("jv_sty","");sv("jv_styn","0");return LT("Style profile cleared, Sir. Your saved bars are untouched.","Profil gaya dipadam, Tuan. Bar yang disimpan tidak diusik.")}
   if(/^(?:style learning (on|off)|turn (on|off) style learning)$/.test(n)){var so=/ on$|^turn on /.test(n);STY.on=so;sv("jv_styon",so?"1":"0");return so?LT("Style learning on, Sir. I will write bars in your voice.","Pembelajaran gaya dihidupkan, Tuan."):LT("Style learning off, Sir. The profile is kept but not used.","Pembelajaran gaya dimatikan, Tuan. Profil disimpan tetapi tidak digunakan.")}
+  if(/^(?:(?:auto )?(?:backup|snapshot)s? status|when (?:was|is) (?:my|the) (?:last |latest )?(?:backup|snapshot)|how is my backup)$/.test(n))
+    return SNAP.n?LT("I hold "+SNAP.n+" automatic snapshot"+(SNAP.n===1?"":"s")+" of your memory, Sir. The latest is from "+snapAgo(SNAP.last)+". "+(ld("jv_bk_last","0")!=="0"?"Your last backup file was "+snapAgo(parseInt(ld("jv_bk_last","0"),10))+".":"You have not saved a backup file yet, so tap SHARE BACKUP in settings when you can."),"Saya simpan "+SNAP.n+" snapshot automatik, Tuan. Yang terbaru "+snapAgo(SNAP.last)+"."):LT("No automatic snapshot yet, Sir. The first one is saved shortly after I open.","Belum ada snapshot automatik, Tuan. Yang pertama disimpan sebentar lagi.");
+  if(/^(?:back ?up|snapshot|save a snapshot) (?:now|my memory)$|^snapshot now$/.test(n)){snapPut(true);return LT("Snapshot saved, Sir.","Snapshot disimpan, Tuan.")}
   var spm=n.match(/^(?:(?:spark|ideas?|creative)(?: mode)? (on|off)|(?:turn )?(on|off) (?:spark|ideas?|creative)(?: mode)?|(stop) (?:giving )?ideas)$/);
   if(spm){var sv2=(spm[1]||spm[2]||spm[3]);BRN.spk=sv2==="on";sv("jv_spark",BRN.spk?"1":"0");return BRN.spk?LT("Spark on, Sir. I will bring ideas and honest takes.","Spark dihidupkan, Tuan. Saya akan bawa idea dan pandangan jujur."):LT("Spark off, Sir. I will only answer what you ask.","Spark dimatikan, Tuan. Saya jawab apa yang ditanya sahaja.")}
   var rjm=n.match(/^(?:rojak mode (on|off|auto)|(?:turn )?(on|off) rojak(?: mode)?|(?:turn )?rojak (on|off)|rojak auto)$/);
@@ -4613,6 +4622,86 @@ $("bkPick").addEventListener("change",function(){
   var f=this.files&&this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){restoreFrom(fr.result)};fr.readAsText(f);
 });
 
+/* ---------- v10.39: auto snapshots (IndexedDB) + offline mode ---------- */
+var SNAP={n:0,last:0,kb:0,armed:false};
+function snapOpen(cb){try{var r=indexedDB.open("jv_snap",1);r.onupgradeneeded=function(){r.result.createObjectStore("s",{keyPath:"ts"})};r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
+function snapAgo(ts){var m=Math.max(1,Math.round((Date.now()-ts)/60000));return m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"}
+function snapInfo(){
+  snapOpen(function(db){
+    var el=$("bkSnapInfo");
+    if(!db){if(el)el.textContent="Auto snapshots are not available in this browser.";return}
+    var r=db.transaction("s").objectStore("s").getAll();
+    r.onsuccess=function(){var a=r.result||[];SNAP.n=a.length;a.sort(function(x,y){return y.ts-x.ts});SNAP.last=a.length?a[0].ts:0;SNAP.kb=a.length?Math.round(a[0].txt.length/1024):0;
+      if(el)el.textContent=a.length?("Auto snapshots: "+a.length+" kept (latest "+snapAgo(a[0].ts)+", "+SNAP.kb+" KB). Jarvis saves one by itself every 30 minutes while open and when you leave. If this phone ever loses Jarvis's memory, it restores the latest one automatically."):"Auto snapshots: none yet. The first one is saved shortly after Jarvis opens."};
+    r.onerror=function(){}
+  })
+}
+function snapPut(force){
+  try{
+    var data=bkData(),keys=Object.keys(data);if(keys.length<4)return;
+    var txt=JSON.stringify({jarvis:"backup",v:1,at:new Date().toISOString(),data:data});
+    snapOpen(function(db){
+      if(!db)return;
+      var tx=db.transaction("s","readwrite"),st=tx.objectStore("s"),ga=st.getAll();
+      ga.onsuccess=function(){
+        var a=(ga.result||[]).sort(function(x,y){return x.ts-y.ts}),lt=a.length?a[a.length-1]:null;
+        if(lt&&!force){try{if(JSON.stringify(JSON.parse(lt.txt).data)===JSON.stringify(data)){return}}catch(e){}}
+        st.put({ts:Date.now(),txt:txt});
+        while(a.length>=5){st.delete(a.shift().ts)}
+      };
+      tx.oncomplete=function(){snapInfo()}
+    })
+  }catch(e){}
+}
+function snapRestore(auto,done){
+  snapOpen(function(db){
+    if(!db){done&&done(0);return}
+    var r=db.transaction("s").objectStore("s").getAll();
+    r.onsuccess=function(){
+      var a=(r.result||[]).sort(function(x,y){return y.ts-x.ts});if(!a.length){done&&done(0);return}
+      try{
+        var j=JSON.parse(a[0].txt),n=0,k;
+        if(auto&&Object.keys(j.data||{}).length<8){done&&done(0);return}
+        for(k in j.data){if(k.indexOf("jv_")===0&&typeof j.data[k]==="string"){localStorage.setItem(k,j.data[k]);n++}}
+        sv("jv_restored",(auto?"auto snapshot: ":"snapshot: ")+bkSummary(j.data));
+        done&&done(n)
+      }catch(e){done&&done(0)}
+    };
+    r.onerror=function(){done&&done(0)}
+  })
+}
+(function(){
+  var armed=0;
+  $("bkSnap").addEventListener("click",function(){
+    var b=this,m=$("bkMsg");
+    if(!armed){armed=1;b.textContent="TAP AGAIN TO CONFIRM RESTORE";setTimeout(function(){armed=0;b.textContent="RESTORE LATEST AUTO SNAPSHOT"},4000);return}
+    armed=0;b.textContent="RESTORE LATEST AUTO SNAPSHOT";
+    snapRestore(false,function(n){if(n){m.textContent="Restored "+n+" items from the latest snapshot. Reloading...";setTimeout(function(){location.reload()},700)}else m.textContent="No snapshot to restore yet."})
+  });
+  /* memory wiped but a snapshot exists: restore it once, automatically */
+  try{
+    var have=0,UK=["jv_mem","jv_notes","jv_tasks","jv_key","jv_bars","jv_places","jv_hist","jv_sum","jv_agenda"],i,v;
+    for(i=0;i<UK.length;i++){v=localStorage.getItem(UK[i]);if(v&&v.length>2&&v!=="[]"&&v!=="{}")have++}
+    var tried=false;try{tried=sessionStorage.getItem("jv_ar")==="1"}catch(e){}
+    if(have===0&&!tried){
+      try{sessionStorage.setItem("jv_ar","1")}catch(e){}
+      snapRestore(true,function(n){if(n)setTimeout(function(){location.reload()},300)})
+    }
+  }catch(e){}
+  setTimeout(function(){snapInfo();snapPut(false);SNAP.armed=true},20000);
+  setInterval(function(){if(document.visibilityState==="visible")snapPut(false)},30*60000);
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&SNAP.armed&&Date.now()-SNAP.last>10*60000){SNAP.last=Date.now();snapPut(false)}});
+})();
+/* offline mode */
+var OFFL={pend:""};
+function offSet(){
+  var off=navigator.onLine===false,b=$("offB");if(b)b.classList.toggle("on",off);
+  return off
+}
+window.addEventListener("offline",function(){offSet();add("s","// offline: reminders, timers, calculator, notes, prayer times and date still work")});
+window.addEventListener("online",function(){offSet();add("s","// back online"+(OFFL.pend?". You asked something while offline; say it again and I will answer.":""));OFFL.pend=""});
+offSet();
+if("serviceWorker" in navigator)window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}});
 /* ---------- SYNC: phone and tablet share memory (and optionally settings), encrypted ---------- */
 var SY={url:"",code:"",key:null,keyFor:"",busy:false,p:null,t:0,last:0,pullArm:0};
 function syClean(c){return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
@@ -11390,6 +11479,11 @@ function send(text){
   runStream(msgs);
 }
 function runStream(msgs){
+  if(navigator.onLine===false&&cfg.prov!=="custom"){
+    busy=false;OFFL.pend=brTxt(msgs).slice(0,200);
+    reply(LLs("I am offline right now, Sir, so my brain cannot answer that. Reminders, timers, the calculator, notes, prayer times and the date all still work, and I will be back in full as soon as we have signal.","Saya di luar talian sekarang, Tuan, jadi otak saya tak boleh jawab. Peringatan, pemasa, kalkulator, nota, waktu solat dan tarikh masih berfungsi, dan saya kembali sepenuhnya bila ada isyarat."));
+    return
+  }
   setState("think",deepNow?"thinking it through...":"thinking...");
   var bub=null,spoken=0,acc="";
   var hold=false;
