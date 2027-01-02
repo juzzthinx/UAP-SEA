@@ -1084,6 +1084,24 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 @keyframes brot{to{transform:rotate(360deg)}}
 @keyframes bcor{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
 @keyframes blof2{0%{opacity:1;transform:scale(1)}35%{opacity:1;transform:scale(1.5)}100%{opacity:.8;transform:scale(1)}}
+/* v10.42 Gundam-style reactor, 06 ANDROMEDA line, centred number */
+#bTrk .tb{stroke:rgba(0,210,190,.26);stroke-width:1.3;stroke-linejoin:miter}
+#bTrk .tp{stroke-linejoin:miter;stroke-linecap:butt;stroke-width:2.4}
+#bTrk .gp{fill:rgba(0,210,190,.08);stroke:rgba(0,210,190,.5);stroke-width:.8}
+#bTrk .gv{fill:none;stroke:#e8fffc;stroke-width:1.1;stroke-linejoin:miter;opacity:.85}
+#bTrk .gl{fill:none;stroke:rgba(150,235,225,.5);stroke-width:1}
+#bTrk .gf{fill:none;stroke:rgba(150,235,225,.28);stroke-width:.8;stroke-dasharray="2 3"}
+#bTrk .gi{fill:none;stroke:rgba(150,235,225,.45);stroke-width:.9;stroke-dasharray:6 4;transform-box:fill-box;transform-origin:center;animation:brot 30s linear infinite}
+#bTrk .gb{fill:#cfe9e5}
+#bTrk .cp{r:2.1;rx:0}
+#boot #bootSub{font:200 9px/1 Montserrat,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.5em;color:#cfe3e0}
+#boot #bootSub b{font-weight:300;color:var(--c);margin-right:.9em}
+#boot #bNum{left:0;right:0;top:0;width:auto;margin:0;height:72px;align-items:center;justify-content:center}
+#boot #bNum>div{position:relative;display:block;line-height:1}
+#boot #bNum i{position:absolute;left:100%;bottom:3px;margin:0 0 0 3px}
+#boot #bPct{display:block;font-size:33px;text-align:center}
+#bTrk{width:222px;height:222px;margin:-111px 0 0 -111px}
+#bCh{transform:translateY(42px)}
 </style>
 </head>
 <body>
@@ -1361,14 +1379,14 @@ body.mnm .qrow{margin-left:0;justify-content:center}
   <div id="bDoorT"></div><div id="bDoorB"></div>
   <div class="scan"></div><div id="bootFrame"></div>
   <div class="bhd"><span><b>&#9632;</b><em id="bHdT">SYSTEM START</em></span><span id="bVer"></span></div>
-  <div class="bsb"><span id="bootSub">MOTORSPORT</span><span id="bClk">--:--:--</span></div>
+  <div class="bsb"><span id="bootSub"><b>06</b>ANDROMEDA</span><span id="bClk">--:--:--</span></div>
 <div id="bLogo"><svg viewBox="0 0 52 46" width="47" height="42" aria-hidden="true"><path class="lr" d="M41.70 20.53A20 20 0 1 1 36.86 10.62" pathLength="100"/><path class="ls" d="M22 13.6L23.3 22.7L32.4 24L23.3 25.3L22 34.4L20.7 25.3L11.6 24L20.7 22.7Z"/><circle class="ld" cx="38.7" cy="12.4" r="1.2"/><circle class="ld" cx="41.5" cy="10.4" r="1" style="animation-delay:1.1s"/><circle class="ld" cx="44.3" cy="8.5" r=".8" style="animation-delay:1.25s"/><circle class="ld" cx="47.1" cy="6.5" r=".6" style="animation-delay:1.4s"/></svg><div class="l1">ANDROMEDA</div><div class="l2"><i></i><span>L A B S</span><i></i></div></div>
   <div id="bMain">
     <div id="bOrn"><i></i><span>ANDROMEDA PRESENTS</span><i></i></div>
     <div class="t">JARVIS<small>ANDROMEDA</small></div>
     <div id="bCore">
       <div id="bShock"></div>
-      <svg id="bTrk" viewBox="0 0 190 190"><defs><radialGradient id="bTrkG"><stop offset="0" stop-color="#7ff5e8" stop-opacity=".9"/><stop offset="1" stop-color="#00d2be" stop-opacity="0"/></radialGradient><radialGradient id="bCoreG"><stop offset="0" stop-color="#00d2be" stop-opacity=".34"/><stop offset=".6" stop-color="#00d2be" stop-opacity=".08"/><stop offset="1" stop-color="#00d2be" stop-opacity="0"/></radialGradient></defs><circle class="rk" cx="95" cy="95" r="82" stroke-dasharray=".8 7.58"/><circle class="ri" cx="95" cy="95" r="50" stroke-dasharray="26 6.5"/><circle class="ri2" cx="95" cy="95" r="40" stroke-dasharray="1 5"/><circle class="core" cx="95" cy="95" r="46"/><path class="tb" id="bTb"/><path class="tg" id="bTg" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><path class="tp" id="bTp" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><path class="sf" id="bSf"/><g id="bCps"></g><circle class="cg" id="bCg" r="11" cx="95" cy="95"/><circle class="cd" id="bCd" r="2.4" cx="95" cy="95"/></svg>
+      <svg id="bTrk" viewBox="0 0 190 190"><defs><radialGradient id="bTrkG"><stop offset="0" stop-color="#7ff5e8" stop-opacity=".9"/><stop offset="1" stop-color="#00d2be" stop-opacity="0"/></radialGradient><radialGradient id="bCoreG"><stop offset="0" stop-color="#00d2be" stop-opacity=".34"/><stop offset=".6" stop-color="#00d2be" stop-opacity=".08"/><stop offset="1" stop-color="#00d2be" stop-opacity="0"/></radialGradient></defs><g id="bGd"></g><circle class="core" cx="95" cy="95" r="44"/><path class="tb" id="bTb"/><path class="tg" id="bTg" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><path class="tp" id="bTp" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><path class="sf" id="bSf"/><g id="bCps"></g><circle class="cg" id="bCg" r="11" cx="95" cy="95"/><circle class="cd" id="bCd" r="2.4" cx="95" cy="95"/></svg>
       <svg id="bCirc" viewBox="0 0 156 156"><circle class="ct" cx="78" cy="78" r="68"/><g class="cr"><circle cx="78" cy="78" r="73" class="cd"/><circle class="od" cx="78" cy="5" r="1.7"/></g><circle id="bCArcG" cx="78" cy="78" r="68" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 78 78)"/><circle id="bCArc" cx="78" cy="78" r="68" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 78 78)"/><path class="ck" d="M78 1v6M155 78h-6M78 155v-6M1 78h6"/></svg>
       <div id="bReactor">
         <svg class="rb" viewBox="0 0 4 4"><circle cx="2" cy="2" r="1.5" fill="none" stroke="#00d2be" stroke-width=".3" stroke-dasharray=".6 .6"/></svg><svg class="ri" viewBox="0 0 4 4"><circle cx="2" cy="2" r="1.5" fill="none" stroke="#00d2be" stroke-width=".3" stroke-dasharray=".6 .6"/></svg>
@@ -2049,7 +2067,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.41";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.42";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -11988,6 +12006,29 @@ var bIdle=0;
   bIdle=setInterval(function(){kids[k].classList.remove("s");k+=dir;if(k>=N-1)dir=-1;if(k<=0)dir=1;kids[k].classList.add("s")},45);
 })();
 var BT={p:null,L:1,cps:[],ok:0};
+function bHexD(R,c){
+  var P=[],i,a,v=[];
+  for(i=0;i<6;i++){a=(-60+i*60)*Math.PI/180;P.push([95+R*Math.cos(a),95+R*Math.sin(a)])}
+  var d="M95 "+(95-R*Math.sin(Math.PI/3)).toFixed(1);
+  for(i=0;i<6;i++){
+    var p=P[i],pr=P[(i+5)%6],nx=P[(i+1)%6],l1=Math.hypot(pr[0]-p[0],pr[1]-p[1]),l2=Math.hypot(nx[0]-p[0],nx[1]-p[1]);
+    d+="L"+(p[0]+(pr[0]-p[0])/l1*c).toFixed(1)+" "+(p[1]+(pr[1]-p[1])/l1*c).toFixed(1)+"L"+(p[0]+(nx[0]-p[0])/l2*c).toFixed(1)+" "+(p[1]+(nx[1]-p[1])/l2*c).toFixed(1)
+  }
+  return d+"Z"
+}
+function bGundam(){
+  var g=$("bGd"),h="",i,a0,a1,r0=37,r1=45,pt=function(r,deg){var a=deg*Math.PI/180;return(95+r*Math.cos(a)).toFixed(1)+" "+(95+r*Math.sin(a)).toFixed(1)};
+  /* six armour plates around the core */
+  for(i=0;i<6;i++){a0=i*60+7;a1=i*60+53;h+='<path class="gp" d="M'+pt(r0,a0)+"L"+pt(r1,a0+4)+"L"+pt(r1,a1-4)+"L"+pt(r0,a1)+'Z"/>'}
+  /* V-fin mark over the start line and side vents */
+  h+='<path class="gv" d="M86 19L95 29L104 19"/><path class="gv" d="M90 13L95 19L100 13"/>';
+  h+='<path class="gl" d="M9 88h11M9 95h15M9 102h11M181 88h-11M181 95h-15M181 102h-11"/>';
+  /* slow inner hex, bolts at the frame corners */
+  h+='<path class="gi" d="'+bHexD(30,4)+'"/>';
+  for(i=0;i<6;i++){var a=(-60+i*60)*Math.PI/180;h+='<circle class="gb" cx="'+(95+82*Math.cos(a)).toFixed(1)+'" cy="'+(95+82*Math.sin(a)).toFixed(1)+'" r="1.3"/>'}
+  h+='<path class="gf" d="'+bHexD(82,10)+'"/>';
+  g.innerHTML=h
+}
 function bTrkInit(){
   try{
     var T=SEPT,n=T.length/2,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,j;
@@ -11998,7 +12039,8 @@ function bTrkInit(){
     d="M"+mx(Q[m-1],Q[0]);
     for(j=0;j<m;j++){var c=Q[j],nx=Q[(j+1)%m];d+="Q"+c[0].toFixed(1)+" "+c[1].toFixed(1)+" "+mx(c,nx)}
     d+="Z";
-    d="M95 25A70 70 0 0 1 95 165A70 70 0 0 1 95 25Z";
+    d=bHexD(70,8);
+    bGundam();
     ["bTb","bTg","bTp"].forEach(function(id){$(id).setAttribute("d",d)});
     var tb=$("bTb"),L=tb.getTotalLength(),a=tb.getPointAtLength(0),b=tb.getPointAtLength(3),dx=b.x-a.x,dy=b.y-a.y,dl=Math.hypot(dx,dy)||1;
     BT.p=tb;BT.L=L;BT.g=$("bCg");BT.d=$("bCd");BT.tp=$("bTp");BT.tg=$("bTg");
