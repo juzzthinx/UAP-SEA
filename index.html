@@ -1102,6 +1102,18 @@ body.mnm .qrow{margin-left:0;justify-content:center}
 #boot #bPct{display:block;font-size:33px;text-align:center}
 #bTrk{width:222px;height:222px;margin:-111px 0 0 -111px}
 #bCh{transform:translateY(42px)}
+/* v10.43 circular Gundam industrial reactor */
+#bTrk .tb{stroke:rgba(0,210,190,.24);stroke-width:1.2}
+#bTrk .tp{stroke-linecap:round;stroke-width:2.2}
+#bTrk .apl{fill:rgba(0,210,190,.09);stroke:rgba(0,210,190,.55);stroke-width:.8;animation:bpl 3.6s ease-in-out infinite}
+#bTrk .gc{fill:none;stroke:rgba(232,255,252,.8);stroke-width:2;stroke-linecap:butt}
+#bTrk .gs{fill:rgba(0,210,190,.06);stroke:rgba(150,235,225,.5);stroke-width:.8;stroke-linejoin:miter}
+#bTrk .gz{fill:none;stroke:#f5c542;stroke-width:3;stroke-dasharray:2.2 2.2;opacity:.55}
+#bTrk .gi{fill:none;stroke:rgba(150,235,225,.5);stroke-width:1;transform-box:fill-box;transform-origin:center;animation:brot 28s linear infinite}
+#bTrk .gi2{fill:none;stroke:rgba(0,210,190,.6);stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:brot 36s linear infinite reverse}
+#bTrk .gf{fill:none;stroke:rgba(150,235,225,.3);stroke-width:4;stroke-dasharray:.8 7.58}
+#bTrk .gt{font:400 4.6px ui-monospace,Menlo,monospace;letter-spacing:.35em;fill:rgba(190,235,230,.5)}
+@keyframes bpl{0%,100%{fill-opacity:.5;stroke-opacity:.45}50%{fill-opacity:2.2;stroke-opacity:1}}
 </style>
 </head>
 <body>
@@ -2067,7 +2079,7 @@ document.addEventListener("visibilitychange",wxSync);
 $("wx").addEventListener("click",function(){$("wxS").textContent="LOADING...";getWeather(true).then(function(w){if(!w){wx=wx||null;paintWx();$("wxS").textContent="WEATHER UNAVAILABLE · TAP TO RETRY"}})});
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function R(t,links){return{t:t,links:links||null}}
-var VER="v10.42";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
+var VER="v10.43";var lastEndSir=false;var eyesLive=false,gestLive=false,holoLive=false,xrLive=false;
 function cleanId(x){return String(x||"").replace(/[\u2010-\u2015\u2212]/g,"-").replace(/\s+/g,"")}
 var NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function norm(t){
@@ -12017,16 +12029,25 @@ function bHexD(R,c){
   return d+"Z"
 }
 function bGundam(){
-  var g=$("bGd"),h="",i,a0,a1,r0=37,r1=45,pt=function(r,deg){var a=deg*Math.PI/180;return(95+r*Math.cos(a)).toFixed(1)+" "+(95+r*Math.sin(a)).toFixed(1)};
-  /* six armour plates around the core */
-  for(i=0;i<6;i++){a0=i*60+7;a1=i*60+53;h+='<path class="gp" d="M'+pt(r0,a0)+"L"+pt(r1,a0+4)+"L"+pt(r1,a1-4)+"L"+pt(r0,a1)+'Z"/>'}
-  /* V-fin mark over the start line and side vents */
-  h+='<path class="gv" d="M86 19L95 29L104 19"/><path class="gv" d="M90 13L95 19L100 13"/>';
-  h+='<path class="gl" d="M9 88h11M9 95h15M9 102h11M181 88h-11M181 95h-15M181 102h-11"/>';
-  /* slow inner hex, bolts at the frame corners */
-  h+='<path class="gi" d="'+bHexD(30,4)+'"/>';
-  for(i=0;i<6;i++){var a=(-60+i*60)*Math.PI/180;h+='<circle class="gb" cx="'+(95+82*Math.cos(a)).toFixed(1)+'" cy="'+(95+82*Math.sin(a)).toFixed(1)+'" r="1.3"/>'}
-  h+='<path class="gf" d="'+bHexD(82,10)+'"/>';
+  var g=$("bGd"),h="",i,P=function(r,deg){var a=deg*Math.PI/180;return(95+r*Math.cos(a)).toFixed(1)+" "+(95+r*Math.sin(a)).toFixed(1)};
+  function arcPts(r,a0,a1,n){var o=[],k;for(k=0;k<=n;k++)o.push(P(r,a0+(a1-a0)*k/n));return o}
+  /* eight armour plates: two arcs joined by chamfered sides */
+  for(i=0;i<8;i++){
+    var a0=i*45+5,a1=i*45+40,o=arcPts(50,a0+3,a1-3,4),n=arcPts(38,a0,a1,4).reverse();
+    h+='<path class="apl" style="animation-delay:'+(i*.45).toFixed(2)+'s" d="M'+o.join("L")+"L"+n.join("L")+'Z"/>'
+  }
+  /* armoured bezel corners at the diagonals */
+  for(i=0;i<4;i++){var c=45+i*90;h+='<path class="gc" d="M'+arcPts(87,c-15,c+15,6).join("L")+'"/>'}
+  /* V-fin over the start line */
+  h+='<path class="gv" d="M86 19L95 29L104 19"/><path class="gv" d="M90 12L95 18L100 12"/>';
+  /* shoulder blocks and vents */
+  h+='<path class="gs" d="M3 84L11 82L17 82L17 108L11 108L3 106Z"/><path class="gs" d="M187 84L179 82L173 82L173 108L179 108L187 106Z"/>';
+  h+='<path class="gl" d="M6 92h8M6 98h8M184 92h-8M184 98h-8"/>';
+  /* hazard marks low on the ring, bolts, rotating inner rings, tick bezel */
+  h+='<path class="gz" d="M'+arcPts(63,62,118,14).join("L")+'"/>';
+  for(i=0;i<8;i++){h+='<circle class="gb" cx="'+P(77,i*45+22.5).split(" ")[0]+'" cy="'+P(77,i*45+22.5).split(" ")[1]+'" r="1.1"/>'}
+  h+='<circle class="gi" cx="95" cy="95" r="31" stroke-dasharray="9 4"/><circle class="gi2" cx="95" cy="95" r="26" stroke-dasharray="1 4"/>';
+  h+='<circle class="gf" cx="95" cy="95" r="82" stroke-dasharray=".8 7.58"/>';
   g.innerHTML=h
 }
 function bTrkInit(){
@@ -12039,7 +12060,7 @@ function bTrkInit(){
     d="M"+mx(Q[m-1],Q[0]);
     for(j=0;j<m;j++){var c=Q[j],nx=Q[(j+1)%m];d+="Q"+c[0].toFixed(1)+" "+c[1].toFixed(1)+" "+mx(c,nx)}
     d+="Z";
-    d=bHexD(70,8);
+    d="M95 25A70 70 0 0 1 95 165A70 70 0 0 1 95 25Z";
     bGundam();
     ["bTb","bTg","bTp"].forEach(function(id){$(id).setAttribute("d",d)});
     var tb=$("bTb"),L=tb.getTotalLength(),a=tb.getPointAtLength(0),b=tb.getPointAtLength(3),dx=b.x-a.x,dy=b.y-a.y,dl=Math.hypot(dx,dy)||1;
